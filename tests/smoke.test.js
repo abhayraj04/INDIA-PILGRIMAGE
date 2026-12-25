@@ -233,6 +233,47 @@ async function runTests() {
             assert.strictEqual(res.status, 401);
         });
 
+        await test("Data integrity: /api/stats, category filter, limit=all, recovered images & disambiguated shrines", async () => {
+            const statsRes = await request(server, "/api/stats");
+            assert.strictEqual(statsRes.status, 200);
+            const stats = JSON.parse(statsRes.body);
+            assert.strictEqual(stats.success, true);
+            assert.strictEqual(stats.totalUnique, 170, `Expected 170 unique places, got ${stats.totalUnique}`);
+            assert.ok(stats.byState.length >= 20);
+            assert.ok(stats.byCategory.length >= 8);
+
+            const allRes = await request(server, "/api/listings?limit=all");
+            assert.strictEqual(allRes.status, 200);
+            const allJson = JSON.parse(allRes.body);
+            assert.strictEqual(allJson.items.length, 170);
+
+            const catRes = await request(server, "/listings?category=Sikh+Takht");
+            assert.strictEqual(catRes.status, 200);
+            assert.ok(catRes.body.includes("Hazur Sahib"));
+
+            const viewAllRes = await request(server, "/listings?limit=all");
+            assert.strictEqual(viewAllRes.status, 200);
+            assert.ok(viewAllRes.body.includes("1–170"));
+
+            // Disambiguated distinct shrines sharing a title across different states are BOTH accessible
+            for (const slug of [
+                "st-josephs-cathedral",
+                "st-josephs-cathedral-madhya-pradesh",
+                "gurudwara-singh-sabha",
+                "gurudwara-singh-sabha-madhya-pradesh",
+                "hazrat-tawakkal-mastan-dargah",
+                "sher-khan-dargah",
+                "gurudwara-assam"
+            ]) {
+                const r = await request(server, `/listings/${slug}`);
+                assert.strictEqual(r.status, 200, `Expected 200 for ${slug}, got ${r.status}`);
+            }
+
+            // Recovered authentic photo loads
+            const imgRes = await request(server, "/photo/legacy/gir-temples.png");
+            assert.strictEqual(imgRes.status, 200);
+        });
+
         await test("404 handler returns branded 404 page and JSON 404 for API", async () => {
             const p404 = await request(server, "/this-page-does-not-exist");
             assert.strictEqual(p404.status, 404);

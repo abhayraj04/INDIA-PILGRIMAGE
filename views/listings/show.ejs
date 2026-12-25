@@ -14,7 +14,7 @@
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;">
       <div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.14);padding:5px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;margin-bottom:10px;">
-          <%= listing.faithIcon %> <%= listing.religion %><% if (listing.subTradition) { %> · <%= listing.subTradition %><% } %>
+          <%= listing.faithIcon %> <%= listing.religion %> · <%= listing.category %><% if (listing.subTradition) { %> · <%= listing.subTradition %><% } %>
         </div>
         <h1 style="margin:0 0 8px;"><%= listing.title %></h1>
         <p style="margin:0;"><i class="bi bi-geo-alt"></i> <%= listing.city && listing.city !== listing.state ? listing.city + ', ' : '' %><%= listing.state %>, India</p>

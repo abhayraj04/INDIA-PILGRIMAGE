@@ -128,8 +128,117 @@ const KNOWN_SITE_META = {
     "gangotri": { state: "Uttarakhand", city: "Uttarkashi", lat: 30.9949, lng: 78.9398, religion: "Hinduism", circuits: ["char-dham-yatra"] }
 };
 
+// Recovered authentic original photos from sibling project pilgrim folder
+const LEGACY_IMAGE_MAP = {
+    "west/wimage copy 7.png": "/photo/legacy/gir-temples.png",
+    "central/cimage.png": "/photo/legacy/omkareshwar.png",
+    "central/cimage copy.png": "/photo/legacy/maheshwar.png",
+    "central/cimage copy 2.png": "/photo/legacy/kanha-temples.png",
+    "central/cimage copy 3.png": "/photo/legacy/khajuraho.png",
+    "central/cimage copy 4.png": "/photo/legacy/bhopal-temples.png",
+    "central/cimage copy 5.png": "/photo/legacy/jabalpur-temples.png",
+    "central/cimage copy 6.png": "/photo/legacy/sanchi-stupa.png",
+    "central/cimage copy 7.png": "/photo/legacy/vidisha-temples.png",
+    "central/cimage copy 8.png": "/photo/legacy/orchha-temples.png",
+    "central/cimage copy 9.png": "/photo/legacy/balaghat-temples.png"
+};
+
+function detectCategory(item, religion) {
+    const t = `${item.title || ""} ${item.description || ""}`.toLowerCase();
+    if (t.includes("jyotirlinga") || t.includes("kedarnath") || t.includes("somnath") || t.includes("mahakaleshwar") || t.includes("rameswaram") || t.includes("omkareshwar")) return "Jyotirlinga / Dham";
+    if (religion === "Islam") {
+        if (t.includes("dargah") || t.includes("sufi") || t.includes("khanqah") || t.includes("shrine") || t.includes("hazratbal")) return "Dargah / Sufi Shrine";
+        return "Mosque / Masjid";
+    }
+    if (religion === "Sikhism") {
+        if (t.includes("takht")) return "Sikh Takht";
+        return "Gurdwara";
+    }
+    if (religion === "Christianity") {
+        if (t.includes("basilica")) return "Basilica";
+        if (t.includes("cathedral")) return "Cathedral";
+        return "Church / Shrine";
+    }
+    if (religion === "Buddhism") {
+        if (t.includes("stupa")) return "Stupa";
+        if (t.includes("monastery") || t.includes("gompa") || t.includes("vihar")) return "Monastery / Vihara";
+        return "Buddhist Heritage";
+    }
+    if (religion === "Jainism") return "Jain Tirtha";
+    if (religion === "Other Traditions") {
+        if (t.includes("synagogue")) return "Synagogue";
+        if (t.includes("atash") || t.includes("parsi") || t.includes("zoroastrian")) return "Fire Temple (Heritage)";
+        if (t.includes("lotus") || t.includes("bahá") || t.includes("bahai")) return "House of Worship";
+        return "Sacred Heritage";
+    }
+    return "Temple / Dham";
+}
+
+function getStateCounts(listings = CATALOG) {
+    const map = {};
+    for (const item of listings) {
+        const st = item.state || "India";
+        map[st] = (map[st] || 0) + 1;
+    }
+    return Object.entries(map)
+        .map(([state, count]) => ({ state, count }))
+        .sort((a, b) => b.count - a.count || a.state.localeCompare(b.state));
+}
+
+function getCategoryCounts(listings = CATALOG) {
+    const map = {};
+    for (const item of listings) {
+        const cat = item.category || detectCategory(item, item.religion);
+        map[cat] = (map[cat] || 0) + 1;
+    }
+    return Object.entries(map)
+        .map(([category, count]) => ({ category, count }))
+        .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+}
+
 // Curated flagship additions that were missing from init/data.js
 const FLAGSHIP_ADDITIONS = [
+    // Recovered unique sites from sibling project pilgrim HTML files
+    {
+        title: "Hazrat Tawakkal Mastan Dargah",
+        religion: "Islam",
+        subTradition: "Sufi Shrine",
+        state: "Karnataka",
+        city: "Bengaluru",
+        region: "South",
+        description: "Historic and revered Sufi shrine in Cottonpet, Bengaluru, visited by devotees of all communities.",
+        bestTimeToVisit: "October to March",
+        visitingTime: "Check local shrine timings before visiting",
+        railwayStation: "KSR Bengaluru City Junction (2 km)",
+        airport: "Kempegowda Intl Airport (35 km)",
+        location: "https://maps.google.com/?q=Hazrat+Tawakkal+Mastan+Dargah+Bengaluru",
+        image: FALLBACK_IMAGES.Islam
+    },
+    {
+        title: "Sher Khan Dargah",
+        religion: "Islam",
+        subTradition: "Sufi Shrine",
+        state: "Madhya Pradesh",
+        city: "Madhya Pradesh",
+        region: "Central",
+        description: "Historic Muslim shrine in Madhya Pradesh noted in regional pilgrimage heritage records.",
+        bestTimeToVisit: "October to March",
+        visitingTime: "Check local shrine timings before visiting",
+        location: "https://maps.google.com/?q=Sher+Khan+Dargah+Madhya+Pradesh",
+        image: FALLBACK_IMAGES.Islam
+    },
+    {
+        title: "Gurudwara Assam",
+        religion: "Sikhism",
+        state: "Assam",
+        city: "Assam",
+        region: "Northeast",
+        description: "Regional Sikh gurdwara serving the spiritual and community heritage of Assam.",
+        bestTimeToVisit: "October to April",
+        visitingTime: "Check local gurdwara timings before visiting",
+        location: "https://maps.google.com/?q=Gurudwara+Assam+India",
+        image: FALLBACK_IMAGES.Sikhism
+    },
     {
         title: "Ayodhya (Shri Ram Janmabhoomi)",
         religion: "Hinduism",
@@ -491,8 +600,12 @@ function enrichItem(item, index) {
     const region = item.region || STATE_REGION[state] || "India";
     const city = item.city || meta.city || state;
 
-    // Repair broken images or mislabelled Hanoi cathedral image
+    // Repair broken images, recover original local PNGs, and fix mislabelled Hanoi cathedral image
     let image = item.image;
+    const normalizedLocal = image ? String(image).trim().replace(/\\/g, "/") : "";
+    if (normalizedLocal && LEGACY_IMAGE_MAP[normalizedLocal]) {
+        image = LEGACY_IMAGE_MAP[normalizedLocal];
+    }
     const isHanoiWrong = image && image.includes("vietnamtravel.com");
     if (!image || isHanoiWrong || (!image.startsWith("http://") && !image.startsWith("https://") && !image.startsWith("/photo/"))) {
         image = FALLBACK_IMAGES[religion] || FALLBACK_IMAGES.Hinduism;
@@ -509,8 +622,10 @@ function enrichItem(item, index) {
         lng = Number((center[1] + ((hash2 - 50) * 0.015)).toFixed(4));
     }
 
-    const slug = item.slug || slugify(item.title);
+    const baseSlug = item.slug || slugify(item.title);
+    const slug = baseSlug;
     const distance = Number(item.distance) || (140 + ((index * 79) % 1850));
+    const category = item.category || detectCategory(item, religion);
 
     return {
         _id: item._id || slug,
@@ -518,6 +633,7 @@ function enrichItem(item, index) {
         title: String(item.title || "").trim(),
         religion,
         faith: religion, // legacy alias
+        category,
         religionSlug: relMeta.slug,
         faithIcon: relMeta.icon,
         accent: relMeta.accent,
@@ -554,27 +670,45 @@ function buildCatalog() {
         console.warn("Could not load init/data.js:", err.message);
     }
 
-    const seenTitles = new Set();
+    const seenComposite = new Set();
     const seenSlugs = new Set();
     const catalog = [];
 
-    // Put flagship additions first so they are always guaranteed and never shadowed by duplicates
+    // Put flagship additions first so they are always guaranteed;
+    // deduplicate by (title + state) so distinct shrines sharing a name (e.g. Lucknow vs MP cathedral, Chennai vs Bhopal Gurdwara) are BOTH preserved!
     const combined = [...FLAGSHIP_ADDITIONS, ...raw];
 
     combined.forEach((item, index) => {
         if (!item || !item.title) return;
-        const normTitle = String(item.title).trim().toLowerCase();
-        const slug = slugify(item.title);
-        if (seenTitles.has(normTitle) || seenSlugs.has(slug)) return;
-        seenTitles.add(normTitle);
-        seenSlugs.add(slug);
-        catalog.push(enrichItem(item, index));
+        const enriched = enrichItem(item, index);
+        const compositeKey = `${enriched.title.trim().toLowerCase()}|${(enriched.state || "").trim().toLowerCase()}`;
+        if (seenComposite.has(compositeKey)) return;
+        seenComposite.add(compositeKey);
+
+        // If another DISTINCT site in a different state shares the same base slug, append the state so URL stays unique
+        if (seenSlugs.has(enriched.slug)) {
+            const stateSuffix = slugify(enriched.state || String(index));
+            enriched.slug = `${enriched.slug}-${stateSuffix}`;
+            if (!item._id) enriched._id = enriched.slug;
+            // Disambiguate display title gently if different state
+            enriched.title = `${enriched.title} (${enriched.state})`;
+        }
+        seenSlugs.add(enriched.slug);
+        catalog.push(enriched);
     });
 
     return catalog;
 }
 
 const CATALOG = buildCatalog();
+
+function getRawInitCount() {
+    try {
+        return (require("../init/data.js").data || []).length;
+    } catch (_) {
+        return 0;
+    }
+}
 
 function getReligionCounts(listings = CATALOG) {
     const counts = {};
@@ -601,10 +735,15 @@ module.exports = {
     CATALOG,
     FLAGSHIP_ADDITIONS,
     FALLBACK_IMAGES,
+    LEGACY_IMAGE_MAP,
     slugify,
     detectReligion,
+    detectCategory,
     enrichItem,
     getReligionCounts,
+    getStateCounts,
+    getCategoryCounts,
+    getRawInitCount,
     getUniqueStates,
     getUniqueCities
 };

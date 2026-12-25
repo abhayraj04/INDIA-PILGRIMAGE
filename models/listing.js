@@ -42,6 +42,12 @@ const listingSchema = new Schema(
             type: String,
             default: "Hinduism"
         },
+        category: {
+            type: String,
+            trim: true,
+            default: "Temple / Dham",
+            index: true
+        },
         state: {
             type: String,
             trim: true,

@@ -116,7 +116,7 @@
       map.fitBounds(pts, { padding: [44, 44] });
     }
 
-    fetch("/api/listings?limit=200")
+    fetch("/api/listings?limit=all")
       .then(r => r.json())
       .then(data => {
         allSites = data.items || [];

@@ -33,6 +33,7 @@ const {
 const {
     getAllListings,
     getBalancedFeatured,
+    getDataDiagnostics,
     getReligionCounts,
     getUniqueStates,
     RELIGIONS,
@@ -173,12 +174,18 @@ app.use((req, res, next) => {
 app.use("/api", apiLimiter);
 app.use(verifyCsrfToken);
 
-// Health endpoint (non-sensitive operational diagnostics)
-app.get("/api/health", (req, res) => {
+// Health endpoint (non-sensitive operational diagnostics including real destination counts)
+app.get("/api/health", async (req, res) => {
+    const diag = await getDataDiagnostics();
     res.json({
         status: "ok",
         app: "INDIA PILGRIMAGE",
-        dbConnected: mongoose.connection.readyState === 1,
+        dbConnected: diag.dbConnected,
+        dataSource: diag.source,
+        rawDbCount: diag.rawDbCount,
+        initDataCount: diag.initDataCount,
+        totalUniquePlaces: diag.totalUnique,
+        byReligion: diag.byReligion,
         timestamp: new Date().toISOString()
     });
 });

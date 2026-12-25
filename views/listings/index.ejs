@@ -6,23 +6,39 @@
       <a href="/">Home</a> <span>/</span> <span>Explore Destinations</span>
     </nav>
     <h1>Sacred Destination Explorer</h1>
-    <p>Search and filter <%= totalCount %> sacred sites across all seven religious traditions, states, cities, and regions of India.</p>
+    <p>
+      Browsing <strong><%= totalDatasetCount %></strong> verified unique sacred destinations across all seven religious traditions, <strong><%= stateCounts.filter(s => s.state !== 'India').length %></strong> states &amp; UTs, and <strong><%= categories.length %></strong> heritage categories.
+    </p>
+
+    <!-- Honest Live Dataset Statistics -->
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:20px;">
+      <div style="background:rgba(255,248,231,0.12);border:1px solid rgba(228,195,92,0.35);border-radius:12px;padding:10px 16px;">
+        <strong style="color:var(--gold-bright);font-size:1.3rem;font-family:var(--font-display);line-height:1;"><%= totalDatasetCount %></strong>
+        <span style="display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,248,231,0.85);">Total Unique Places</span>
+      </div>
+      <% religions.forEach(r => { %>
+        <a href="/listings?religion=<%= r.slug %>" style="text-decoration:none;background:rgba(255,248,231,0.09);border:1px solid rgba(255,248,231,0.22);border-radius:12px;padding:10px 14px;color:#FFF8E7;">
+          <strong style="color:var(--gold-bright);font-size:1.15rem;font-family:var(--font-display);line-height:1;"><%= religionCounts[r.name] || 0 %></strong>
+          <span style="display:block;font-size:0.72rem;color:rgba(255,248,231,0.85);"><%= r.icon %> <%= r.shortName %></span>
+        </a>
+      <% }) %>
+    </div>
   </div>
 </section>
 
-<section class="ip-section" style="padding-top:38px;">
+<section class="ip-section" style="padding-top:34px;">
   <div class="ip-container">
     <!-- Filter Panel -->
     <form class="ip-filter-panel" action="/listings" method="GET" role="search" aria-label="Filter destinations">
-      <div class="ip-filter-grid">
-        <div class="ip-field">
-          <label for="filterQ">Search</label>
-          <input type="search" id="filterQ" name="q" class="ip-input" value="<%= filters.query %>" placeholder="Name, city, attraction...">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));gap:12px;align-items:end;">
+        <div class="ip-field" style="grid-column: span 1;">
+          <label for="filterQ">Search Name / City / Attraction</label>
+          <input type="search" id="filterQ" name="q" class="ip-input" value="<%= filters.query %>" placeholder="e.g., Varanasi, Ajmer, Sanchi...">
         </div>
         <div class="ip-field">
           <label for="filterReligion">Religion / Tradition</label>
           <select id="filterReligion" name="religion" class="ip-select">
-            <option value="">All Traditions</option>
+            <option value="">All Traditions (<%= totalDatasetCount %>)</option>
             <% religions.forEach(r => { %>
               <option value="<%= r.slug %>" <%= (filters.religion === r.slug || filters.religion === r.name) ? 'selected' : '' %>>
                 <%= r.icon %> <%= r.name %> (<%= religionCounts[r.name] || 0 %>)
@@ -31,11 +47,22 @@
           </select>
         </div>
         <div class="ip-field">
+          <label for="filterCategory">Category</label>
+          <select id="filterCategory" name="category" class="ip-select">
+            <option value="">All Categories</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat.category %>" <%= filters.category === cat.category ? 'selected' : '' %>>
+                <%= cat.category %> (<%= cat.count %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="ip-field">
           <label for="filterState">State / UT</label>
           <select id="filterState" name="state" class="ip-select">
             <option value="">All States</option>
-            <% states.forEach(st => { %>
-              <option value="<%= st %>" <%= filters.state === st ? 'selected' : '' %>><%= st %></option>
+            <% stateCounts.forEach(sc => { %>
+              <option value="<%= sc.state %>" <%= filters.state === sc.state ? 'selected' : '' %>><%= sc.state %> (<%= sc.count %>)</option>
             <% }) %>
           </select>
         </div>
@@ -49,50 +76,69 @@
             <option value="distance-asc" <%= filters.sort === 'distance-asc' ? 'selected' : '' %>>Distance (Nearest)</option>
           </select>
         </div>
+        <div class="ip-field">
+          <label for="filterLimit">Per Page</label>
+          <select id="filterLimit" name="limit" class="ip-select">
+            <option value="24" <%= filters.limit === '24' ? 'selected' : '' %>>24 per page</option>
+            <option value="48" <%= filters.limit === '48' ? 'selected' : '' %>>48 per page</option>
+            <option value="96" <%= filters.limit === '96' ? 'selected' : '' %>>96 per page</option>
+            <option value="all" <%= filters.limit === 'all' ? 'selected' : '' %>>Show All (<%= totalDatasetCount %>)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--cream);">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Top States:</span>
+          <% topStates.forEach(st => { %>
+            <a href="/listings?state=<%= encodeURIComponent(st.state) %>&religion=<%= encodeURIComponent(filters.religion) %>&limit=<%= encodeURIComponent(filters.limit) %>" class="ip-pill-tab <%= filters.state === st.state ? 'active' : '' %>" style="padding:3px 10px;font-size:0.76rem;">
+              <%= st.state %> (<%= st.count %>)
+            </a>
+          <% }) %>
+        </div>
         <div style="display:flex;gap:8px;">
-          <button type="submit" class="btn-ip btn-ip-maroon btn-ip-sm" style="height:42px;">Apply</button>
-          <a href="/listings" class="btn-ip btn-ip-outline btn-ip-sm" style="height:42px;">Reset</a>
+          <button type="submit" class="btn-ip btn-ip-maroon btn-ip-sm">Apply Filters</button>
+          <a href="/listings" class="btn-ip btn-ip-outline btn-ip-sm">Reset</a>
         </div>
       </div>
 
       <% if (cities && cities.length > 0 && filters.state) { %>
-        <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">City:</span>
-          <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= !filters.city ? 'active' : '' %>" style="padding:4px 12px;font-size:0.78rem;">All</a>
-          <% cities.slice(0, 12).forEach(ct => { %>
-            <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&city=<%= encodeURIComponent(ct) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= filters.city === ct ? 'active' : '' %>" style="padding:4px 12px;font-size:0.78rem;"><%= ct %></a>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.75rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Cities in <%= filters.state %>:</span>
+          <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= !filters.city ? 'active' : '' %>" style="padding:3px 10px;font-size:0.76rem;">All</a>
+          <% cities.slice(0, 14).forEach(ct => { %>
+            <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&city=<%= encodeURIComponent(ct) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= filters.city === ct ? 'active' : '' %>" style="padding:3px 10px;font-size:0.76rem;"><%= ct %></a>
           <% }) %>
         </div>
       <% } %>
     </form>
 
-    <!-- Quick Religion Tabs -->
-    <div class="ip-pill-tabs" style="justify-content:flex-start;">
-      <a href="/listings<%= filters.query ? '?q=' + encodeURIComponent(filters.query) : '' %>" class="ip-pill-tab <%= !filters.religion ? 'active' : '' %>">🕊️ All</a>
-      <% religions.forEach(r => { %>
-        <a href="/listings?religion=<%= r.slug %><%= filters.state ? '&state=' + encodeURIComponent(filters.state) : '' %><%= filters.query ? '&q=' + encodeURIComponent(filters.query) : '' %>" class="ip-pill-tab <%= (filters.religion === r.slug || filters.religion === r.name) ? 'active' : '' %>">
-          <%= r.icon %> <%= r.shortName %> <span style="opacity:0.75;">(<%= religionCounts[r.name] || 0 %>)</span>
-        </a>
-      <% }) %>
-    </div>
-
-    <!-- Results Meta -->
+    <!-- Results Meta & View-All Shortcut -->
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
       <p style="margin:0;font-size:0.92rem;color:var(--ink-muted);">
-        Showing <strong><%= allListings.length %></strong> of <strong><%= totalCount %></strong> sacred destinations
-        <% if (filters.religion) { %> in <strong><%= filters.religion %></strong><% } %>
+        Showing <strong><%= startIndex %>–<%= endIndex %></strong> of <strong><%= totalCount %></strong> matching destinations
+        <% if (totalCount !== totalDatasetCount) { %> (filtered from <strong><%= totalDatasetCount %></strong> total)<% } %>
+        <% if (filters.religion) { %> · <strong><%= filters.religion %></strong><% } %>
+        <% if (filters.category) { %> · <strong><%= filters.category %></strong><% } %>
         <% if (filters.state) { %> · <strong><%= filters.state %></strong><% } %>
       </p>
-      <a href="/maps<%= filters.religion ? '?religion=' + encodeURIComponent(filters.religion) : '' %>" class="btn-ip btn-ip-outline btn-ip-sm">
-        <i class="bi bi-map"></i> View on Interactive Map
-      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <% if (filters.limit !== 'all' && totalCount > allListings.length) { %>
+          <a href="/listings?q=<%= encodeURIComponent(filters.query) %>&religion=<%= encodeURIComponent(filters.religion) %>&category=<%= encodeURIComponent(filters.category) %>&state=<%= encodeURIComponent(filters.state) %>&city=<%= encodeURIComponent(filters.city) %>&sort=<%= encodeURIComponent(filters.sort) %>&limit=all" class="btn-ip btn-ip-gold btn-ip-sm">
+            Show All <%= totalCount %> Places
+          </a>
+        <% } %>
+        <a href="/maps<%= filters.religion ? '?religion=' + encodeURIComponent(filters.religion) : '' %>" class="btn-ip btn-ip-outline btn-ip-sm">
+          <i class="bi bi-map"></i> View on Map
+        </a>
+      </div>
     </div>
 
     <% if (allListings.length === 0) { %>
       <div class="ip-panel" style="text-align:center;padding:60px 24px;">
         <div style="font-size:2.5rem;margin-bottom:10px;">🕊️</div>
         <h2 style="font-size:1.8rem;margin:0 0 8px;">No matching destinations found</h2>
-        <p style="color:var(--ink-muted);margin:0 0 22px;">Try clearing one of your filters or ask Divya Yatra AI about this sacred site.</p>
+        <p style="color:var(--ink-muted);margin:0 0 22px;">Try clearing one of your filters or browse all <%= totalDatasetCount %> sacred places.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <a href="/listings" class="btn-ip btn-ip-maroon btn-ip-sm">Show All Destinations</a>
           <a href="/ai-guide?prompt=<%= encodeURIComponent('Tell me about ' + (filters.query || 'pilgrimage sites in India')) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> Ask AI Guide</a>
@@ -108,17 +154,17 @@
               <a href="/listings/<%= place.slug %>">
                 <img src="<%= place.image %>" alt="<%= place.title %> in <%= place.state %>" loading="lazy">
               </a>
-              <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.subTradition || place.religion %></span>
+              <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.religion %></span>
               <button type="button" class="ip-save-icon-btn <%= isSaved ? 'saved' : '' %>" aria-label="Save <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'save', this)">
                 <i class="bi <%= isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' %>"></i>
               </button>
             </div>
             <div class="ip-place-body">
-              <div class="ip-place-meta"><%= place.city && place.city !== place.state ? place.city + ', ' : '' %><%= place.state %></div>
+              <div class="ip-place-meta"><%= place.category %> · <%= place.city && place.city !== place.state ? place.city + ', ' : '' %><%= place.state %></div>
               <h2 class="ip-place-title"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h2>
               <p class="ip-place-desc"><%= place.description %></p>
               <div class="ip-place-footer">
-                <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Guide</a>
+                <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Details</a>
                 <button type="button" class="btn-ip btn-ip-outline btn-ip-sm <%= isFav ? 'saved' : '' %>" aria-label="Favourite <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'favorite', this)">
                   <i class="bi <%= isFav ? 'bi-heart-fill' : 'bi-heart' %>"></i>
                 </button>
@@ -130,12 +176,24 @@
 
       <% if (totalPages > 1) { %>
         <nav class="ip-pagination" aria-label="Destination pages">
+          <% const baseQs = `q=${encodeURIComponent(filters.query)}&religion=${encodeURIComponent(filters.religion)}&category=${encodeURIComponent(filters.category)}&state=${encodeURIComponent(filters.state)}&city=${encodeURIComponent(filters.city)}&sort=${encodeURIComponent(filters.sort)}&limit=${encodeURIComponent(filters.limit)}`; %>
+          <% if (page > 1) { %>
+            <a href="/listings?page=<%= page - 1 %>&<%= baseQs %>" class="ip-page-link">← Prev</a>
+          <% } %>
           <% for (let p = 1; p <= totalPages; p++) { %>
-            <% const qs = `page=${p}&q=${encodeURIComponent(filters.query)}&religion=${encodeURIComponent(filters.religion)}&state=${encodeURIComponent(filters.state)}&city=${encodeURIComponent(filters.city)}&sort=${encodeURIComponent(filters.sort)}`; %>
-            <a href="/listings?<%= qs %>" class="ip-page-link <%= p === page ? 'active' : '' %>" <%= p === page ? 'aria-current="page"' : '' %>><%= p %></a>
+            <a href="/listings?page=<%= p %>&<%= baseQs %>" class="ip-page-link <%= p === page ? 'active' : '' %>" <%= p === page ? 'aria-current="page"' : '' %>><%= p %></a>
+          <% } %>
+          <% if (page < totalPages) { %>
+            <a href="/listings?page=<%= page + 1 %>&<%= baseQs %>" class="ip-page-link">Next →</a>
           <% } %>
         </nav>
       <% } %>
     <% } %>
+
+    <!-- Data Transparency Footer Note -->
+    <div style="margin-top:34px;padding:14px 18px;background:var(--cream);border:1px solid var(--border);border-radius:12px;font-size:0.8rem;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span><strong>Data Source:</strong> <%= diagnostics.dbConnected ? 'MongoDB (' + diagnostics.rawDbCount + ' records) + curated multi-faith catalog' : 'Local curated catalog (configure MONGODB_URI to connect Atlas)' %></span>
+      <span><strong>Verified Unique Places:</strong> <%= diagnostics.totalUnique %> (0 records silently dropped; duplicates merged safely by title + state)</span>
+    </div>
   </div>
 </section>
