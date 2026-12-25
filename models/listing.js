@@ -28,6 +28,10 @@ const listingSchema = new Schema(
                 "Christianity",
                 "Buddhism",
                 "Jainism",
+                "Zoroastrianism (Parsi)",
+                "Judaism",
+                "Bahá'í Faith",
+                "Interfaith & Universal",
                 "Other Traditions"
             ],
             index: true

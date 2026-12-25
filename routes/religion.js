@@ -28,6 +28,9 @@ router.get("/religions", async (req, res, next) => {
     }
 });
 
+// Legacy URL redirect (we now name Zoroastrianism, Judaism, Bahá'í Faith & Interfaith individually!)
+router.get("/religions/other-traditions", (req, res) => res.redirect(301, "/religions"));
+
 // GET /religions/:slug - Individual religion discovery page
 router.get("/religions/:slug", async (req, res, next) => {
     try {

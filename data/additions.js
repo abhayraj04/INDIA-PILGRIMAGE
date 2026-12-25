@@ -604,90 +604,329 @@ const ADDITIONAL_PLACES = [
         nearby: "Karauli, Ranthambore, Bharatpur"
     }),
 
-    // ================= OTHER TRADITIONS: PARSI, JEWISH, BAHÁ'Í & INTERFAITH (12 Iconic Additions) =================
+    // ================= JUDAISM (9 Iconic Additions) =================
     makePlace({
         title: "Magen Abraham Synagogue",
-        religion: "Other Traditions", subTradition: "Jewish Heritage", state: "Gujarat", city: "Ahmedabad", region: "West",
+        religion: "Judaism", subTradition: "Bene Israel Heritage", state: "Gujarat", city: "Ahmedabad", region: "West",
         description: "1934 Bene Israel heritage synagogue in Ahmedabad combining Art Deco geometry with traditional Jewish sanctuary design.",
         lat: 23.0211, lng: 72.5879, rail: "Ahmedabad Junction (2 km)", airport: "Sardar Vallabhbhai Patel Intl Airport (10 km)",
         nearby: "Sabarmati Ashram, Sidi Saiyyed Mosque, Adalaj Stepwell", image: IMG.Synagogue
     }),
     makePlace({
         title: "Ohel David Synagogue (Pune)",
-        religion: "Other Traditions", subTradition: "Jewish Heritage", state: "Maharashtra", city: "Pune", region: "West",
+        religion: "Judaism", subTradition: "Baghdadi Jewish Heritage", state: "Maharashtra", city: "Pune", region: "West",
         description: "Striking 1867 red-brick Gothic Revival synagogue in Pune Camp built by David Sassoon — locally known as Lal Deval.",
         lat: 18.5236, lng: 73.8768, rail: "Pune Junction (1.5 km)", airport: "Pune Airport (9 km)",
         nearby: "Aga Khan Palace, Shaniwar Wada, St. Mary's Church Pune", image: IMG.Synagogue, featured: true
     }),
     makePlace({
         title: "Beth El Synagogue (Kolkata)",
-        religion: "Other Traditions", subTradition: "Jewish Heritage", state: "West Bengal", city: "Kolkata", region: "East",
+        religion: "Judaism", subTradition: "Baghdadi Jewish Heritage", state: "West Bengal", city: "Kolkata", region: "East",
         description: "1856 heritage synagogue in Kolkata's Burrabazar quarter showcasing neoclassical columns and stained-glass windows.",
         lat: 22.5784, lng: 88.3536, rail: "Howrah Junction (3.5 km)", airport: "Netaji Subhas Chandra Bose Intl Airport (16 km)",
         nearby: "Magen David Synagogue, Armenian Church, Howrah Bridge", image: IMG.Synagogue
     }),
     makePlace({
         title: "Mala Synagogue (Thrissur)",
-        religion: "Other Traditions", subTradition: "Jewish Heritage", state: "Kerala", city: "Thrissur", region: "South",
+        religion: "Judaism", subTradition: "Malabar Jewish Heritage", state: "Kerala", city: "Thrissur", region: "South",
         description: "Historic Malabar Jewish heritage site in Mala, Kerala, preserved as part of the Muziris intercultural heritage trail.",
         lat: 10.2512, lng: 76.2654, rail: "Chalakudy Station (14 km)", airport: "Cochin Intl Airport (28 km)",
         nearby: "Cheraman Juma Masjid, Chendamangalam Synagogue, Fort Kochi", image: IMG.Synagogue
     }),
     makePlace({
         title: "Shaar Hashamaim Synagogue",
-        religion: "Other Traditions", subTradition: "Jewish Heritage", state: "Maharashtra", city: "Thane", region: "West",
+        religion: "Judaism", subTradition: "Bene Israel Heritage", state: "Maharashtra", city: "Thane", region: "West",
         description: "Long-standing 1879 Bene Israel synagogue in Thane continuing community prayer traditions in the Mumbai metropolitan region.",
         lat: 19.1931, lng: 72.9760, rail: "Thane Station (1 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (23 km)",
         nearby: "Upvan Lake, Kopineshwar Temple, Sanjay Gandhi National Park", image: IMG.Synagogue
     }),
     makePlace({
+        title: "Chendamangalam Synagogue",
+        religion: "Judaism", subTradition: "Malabar Jewish Heritage", state: "Kerala", city: "Ernakulam", region: "South",
+        description: "Restored 1614 Kerala synagogue museum part of the Muziris Heritage Project celebrating centuries of coexistence.",
+        lat: 10.1753, lng: 76.2335, rail: "Aluva Station (16 km)", airport: "Cochin Intl Airport (24 km)",
+        nearby: "Paliam Palace, Paravur Synagogue, Cheraman Juma Masjid", image: IMG.Synagogue
+    }),
+    makePlace({
+        title: "Paravur Synagogue",
+        religion: "Judaism", subTradition: "Malabar Jewish Heritage", state: "Kerala", city: "North Paravur", region: "South",
+        description: "Historic 1616 synagogue restored as the Kerala Jews History Museum showcasing coastal maritime and cultural history.",
+        lat: 10.1456, lng: 76.2248, rail: "Aluva Station (15 km)", airport: "Cochin Intl Airport (22 km)",
+        nearby: "Chendamangalam Synagogue, Kottakkavu Church, Fort Kochi", image: IMG.Synagogue
+    }),
+    makePlace({
+        title: "Kadavumbhagam Ernakulam Synagogue",
+        religion: "Judaism", subTradition: "Malabar Jewish Heritage", state: "Kerala", city: "Kochi", region: "South",
+        description: "Historic Malabar Jewish synagogue in Ernakulam Market featuring ornate carved teakwood and traditional lamps.",
+        lat: 9.9781, lng: 76.2775, rail: "Ernakulam Junction (2.5 km)", airport: "Cochin Intl Airport (32 km)",
+        nearby: "Paradesi Synagogue, Marine Drive Kochi, Fort Kochi", image: IMG.Synagogue
+    }),
+    makePlace({
+        title: "Magen Hassidim Synagogue",
+        religion: "Judaism", subTradition: "Bene Israel Heritage", state: "Maharashtra", city: "Mumbai", region: "West",
+        description: "Largest Bene Israel synagogue in Mumbai, consecrated in 1931 in Agripada with graceful arched interiors.",
+        lat: 18.9762, lng: 72.8286, rail: "Mumbai Central (1.5 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (19 km)",
+        nearby: "Haji Ali Dargah, Byculla Zoo, Keneseth Eliyahoo Synagogue", image: IMG.Synagogue
+    }),
+
+    // ================= ZOROASTRIANISM / PARSI (8 Iconic Additions) =================
+    makePlace({
         title: "Dadyseth Atash Behram (Mumbai)",
-        religion: "Other Traditions", subTradition: "Parsi / Zoroastrian", state: "Maharashtra", city: "Mumbai", region: "West",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Maharashtra", city: "Mumbai", region: "West",
         description: "Historic 1783 Zoroastrian fire temple in Mumbai's Fanaswadi precinct (outer heritage appreciation for non-Zoroastrians).",
         lat: 18.9502, lng: 72.8254, rail: "Marine Lines / Charni Road (0.8 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (22 km)",
         nearby: "Marine Drive, Mani Bhavan, Flora Fountain", image: IMG.Parsi
     }),
     makePlace({
         title: "Wadia Atash Behram (Mumbai)",
-        religion: "Other Traditions", subTradition: "Parsi / Zoroastrian", state: "Maharashtra", city: "Mumbai", region: "West",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Maharashtra", city: "Mumbai", region: "West",
         description: "Distinguished 1830 neoclassical Zoroastrian Atash Behram near Dhobi Talao (inner sanctum reserved for Zoroastrians).",
         lat: 18.9438, lng: 72.8286, rail: "Marine Lines (0.5 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (22 km)",
         nearby: "Kala Ghoda, St. Thomas Cathedral, Girgaon Chowpatty", image: IMG.Parsi
     }),
     makePlace({
         title: "Anjuman Atash Behram (Mumbai)",
-        religion: "Other Traditions", subTradition: "Parsi / Zoroastrian", state: "Maharashtra", city: "Mumbai", region: "West",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Maharashtra", city: "Mumbai", region: "West",
         description: "Grand 1897 Persepolitan-inspired Zoroastrian fire temple in Marine Lines (exterior viewing only for general visitors).",
         lat: 18.9457, lng: 72.8270, rail: "Marine Lines (0.4 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (22 km)",
         nearby: "Wadia Atash Behram, Horniman Circle, Chhatrapati Shivaji Terminus", image: IMG.Parsi
     }),
     makePlace({
         title: "Navsari Atash Behram",
-        religion: "Other Traditions", subTradition: "Parsi / Zoroastrian", state: "Gujarat", city: "Navsari", region: "West",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Gujarat", city: "Navsari", region: "West",
         description: "Revered Zoroastrian heritage town in southern Gujarat known for centuries-old Parsi fire temples, libraries, and museums.",
         lat: 20.9467, lng: 72.9270, rail: "Navsari Railway Station (2 km)", airport: "Surat Airport (38 km)",
         nearby: "Dandi Beach, Udvada, Meherjirana Library", image: IMG.Parsi, featured: true
     }),
     makePlace({
+        title: "Sanjan Stambh Memorial",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Heritage Monument", state: "Gujarat", city: "Sanjan", region: "West",
+        description: "Open heritage memorial column commemorating the historic landing and peaceful welcome of Zoroastrians in Gujarat.",
+        lat: 20.1930, lng: 72.8012, rail: "Sanjan Railway Station (3 km)", airport: "Surat Airport (130 km)",
+        nearby: "Udvada, Daman, Nargol Beach", image: IMG.Parsi, featured: true
+    }),
+    makePlace({
+        title: "Modi Atash Behram (Surat)",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Gujarat", city: "Surat", region: "West",
+        description: "Prominent 1823 Zoroastrian fire temple in Surat's historic Parsi precinct (exterior viewing for non-Zoroastrians).",
+        lat: 21.1959, lng: 72.8260, rail: "Surat Railway Station (3 km)", airport: "Surat Airport (14 km)",
+        nearby: "Dutch Garden, Surat Castle, Navsari", image: IMG.Parsi
+    }),
+    makePlace({
+        title: "Banaji Atash Behram (Mumbai)",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Maharashtra", city: "Mumbai", region: "West",
+        description: "Historic 1845 Atash Behram in Charni Road showcasing traditional Parsi architectural artistry (exterior viewing).",
+        lat: 18.9532, lng: 72.8180, rail: "Charni Road Station (0.4 km)", airport: "Chhatrapati Shivaji Maharaj Intl Airport (21 km)",
+        nearby: "Girgaon Chowpatty, Marine Drive, Mani Bhavan", image: IMG.Parsi
+    }),
+    makePlace({
+        title: "Vakil Atash Behram (Surat)",
+        religion: "Zoroastrianism (Parsi)", subTradition: "Parsi Fire Temple", state: "Gujarat", city: "Surat", region: "West",
+        description: "Revered 1823 Shehenshahi Zoroastrian fire temple in Surat sustaining centuries of Parsi heritage in Gujarat.",
+        lat: 21.1942, lng: 72.8232, rail: "Surat Railway Station (3.5 km)", airport: "Surat Airport (14 km)",
+        nearby: "Modi Atash Behram, Tapi Riverfront, Navsari", image: IMG.Parsi
+    }),
+
+    // ================= BAHÁ'Í FAITH (4 Iconic Additions) =================
+    makePlace({
+        title: "New Era High School & Bahá'í Centre (Panchgani)",
+        religion: "Bahá'í Faith", subTradition: "Bahá'í Education & Heritage", state: "Maharashtra", city: "Panchgani", region: "West",
+        description: "Serene Sahyadri hill centre inspired by Bahá'í ideals of world citizenship, unity, and service since 1945.",
+        lat: 17.9265, lng: 73.7972, rail: "Satara / Pune (50–100 km)", airport: "Pune Airport (105 km)",
+        nearby: "Table Land Panchgani, Mahabaleshwar, Mapro Garden", image: IMG["Other Traditions"], featured: true
+    }),
+    makePlace({
+        title: "Barli Development Institute (Indore)",
+        religion: "Bahá'í Faith", subTradition: "Bahá'í Service Institute", state: "Madhya Pradesh", city: "Indore", region: "Central",
+        description: "Internationally recognized Bahá'í-inspired institute advancing rural women's education, sustainability, and harmony.",
+        lat: 22.6812, lng: 75.8732, rail: "Indore Junction (8 km)", airport: "Devi Ahilya Bai Airport, Indore (14 km)",
+        nearby: "Rajwada Palace, Kanch Mandir, Omkareshwar", image: IMG["Other Traditions"]
+    }),
+    makePlace({
+        title: "Bahá'í House of Worship Site (Bihar Sharif)",
+        religion: "Bahá'í Faith", subTradition: "Planned Sanctuary", state: "Bihar", city: "Bihar Sharif", region: "East",
+        description: "Designated site for India's future local Bahá'í House of Worship dedicated to peace, unity, and community service.",
+        lat: 25.2048, lng: 85.5174, rail: "Bihar Sharif Junction (3 km)", airport: "Patna Airport (72 km)",
+        nearby: "Nalanda, Pawapuri Jal Mandir, Rajgir", image: IMG["Other Traditions"]
+    }),
+    makePlace({
+        title: "Bahá'í Information Centre (Jaipur)",
+        religion: "Bahá'í Faith", subTradition: "Community Centre", state: "Rajasthan", city: "Jaipur", region: "West",
+        description: "Welcoming gathering space hosting interfaith dialogues, devotional reflections, and educational programs in Jaipur.",
+        lat: 26.8982, lng: 75.8065, rail: "Jaipur Junction (6 km)", airport: "Jaipur Intl Airport (10 km)",
+        nearby: "Birla Mandir Jaipur, Moti Doongri, Albert Hall Museum", image: IMG["Other Traditions"]
+    }),
+
+    // ================= INTERFAITH & UNIVERSAL (5 Iconic Additions) =================
+    makePlace({
         title: "Matrimandir (Auroville)",
-        religion: "Other Traditions", subTradition: "Universal / Contemplative", state: "Puducherry", city: "Auroville", region: "South",
+        religion: "Interfaith & Universal", subTradition: "Universal / Contemplative", state: "Puducherry", city: "Auroville", region: "South",
         description: "Golden geodesic sphere of quiet concentration dedicated to human unity — welcoming visitors by prior advance pass.",
         lat: 12.0069, lng: 79.8105, rail: "Puducherry Station (12 km)", airport: "Puducherry Airport (10 km)",
         nearby: "Sri Aurobindo Ashram, Promenade Beach, Basilica of the Sacred Heart", image: IMG["Other Traditions"], featured: true
     }),
     makePlace({
         title: "Sri Aurobindo Ashram (Puducherry)",
-        religion: "Other Traditions", subTradition: "Integral Yoga / Interfaith", state: "Puducherry", city: "Puducherry", region: "South",
+        religion: "Interfaith & Universal", subTradition: "Integral Yoga / Contemplative", state: "Puducherry", city: "Puducherry", region: "South",
         description: "Serene courtyard sanctuary in Puducherry's White Town dedicated to contemplative practice and inner peace.",
         lat: 11.9369, lng: 79.8342, rail: "Puducherry Station (2 km)", airport: "Puducherry Airport (6 km)",
         nearby: "Matrimandir, Promenade Beach, Immaculate Conception Cathedral", image: IMG["Other Traditions"]
     }),
     makePlace({
         title: "Shirdi Sai Baba Sansthan",
-        religion: "Other Traditions", subTradition: "Interfaith / Syncretic", state: "Maharashtra", city: "Shirdi", region: "West",
+        religion: "Interfaith & Universal", subTradition: "Syncretic / Sabka Malik Ek", state: "Maharashtra", city: "Shirdi", region: "West",
         description: "Beloved pilgrimage town honouring Sai Baba of Shirdi, whose teachings ('Sabka Malik Ek') unite devotees across all faiths.",
         lat: 19.7662, lng: 74.4762, rail: "Sainagar Shirdi Station (3 km)", airport: "Shirdi Airport (15 km)",
         nearby: "Dwarkamai Masjid, Chavadi, Shani Shingnapur", image: IMG["Other Traditions"], featured: true
+    }),
+    makePlace({
+        title: "Kabir Chaura Math (Varanasi)",
+        religion: "Interfaith & Universal", subTradition: "Bhakti-Sufi Heritage", state: "Uttar Pradesh", city: "Varanasi", region: "North",
+        description: "Historic monastery marking the home of mystic poet-saint Sant Kabir, whose verses transcend religious boundaries.",
+        lat: 25.3204, lng: 83.0080, rail: "Varanasi Junction (3.5 km)", airport: "Lal Bahadur Shastri Airport (23 km)",
+        nearby: "Kashi Vishwanath Dham, Sarnath, Manikarnika Ghat", image: IMG["Other Traditions"]
+    }),
+    makePlace({
+        title: "Sevagram Ashram (Wardha)",
+        religion: "Interfaith & Universal", subTradition: "Sarva Dharma Sambhava", state: "Maharashtra", city: "Wardha", region: "Central",
+        description: "Simple serene ashram of Mahatma Gandhi celebrating non-violence, daily interfaith prayer, and service.",
+        lat: 20.7336, lng: 78.6626, rail: "Wardha Junction (8 km)", airport: "Nagpur Airport (75 km)",
+        nearby: "Paunar Ashram, Deekshabhoomi Nagpur", image: IMG["Other Traditions"]
+    }),
+
+    // ================= EXTRA REGIONAL GEMS ACROSS ALL OTHER 6 FAITHS (+19) =================
+    makePlace({
+        title: "Kailasanathar Temple (Kanchipuram)",
+        religion: "Hinduism", state: "Tamil Nadu", city: "Kanchipuram", region: "South",
+        description: "Oldest surviving Pallava sandstone structure in Kanchipuram (c. 700 CE) with serene pillared shrines.",
+        lat: 12.8422, lng: 79.6897, rail: "Kanchipuram Station (2 km)", airport: "Chennai Intl Airport (65 km)",
+        nearby: "Ekambareswarar Temple, Kamakshi Amman Temple"
+    }),
+    makePlace({
+        title: "Kamakshi Amman Temple",
+        religion: "Hinduism", state: "Tamil Nadu", city: "Kanchipuram", region: "South",
+        description: "Ancient Shakti sanctuary anchoring the historic temple city of Kanchipuram in Tamil Nadu.",
+        lat: 12.8407, lng: 79.7032, rail: "Kanchipuram Station (1.5 km)", airport: "Chennai Intl Airport (65 km)",
+        nearby: "Kailasanathar Temple, Varadharaja Perumal Temple"
+    }),
+    makePlace({
+        title: "Chamundeshwari Temple (Mysuru)",
+        religion: "Hinduism", state: "Karnataka", city: "Mysuru", region: "South",
+        description: "Hilltop Shakti Peetha overlooking Mysuru city from the scenic summit of Chamundi Hill.",
+        lat: 12.2725, lng: 76.6705, rail: "Mysuru Junction (13 km)", airport: "Mysuru Airport (15 km)",
+        nearby: "Mysore Palace, St. Philomena's Cathedral, Nandi Statue"
+    }),
+    makePlace({
+        title: "Mahalaxmi (Ambabai) Temple",
+        religion: "Hinduism", state: "Maharashtra", city: "Kolhapur", region: "West",
+        description: "Historic Shakti Peetha in Kolhapur built in Chalukyan stone architecture visited by pilgrims across Maharashtra.",
+        lat: 16.6950, lng: 74.2229, rail: "Kolhapur Railway Station (3 km)", airport: "Kolhapur Airport (10 km)",
+        nearby: "Rankala Lake, New Palace, Kumbhoj Bahubali"
+    }),
+    makePlace({
+        title: "Kaal Bhairav Temple (Ujjain)",
+        religion: "Hinduism", state: "Madhya Pradesh", city: "Ujjain", region: "Central",
+        description: "Ancient guardian shrine of Ujjain situated along the sacred Shipra River near Mahakaleshwar.",
+        lat: 23.2266, lng: 75.7886, rail: "Ujjain Junction (7 km)", airport: "Indore Airport (60 km)",
+        nearby: "Mahakaleshwar Jyotirlinga, Ram Ghat, Harsiddhi Mata"
+    }),
+    makePlace({
+        title: "Shah-e-Hamdan (Khanqah-e-Moula)",
+        religion: "Islam", subTradition: "Sufi Heritage Mosque", state: "Jammu & Kashmir", city: "Srinagar", region: "North",
+        description: "14th-century wooden Sufi khanqah on the Jhelum River famed for papier-mâché interiors and Kashmiri craftsmanship.",
+        lat: 34.0867, lng: 74.8058, rail: "Srinagar Railway Station (13 km)", airport: "Srinagar Intl Airport (14 km)",
+        nearby: "Jamia Masjid Srinagar, Hazratbal Shrine, Dal Lake"
+    }),
+    makePlace({
+        title: "Dargah of Salim Chishti (Fatehpur Sikri)",
+        religion: "Islam", subTradition: "Sufi (Chishti Order)", state: "Uttar Pradesh", city: "Agra", region: "North",
+        description: "Radiant white-marble Sufi mausoleum inside the UNESCO World Heritage courtyard of Fatehpur Sikri near Agra.",
+        lat: 27.0945, lng: 77.6679, rail: "Agra Cantt (38 km)", airport: "Agra Airport (35 km)",
+        nearby: "Buland Darwaza, Jama Masjid Fatehpur Sikri, Taj Mahal", featured: true
+    }),
+    makePlace({
+        title: "Masjid-e-Ala (Srirangapatna)",
+        religion: "Islam", subTradition: "Historic Mosque", state: "Karnataka", city: "Mandya", region: "South",
+        description: "Graceful 1787 twin-minaret mosque within the historic island fortress town of Srirangapatna near Mysuru.",
+        lat: 12.4235, lng: 76.6852, rail: "Srirangapatna Station (1 km)", airport: "Mysuru Airport (24 km)",
+        nearby: "Ranganathaswamy Temple, Daria Daulat Bagh, Mysuru"
+    }),
+    makePlace({
+        title: "Khuldabad Sufi Dargah Precinct",
+        religion: "Islam", subTradition: "Sufi (Chishti Order)", state: "Maharashtra", city: "Chhatrapati Sambhajinagar", region: "West",
+        description: "Historic 'Valley of Saints' housing revered Chishti Sufi shrines minutes from the Ellora Caves.",
+        lat: 20.0110, lng: 75.1890, rail: "Aurangabad Station (25 km)", airport: "Aurangabad Airport (30 km)",
+        nearby: "Ellora Caves, Grishneshwar Jyotirlinga, Daulatabad Fort"
+    }),
+    makePlace({
+        title: "Gurdwara Nada Sahib",
+        religion: "Sikhism", state: "Haryana", city: "Panchkula", region: "North",
+        description: "Serene Shivalik-foothill shrine beside the Ghaggar River honouring Sri Guru Gobind Singh Ji's visit after Bhangani.",
+        lat: 30.6908, lng: 76.8819, rail: "Chandigarh Junction (11 km)", airport: "Chandigarh Airport (18 km)",
+        nearby: "Chandigarh Rock Garden, Sukhna Lake, Pinjore Gardens"
+    }),
+    makePlace({
+        title: "Gurdwara Amb Sahib (Mohali)",
+        religion: "Sikhism", state: "Punjab", city: "Mohali", region: "North",
+        description: "Historic shrine associated with Sri Guru Har Rai Ji known for its peaceful courtyard and community Langar.",
+        lat: 30.6974, lng: 76.7279, rail: "Mohali Railway Station (4 km)", airport: "Chandigarh Airport (12 km)",
+        nearby: "Nada Sahib, Chandigarh Sukhna Lake"
+    }),
+    makePlace({
+        title: "Gurdwara Majnu Ka Tilla",
+        religion: "Sikhism", state: "Delhi", city: "New Delhi", region: "North",
+        description: "Historic Yamuna riverbank shrine in North Delhi linked to Sri Guru Nanak Dev Ji and Sri Guru Hargobind Sahib Ji.",
+        lat: 28.7024, lng: 77.2289, rail: "Old Delhi Junction (7 km)", airport: "Indira Gandhi Intl Airport (25 km)",
+        nearby: "Delhi University North Campus, Red Fort, Sis Ganj Sahib"
+    }),
+    makePlace({
+        title: "Basilica of the Sacred Heart of Jesus (Puducherry)",
+        religion: "Christianity", state: "Puducherry", city: "Puducherry", region: "South",
+        description: "1908 Gothic Revival terracotta-and-white minor basilica near Puducherry railway station featuring vivid stained glass.",
+        lat: 11.9267, lng: 79.8286, rail: "Puducherry Station (0.4 km)", airport: "Puducherry Airport (6 km)",
+        nearby: "Promenade Beach, Sri Aurobindo Ashram, Matrimandir"
+    }),
+    makePlace({
+        title: "Church of St. Cajetan (Old Goa)",
+        religion: "Christianity", state: "Goa", city: "Old Goa", region: "West",
+        description: "17th-century UNESCO heritage church modelled after St. Peter's Basilica in Rome amid palm-lined Old Goa.",
+        lat: 15.5059, lng: 73.9149, rail: "Karmali Station (3 km)", airport: "Dabolim Airport (28 km)",
+        nearby: "Se Cathedral, Basilica of Bom Jesus, Viceroy's Arch"
+    }),
+    makePlace({
+        title: "St. Andrew's Basilica (Arthunkal)",
+        religion: "Christianity", state: "Kerala", city: "Alappuzha", region: "South",
+        description: "Historic coastal minor basilica on the Arabian Sea hosting a beloved annual multi-faith feast each January.",
+        lat: 9.6562, lng: 76.2923, rail: "Cherthala Station (8 km)", airport: "Cochin Intl Airport (65 km)",
+        nearby: "Alappuzha Backwaters, Marari Beach, Fort Kochi"
+    }),
+    makePlace({
+        title: "Shanti Stupa (Leh)",
+        religion: "Buddhism", state: "Ladakh", city: "Leh", region: "North",
+        description: "Gleaming white hilltop peace pagoda overlooking Leh valley and the surrounding Zanskar mountain range.",
+        lat: 34.1739, lng: 77.5750, rail: "Jammu Tawi (road link)", airport: "Leh Airport (6 km)",
+        nearby: "Leh Palace, Thiksey Monastery, Hemis Monastery"
+    }),
+    makePlace({
+        title: "Do Drul Chorten Stupa (Gangtok)",
+        religion: "Buddhism", state: "Sikkim", city: "Gangtok", region: "Northeast",
+        description: "Striking white stupa encircled by 108 prayer wheels near the Namgyal Institute of Tibetology in Gangtok.",
+        lat: 27.3159, lng: 88.6048, rail: "New Jalpaiguri (120 km)", airport: "Pakyong / Bagdogra Airport",
+        nearby: "Rumtek Monastery, Enchey Monastery, Namgyal Institute"
+    }),
+    makePlace({
+        title: "Chaturmukha Basadi (Karkala)",
+        religion: "Jainism", state: "Karnataka", city: "Karkala", region: "South",
+        description: "16th-century granite Jain temple standing on a rocky knoll with symmetrical doorways facing all four cardinal directions.",
+        lat: 13.2111, lng: 74.9963, rail: "Udupi Station (38 km)", airport: "Mangaluru Intl Airport (48 km)",
+        nearby: "Karkala Bahubali Statue, Moodabidri Thousand Pillar Temple"
+    }),
+    makePlace({
+        title: "Parasnath Jain Temple (Kolkata)",
+        religion: "Jainism", state: "West Bengal", city: "Kolkata", region: "East",
+        description: "Ornate 1867 glass-mosaic and marble Shvetambara Jain temple complex set amid reflective gardens in North Kolkata.",
+        lat: 22.6001, lng: 88.3749, rail: "Sealdah / Kolkata Station (3 km)", airport: "Netaji Subhas Chandra Bose Intl Airport (13 km)",
+        nearby: "Dakshineswar, Belur Math, Magen David Synagogue"
     })
 ];
 

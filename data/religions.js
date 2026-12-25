@@ -214,38 +214,136 @@ const RELIGIONS = [
         travelTips: "Begin the 3,500+ step ascent of Shatrunjaya Hill in Palitana before sunrise to enjoy cool air (doli/palanquin services are available for seniors). Wear light, breathable clothing and carry reusable water bottles."
     },
     {
-        slug: "other-traditions",
-        name: "Other Traditions",
-        shortName: "Other",
+        slug: "zoroastrianism",
+        name: "Zoroastrianism (Parsi)",
+        shortName: "Parsi",
+        icon: "🔥",
+        symbol: "✦",
+        accent: "#9E3B16",
+        accentSoft: "#FDF0EA",
+        tagline: "Millennium-old sacred flames, coastal heritage towns, and enduring Parsi/Zoroastrian tradition.",
+        heroImage: "https://images.unsplash.com/photo-1595658658481-d53d3f999875?q=80&w=1200&auto=format&fit=crop",
+        overview: "India is home to the world's oldest continuous Zoroastrian (Parsi) diaspora, arriving along Gujarat's western coast over a thousand years ago. Centres like Udvada, Navsari, Sanjan, Surat, and Mumbai's historic Atash Behrams preserve an extraordinary heritage of good thoughts, good words, and good deeds.",
+        history: "According to the Qissa-i Sanjan, Zoroastrian refugees landed in Gujarat seeking peace and vowed to enrich their adopted homeland like sugar in milk. Their sacred Iranshah flame was consecrated permanently at Udvada in 1742, while Parsi philanthropy helped build India's modern universities, hospitals, and civic institutions.",
+        significance: "Zoroastrianism venerates fire (Atar) as a symbol of divine purity and wisdom. While inner sanctums of active fire temples are reserved for practicing Zoroastrians, heritage towns like Udvada, Sanjan Memorial Column, museums, and architectural exteriors welcome respectful visitors.",
+        flagshipTitles: [
+            "Iranshah Atash Behram, Udvada",
+            "Navsari Atash Behram",
+            "Dadyseth Atash Behram (Mumbai)",
+            "Wadia Atash Behram (Mumbai)",
+            "Anjuman Atash Behram (Mumbai)",
+            "Sanjan Stambh Memorial"
+        ],
+        etiquette: [
+            "Inner sanctums of active Zoroastrian fire temples (Atash Behrams and Agiaries) are traditionally restricted to practicing Zoroastrians.",
+            "Non-Zoroastrian visitors may respectfully appreciate historic exteriors, museums (such as the Zoroastrian Information Centre in Udvada), and heritage memorials.",
+            "Dress modestly and speak quietly near active temple precincts.",
+            "Ask permission before photographing community members or active worship doorways."
+        ],
+        festivals: [
+            { name: "Navroz (Parsi New Year)", period: "March (Jamshedi) & August (Shahenshahi)", note: "Thanksgiving, renewal, family gatherings, and traditional Parsi cuisine." },
+            { name: "Khordad Sal", period: "August (Shahenshahi)", note: "Celebrates the birth anniversary of Prophet Zarathushtra." },
+            { name: "Pateti", period: "Eve of Parsi New Year", note: "Day of introspection, forgiveness, and letting go of past regrets." }
+        ],
+        travelTips: "Udvada is an easy day trip by train from Mumbai or Vapi. Combine with Daman or Navsari for a peaceful coastal heritage weekend."
+    },
+    {
+        slug: "judaism",
+        name: "Judaism",
+        shortName: "Jewish",
+        icon: "✡️",
+        symbol: "✡",
+        accent: "#1F4F7A",
+        accentSoft: "#ECF3F9",
+        tagline: "Centuries-old synagogues across Kochi, Mumbai, Pune, Kolkata, and Ahmedabad.",
+        heroImage: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?q=80&w=1200&auto=format&fit=crop",
+        overview: "Jewish communities — Cochin Jews, Bene Israel, and Baghdadi Jews — have enriched India for over two millennia in an atmosphere of mutual respect. Their beautifully preserved synagogues in Kerala, Maharashtra, West Bengal, and Gujarat are treasured architectural and spiritual landmarks.",
+        history: "From the 1568 Paradesi Synagogue in Mattancherry and the historic Muziris Jewish trail to Mumbai's turquoise Keneseth Eliyahoo, Pune's red-brick Ohel David, and Kolkata's grand Magen David, India's synagogues preserve unique blends of European, Middle Eastern, and Indian craftsmanship.",
+        significance: "These living and heritage sanctuaries witness India's long tradition of pluralism, scholarship, maritime trade, and enduring friendship across faiths.",
+        flagshipTitles: [
+            "Paradesi Synagogue, Kochi",
+            "Magen David Synagogue, Kolkata",
+            "Keneseth Eliyahoo Synagogue, Mumbai",
+            "Ohel David Synagogue (Pune)",
+            "Magen Abraham Synagogue",
+            "Beth El Synagogue (Kolkata)"
+        ],
+        etiquette: [
+            "Verify Sabbath (Friday evening through Saturday) and Jewish holiday closures before planning your visit.",
+            "Carry original government photo ID — security registration is mandatory at most heritage synagogues.",
+            "Dress modestly covering shoulders and knees; men may be asked to wear a head covering (kippah/cap) inside active prayer halls.",
+            "Follow interior photography restrictions carefully — many historic sanctuaries prohibit flash or cameras inside."
+        ],
+        festivals: [
+            { name: "Rosh Hashanah & Yom Kippur", period: "September / October (Lunar)", note: "High Holy Days of reflection, renewal, and atonement." },
+            { name: "Hanukkah", period: "November / December (Lunar)", note: "Eight-day Festival of Lights." },
+            { name: "Passover (Pesach)", period: "March / April (Lunar)", note: "Spring commemoration of freedom and heritage." }
+        ],
+        travelTips: "In Kerala, pair Paradesi Synagogue with Chendamangalam, Paravur, and Mala synagogues along the Muziris Heritage Trail. In Mumbai, Keneseth Eliyahoo and St. Thomas Cathedral are a short walk apart."
+    },
+    {
+        slug: "bahai",
+        name: "Bahá'í Faith",
+        shortName: "Bahá'í",
+        icon: "🪷",
+        symbol: "✦",
+        accent: "#6B4E9B",
+        accentSoft: "#F3EFFA",
+        tagline: "Sanctuaries of silence, unity, and human oneness open warmly to people of every faith.",
+        heroImage: "https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop",
+        overview: "The Bahá'í Faith emphasizes the oneness of humanity, harmony of religions, and selfless service. India is home to one of the world's most iconic modern sacred spaces — the 27-petal white marble Lotus Temple in New Delhi — along with historic regional Bahá'í centres across the country.",
+        history: "Inaugurated in 1986 and designed by Fariborz Sahba, the Lotus Temple quickly became one of the most visited architectural sanctuaries on earth. Bahá'í educational institutes and centres in Panchgani, Indore, Jaipur, and Mumbai continue a quiet mission of community service and youth empowerment.",
+        significance: "All Bahá'í Houses of Worship are open without distinction to people of every religion or no religion — there are no sermons, idols, or clergy inside, only serene silence and shared scripture readings.",
+        flagshipTitles: [
+            "Lotus Temple (Bahá'í House of Worship)",
+            "New Era High School & Bahá'í Centre (Panchgani)",
+            "Barli Development Institute (Indore)",
+            "Bahá'í House of Worship Site (Bihar Sharif)"
+        ],
+        etiquette: [
+            "The Lotus Temple is closed on Mondays; plan visits Tuesday through Sunday.",
+            "Remove shoes before entering (free bag-check provided), switch phones to silent/off, and maintain complete silence inside the prayer hall.",
+            "Photography is welcome in the exterior gardens and pools, but prohibited inside the main sanctuary.",
+            "Entry is always free and open to everyone regardless of faith background."
+        ],
+        festivals: [
+            { name: "Naw-Rúz", period: "March 20 / 21", note: "Bahá'í New Year celebrated on the spring equinox." },
+            { name: "Festival of Ridván", period: "April 21 – May 2", note: "Twelve-day festival marking the founding of the Bahá'í Faith." },
+            { name: "World Religion Day", period: "Third Sunday of January", note: "Interfaith reflections and unity gatherings across Bahá'í centres." }
+        ],
+        travelTips: "Arrive at the Lotus Temple shortly after opening or late afternoon for peaceful golden light over the nine reflecting pools. Kalkaji Mandir Metro station is a short walk away."
+    },
+    {
+        slug: "interfaith",
+        name: "Interfaith & Universal",
+        shortName: "Interfaith",
         icon: "🕊️",
         symbol: "✦",
         accent: "#563875",
         accentSoft: "#F3EEF8",
-        tagline: "Parsi/Zoroastrian fire temples, historic Jewish synagogues, and the Bahá'í Lotus Temple.",
-        heroImage: "https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop",
-        overview: "India has long offered sanctuary and belonging to diverse spiritual communities from across the world. This heritage includes centuries-old Parsi/Zoroastrian Atash Behrams (Fire Temples), historic Jewish synagogues in Kochi, Mumbai, and Kolkata, and the iconic Bahá'í Lotus Temple in New Delhi — a modern architectural symbol of human unity.",
-        history: "Jewish communities (Cochin Jews, Bene Israel, Baghdadi Jews) built thriving centres of worship in Kerala, Maharashtra, and Bengal; Zoroastrians arrived on Gujarat's coast over a thousand years ago establishing Udvada as the home of the sacred Iranshah flame; and the Bahá'í House of Worship (Lotus Temple, inaugurated 1986) welcomes millions regardless of faith.",
-        significance: "Together, these sites exemplify India's pluralistic ethic of mutual respect, peace, and shared heritage. While active Zoroastrian fire-temple sanctums are reserved for community members, heritage exteriors, surrounding towns, synagogues, and the Lotus Temple offer deeply enriching visits.",
+        tagline: "Shared spiritual sanctuaries uniting seekers across religions in peace, service, and devotion.",
+        heroImage: "https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=1200&auto=format&fit=crop",
+        overview: "Across India stand beloved sanctuaries intentionally shared across religious boundaries — from Shirdi Sai Baba's enduring message of 'Sabka Malik Ek' and Kabir's poetry in Varanasi to Puducherry's contemplative Matrimandir and Sri Aurobindo Ashram.",
+        history: "Bhakti poets, Sufi mystics, and modern spiritual teachers repeatedly invited Indians to look beyond rigid divisions toward compassion, truthfulness, and inner awakening. Their shrines and centres remain living monuments to unity in diversity.",
+        significance: "These spaces warmly welcome travellers of every background seeking silence, shared humanity, meditation, and reflection.",
         flagshipTitles: [
-            "Lotus Temple (Bahá'í House of Worship)",
-            "Paradesi Synagogue, Kochi",
-            "Iranshah Atash Behram, Udvada",
-            "Magen David Synagogue, Kolkata",
-            "Keneseth Eliyahoo Synagogue, Mumbai"
+            "Shirdi Sai Baba Sansthan",
+            "Matrimandir (Auroville)",
+            "Sri Aurobindo Ashram (Puducherry)",
+            "Kabir Chaura Math (Varanasi)",
+            "Belur Math (Interfaith Harmony)"
         ],
         etiquette: [
-            "At the Lotus Temple, keep complete silence inside the prayer hall, remove shoes, and switch off phones; it is open to people of all faiths (closed Mondays).",
-            "At Zoroastrian Fire Temples (Atash Behrams), please note that inner sanctums are traditionally restricted to practicing Zoroastrians — appreciate the architecture and serene heritage towns like Udvada respectfully from outside.",
-            "At historic Jewish synagogues, dress modestly, follow photography restrictions (often prohibited inside sanctuaries), and check Sabbath (Friday evening–Saturday) closing hours.",
-            "Carry government photo ID when visiting heritage synagogues and museums."
+            "Check advance viewing passes where required (e.g., Matrimandir inner chamber requires prior booking at Auroville Visitors Centre).",
+            "Maintain calm silence inside meditation halls and courtyard samadhis.",
+            "Dress modestly and follow photography rules inside active shrines and reading rooms."
         ],
         festivals: [
-            { name: "Navroz (Parsi New Year)", period: "March & August (Shahenshahi)", note: "Traditional Zoroastrian renewal celebration with thanksgiving and heritage feasts." },
-            { name: "Hanukkah & Passover", period: "Winter / Spring (Lunar)", note: "Historic Jewish observances in Kochi, Mumbai, and Kolkata." },
-            { name: "Ridván & Naw-Rúz", period: "March / April", note: "Bahá'í holy days observed with prayer, reflection, and unity." },
-            { name: "World Religion Day", period: "Third Sunday of January", note: "Interfaith harmony gatherings across Bahá'í centres including New Delhi." }
+            { name: "International Day of Peace", period: "September 21", note: "Silent meditation and interfaith unity gatherings." },
+            { name: "Guru Purnima", period: "July (Full Moon)", note: "Honouring teachers of compassion and wisdom at Shirdi and ashrams." },
+            { name: "Kabir Jayanti", period: "June (Jyeshtha Purnima)", note: "Poetry, bhajans, and harmony celebrations in Varanasi." }
         ],
-        travelTips: "Check visitor entry guidelines in advance: Paradesi Synagogue (Mattancherry, Kochi) is closed on Fridays, Saturdays, and Jewish holidays; Lotus Temple is closed on Mondays; Udvada makes a peaceful day trip from Mumbai/Vapi."
+        travelTips: "Combine Puducherry's Sri Aurobindo Ashram, Matrimandir, and historic coastal churches in a serene 2–3 day retreat."
     }
 ];
 
@@ -263,7 +361,10 @@ function getReligionByName(name) {
     if (norm.includes("christ")) return getReligionBySlug("christianity");
     if (norm.includes("buddh")) return getReligionBySlug("buddhism");
     if (norm.includes("jain")) return getReligionBySlug("jainism");
-    if (norm.includes("other") || norm.includes("parsi") || norm.includes("zoro") || norm.includes("jew") || norm.includes("bah")) return getReligionBySlug("other-traditions");
+    if (norm.includes("zoro") || norm.includes("parsi") || norm.includes("atash")) return getReligionBySlug("zoroastrianism");
+    if (norm.includes("jew") || norm.includes("juda") || norm.includes("synag")) return getReligionBySlug("judaism");
+    if (norm.includes("bah") || norm.includes("lotus")) return getReligionBySlug("bahai");
+    if (norm.includes("interfaith") || norm.includes("universal") || norm.includes("other")) return getReligionBySlug("interfaith");
     return getReligionBySlug("hinduism");
 }
 

@@ -14,7 +14,10 @@ const FALLBACK_IMAGES = {
     Christianity: "https://tse3.mm.bing.net/th/id/OIP.pXXjsO_oDTy8xDo-HbfVcAHaD4?rs=1&pid=ImgDetMain&o=7&rm=3",
     Buddhism: "https://tse4.mm.bing.net/th/id/OIP.V3VoasQhiiHbdx0WOhaK2AHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
     Jainism: "https://img.freepik.com/premium-photo/panorama-sonagiri-jain-temples-complex-important-religious-pilgrimage-site-madhya-pradesh-state-india_163782-6962.jpg?w=740",
-    "Other Traditions": "https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop"
+    "Zoroastrianism (Parsi)": "https://images.unsplash.com/photo-1595658658481-d53d3f999875?q=80&w=1200&auto=format&fit=crop",
+    Judaism: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?q=80&w=1200&auto=format&fit=crop",
+    "Bahá'í Faith": "https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=1200&auto=format&fit=crop",
+    "Interfaith & Universal": "https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=1200&auto=format&fit=crop"
 };
 
 function slugify(str) {
@@ -166,12 +169,10 @@ function detectCategory(item, religion) {
         return "Buddhist Heritage";
     }
     if (religion === "Jainism") return "Jain Tirtha";
-    if (religion === "Other Traditions") {
-        if (t.includes("synagogue")) return "Synagogue";
-        if (t.includes("atash") || t.includes("parsi") || t.includes("zoroastrian")) return "Fire Temple (Heritage)";
-        if (t.includes("lotus") || t.includes("bahá") || t.includes("bahai")) return "House of Worship";
-        return "Sacred Heritage";
-    }
+    if (religion === "Judaism") return "Synagogue";
+    if (religion === "Zoroastrianism (Parsi)") return "Fire Temple / Parsi Heritage";
+    if (religion === "Bahá'í Faith") return "Bahá'í Sanctuary / Centre";
+    if (religion === "Interfaith & Universal") return "Interfaith Sanctuary";
     return "Temple / Dham";
 }
 
@@ -409,8 +410,8 @@ const FLAGSHIP_ADDITIONS = [
     },
     {
         title: "Lotus Temple (Bahá'í House of Worship)",
-        religion: "Other Traditions",
-        subTradition: "Bahá'í Faith",
+        religion: "Bahá'í Faith",
+        subTradition: "Bahá'í House of Worship",
         state: "Delhi",
         city: "New Delhi",
         region: "North",
@@ -434,8 +435,8 @@ const FLAGSHIP_ADDITIONS = [
     },
     {
         title: "Paradesi Synagogue, Kochi",
-        religion: "Other Traditions",
-        subTradition: "Jewish Heritage",
+        religion: "Judaism",
+        subTradition: "Cochin Jewish Heritage",
         state: "Kerala",
         city: "Kochi",
         region: "South",
@@ -459,8 +460,8 @@ const FLAGSHIP_ADDITIONS = [
     },
     {
         title: "Iranshah Atash Behram, Udvada",
-        religion: "Other Traditions",
-        subTradition: "Parsi / Zoroastrian",
+        religion: "Zoroastrianism (Parsi)",
+        subTradition: "Parsi Fire Temple",
         state: "Gujarat",
         city: "Udvada",
         region: "West",
@@ -484,8 +485,8 @@ const FLAGSHIP_ADDITIONS = [
     },
     {
         title: "Magen David Synagogue, Kolkata",
-        religion: "Other Traditions",
-        subTradition: "Jewish Heritage",
+        religion: "Judaism",
+        subTradition: "Baghdadi Jewish Heritage",
         state: "West Bengal",
         city: "Kolkata",
         region: "East",
@@ -509,8 +510,8 @@ const FLAGSHIP_ADDITIONS = [
     },
     {
         title: "Keneseth Eliyahoo Synagogue, Mumbai",
-        religion: "Other Traditions",
-        subTradition: "Jewish Heritage",
+        religion: "Judaism",
+        subTradition: "Baghdadi Jewish Heritage",
         state: "Maharashtra",
         city: "Mumbai",
         region: "West",
@@ -543,8 +544,17 @@ function detectReligion(item) {
         item.subTradition || ""
     ].join(" ").toLowerCase();
 
-    if (/(parsi|zoroastrian|atash behram|agiary|synagogue|jewish|bahá|bahai|lotus temple)/.test(text)) {
-        return "Other Traditions";
+    if (/(parsi|zoroastrian|atash behram|agiary|sanjan)/.test(text)) {
+        return "Zoroastrianism (Parsi)";
+    }
+    if (/(synagogue|jewish|judaism|bene israel)/.test(text)) {
+        return "Judaism";
+    }
+    if (/(bahá|bahai|lotus temple)/.test(text)) {
+        return "Bahá'í Faith";
+    }
+    if (/(interfaith|matrimandir|auroville|aurobindo|kabir chaura|shirdi sai)/.test(text)) {
+        return "Interfaith & Universal";
     }
     if (/(gurdwara|gurudwara|sikh|harmandir|sahib|langar|takht|akali|hemkund)/.test(text)) {
         return "Sikhism";

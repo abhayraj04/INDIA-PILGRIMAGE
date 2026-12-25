@@ -280,7 +280,7 @@ function getBuiltInResponse(query) {
             const lines = matches.slice(0, 12).map(m => `- ${m.faithIcon} **[${m.title}](/listings/${m.slug})** (${m.religion} · ${m.city && m.city !== m.state ? m.city + ", " : ""}${m.state}): ${m.description}`);
             const moreLink = matchedState
                 ? `/listings?state=${encodeURIComponent(matchedState)}`
-                : `/listings?category=${encodeURIComponent(categoryWord === "Synagogue" ? "Synagogue" : categoryWord === "Fire Temple" ? "Fire Temple (Heritage)" : "Jyotirlinga / Dham")}`;
+                : `/listings?category=${encodeURIComponent(categoryWord === "Synagogue" ? "Synagogue" : categoryWord === "Fire Temple" ? "Fire Temple / Parsi Heritage" : "Jyotirlinga / Dham")}`;
             return `### 🕊️ ${heading} (${matches.length} found)
 
 ${lines.join("\n")}
@@ -300,7 +300,10 @@ ${matches.length > 12 ? `\n*...and ${matches.length - 12} more sacred sites in o
         (r.slug === "buddhism" && /(buddh|stupa|monastery|vesak|dhamma|meditation)/.test(q)) ||
         (r.slug === "jainism" && /(jain|tirthankar|ahimsa|paryushana|mahavir)/.test(q)) ||
         (r.slug === "hinduism" && /(hindu|jyotirlinga|diwali|kumbh|shakti|temple|aarti)/.test(q)) ||
-        (r.slug === "other-traditions" && /(parsi|zoroastrian|fire temple|atash|jewish|synagogue|bahá|bahai|lotus)/.test(q))
+        (r.slug === "zoroastrianism" && /(parsi|zoroastrian|fire temple|atash|sanjan|navroz)/.test(q)) ||
+        (r.slug === "judaism" && /(jewish|judaism|synagogue|hanukkah|passover|sabbath)/.test(q)) ||
+        (r.slug === "bahai" && /(bahá|bahai|lotus temple|ridvan|naw-ruz)/.test(q)) ||
+        (r.slug === "interfaith" && /(interfaith|universal|matrimandir|auroville|aurobindo|kabir|sevagram|shirdi)/.test(q))
     );
     if (matchedReligion) {
         const flagship = matchedReligion.flagshipTitles.map(t => `- **${t}**`).join("\n");
@@ -378,7 +381,10 @@ I can help you plan respectful, practical journeys across **all seven traditions
 - **Christianity:** Basilica of Bom Jesus, Velankanni Basilica, St. Thomas Mount, San Thome Basilica
 - **Buddhism:** Bodh Gaya, Sarnath, Kushinagar, Sanchi, Nalanda
 - **Jainism:** Palitana, Ranakpur, Dilwara Temples, Shravanabelagola
-- **Other Traditions:** Lotus Temple (Bahá'í), Paradesi Synagogue (Jewish), Iranshah Atash Behram Udvada (Parsi/Zoroastrian)
+- **Zoroastrianism (Parsi):** Iranshah Atash Behram Udvada, Navsari Atash Behram, Dadyseth, Wadia & Anjuman Atash Behrams, Sanjan Stambh
+- **Judaism:** Paradesi Synagogue Kochi, Magen David Kolkata, Keneseth Eliyahoo Mumbai, Ohel David Pune, Chendamangalam & Paravur Synagogues
+- **Bahá'í Faith:** Lotus Temple New Delhi, Panchgani Bahá'í Centre, Barli Institute Indore, Jaipur Bahá'í Centre
+- **Interfaith & Universal:** Shirdi Sai Baba Sansthan, Matrimandir Auroville, Sri Aurobindo Ashram, Kabir Chaura Math, Sevagram Ashram
 
 Try asking about **any destination, religion, etiquette rule, budget strategy, or pilgrimage circuit** — or use the **Itinerary Builder** to create a structured multi-day plan!`;
 }

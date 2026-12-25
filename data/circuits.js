@@ -159,8 +159,8 @@ const CIRCUITS = [
     {
         slug: "sacred-harmony-circuit",
         title: "Parsi, Jewish & Bahá'í Harmony Trail",
-        religion: "Other Traditions",
-        religionSlug: "other-traditions",
+        religion: "Interfaith & Universal",
+        religionSlug: "interfaith",
         icon: "🕊️",
         durationDays: 7,
         distanceKm: 2400,

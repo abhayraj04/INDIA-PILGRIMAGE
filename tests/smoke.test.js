@@ -62,14 +62,18 @@ async function runTests() {
             assert.ok(res.headers["x-content-type-options"] === "nosniff");
         });
 
-        await test("Religions index & all 7 dedicated religion pages return 200", async () => {
+        await test("Religions index & all 10 named religion pages return 200 (and legacy redirect works)", async () => {
             const idx = await request(server, "/religions");
             assert.strictEqual(idx.status, 200);
-            const slugs = ["hinduism", "islam", "sikhism", "christianity", "buddhism", "jainism", "other-traditions"];
+            assert.ok(!idx.body.includes(">Other Traditions<"), "Should name every religion instead of Other Traditions");
+            const slugs = ["hinduism", "islam", "sikhism", "christianity", "buddhism", "jainism", "zoroastrianism", "judaism", "bahai", "interfaith"];
             for (const slug of slugs) {
                 const res = await request(server, `/religions/${slug}`);
                 assert.strictEqual(res.status, 200, `Religion ${slug} returned ${res.status}`);
             }
+            const legacy = await request(server, "/religions/other-traditions");
+            assert.strictEqual(legacy.status, 301);
+            assert.strictEqual(legacy.headers.location, "/religions");
         });
 
         await test("Destination Explorer supports search, religion, state, sort, pagination", async () => {
@@ -177,7 +181,10 @@ async function runTests() {
             const sitemap = await request(server, "/sitemap.xml");
             assert.strictEqual(sitemap.status, 200);
             assert.ok(sitemap.body.includes("<urlset"));
-            assert.ok(sitemap.body.includes("/religions/other-traditions"));
+            assert.ok(sitemap.body.includes("/religions/zoroastrianism"));
+            assert.ok(sitemap.body.includes("/religions/judaism"));
+            assert.ok(sitemap.body.includes("/religions/bahai"));
+            assert.ok(sitemap.body.includes("/religions/interfaith"));
         });
 
         await test("Divya Yatra AI enforces CSRF when session exists and returns balanced answers", async () => {
