@@ -49,6 +49,7 @@
   </script>
 </head>
 <body>
+  <div id="ipScrollProgress" class="ip-scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <%- include("../includes/navbar.ejs") %>
@@ -66,8 +67,13 @@
     <%- body %>
   </main>
 
+  <button type="button" id="ipBackToTop" class="ip-back-to-top" aria-label="Back to top" title="Back to top">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
   <%- include("../includes/footer.ejs") %>
   <%- include("../includes/ai-widget.ejs") %>
+  <script src="/js/trip-builder.js"></script>
 
   <script>
     // Global helper: CSRF token + save/favorite toggle

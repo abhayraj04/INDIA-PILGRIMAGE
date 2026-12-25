@@ -47,8 +47,15 @@
       <!-- Left: Content -->
       <div style="display:flex;flex-direction:column;gap:24px;">
         <div class="ip-panel">
-          <span class="ip-eyebrow">About This Sacred Place</span>
-          <h2 style="font-size:1.85rem;margin:4px 0 12px;">Overview &amp; History</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <span class="ip-eyebrow">About This Sacred Place</span>
+            <h2 style="font-size:1.85rem;margin:4px 0 0;">Overview &amp; History</h2>
+          </div>
+          <button type="button" id="listenGuideBtn" class="btn-ip btn-ip-outline btn-ip-sm" aria-label="Listen to destination guide">
+            <i class="bi bi-volume-up"></i> <span id="listenLabel">Listen</span>
+          </button>
+        </div>
           <p style="font-size:1rem;color:var(--ink);margin:0 0 14px;"><%= listing.description %></p>
           <p style="font-size:0.95rem;color:var(--ink-muted);margin:0 0 14px;"><%= listing.history %></p>
           <p style="font-size:0.95rem;color:var(--ink-muted);margin:0;"><strong>Spiritual &amp; Cultural Significance:</strong> <%= listing.significance %></p>
@@ -107,9 +114,15 @@
           <p style="font-size:0.89rem;color:rgba(255,248,231,0.88);margin:0 0 16px;">Create an itinerary, estimate costs, or get directions for <strong><%= listing.title %></strong>.</p>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <a href="/ai-guide?destination=<%= encodeURIComponent(listing.title) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> Build AI Itinerary</a>
+            <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" data-trip-slug="<%= listing.slug %>" data-default-label="Add to My Trip" onclick="ipAddCurrentToTrip()">
+              <i class="bi bi-plus-lg"></i> <span class="trip-label">Add to My Trip</span>
+            </button>
             <a href="/budget?place=<%= encodeURIComponent(listing.slug) %>" class="btn-ip btn-ip-saffron btn-ip-sm"><i class="bi bi-calculator"></i> Calculate Budget</a>
             <a href="<%= listing.location %>" target="_blank" rel="noopener noreferrer" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-geo-alt"></i> Get Directions</a>
-            <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="ipSharePlace()"><i class="bi bi-share"></i> Share Destination</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" style="flex:1;" onclick="ipSharePlace()"><i class="bi bi-share"></i> Share</button>
+              <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" style="flex:1;" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            </div>
           </div>
         </div>
 
@@ -205,6 +218,50 @@
       box.addEventListener("click", (e) => { if (e.target === box) box.classList.remove("open"); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") box.classList.remove("open"); });
     }
+  })();
+
+  function ipAddCurrentToTrip() {
+    if (!window.IPTrip) return;
+    window.IPTrip.toggle({
+      slug: <%- JSON.stringify(listing.slug) %>,
+      title: <%- JSON.stringify(listing.title) %>,
+      religion: <%- JSON.stringify(listing.religion) %>,
+      icon: <%- JSON.stringify(listing.faithIcon || "🕊️") %>,
+      state: <%- JSON.stringify(listing.state || "India") %>,
+      image: <%- JSON.stringify(listing.image || "") %>,
+      lat: <%= listing.coordinates.lat %>,
+      lng: <%= listing.coordinates.lng %>
+    });
+  }
+
+  // Accessible Web Speech API narration (no external API needed)
+  (function () {
+    const btn = document.getElementById("listenGuideBtn");
+    const lbl = document.getElementById("listenLabel");
+    if (!btn || !("speechSynthesis" in window)) {
+      if (btn) btn.style.display = "none";
+      return;
+    }
+    let speaking = false;
+    const narration = <%- JSON.stringify(`${listing.title}. ${listing.religion} sacred destination in ${listing.state}. ${listing.description} Visitor guidance: ${listing.visitorGuidance}`) %>;
+    btn.addEventListener("click", () => {
+      if (speaking) {
+        window.speechSynthesis.cancel();
+        speaking = false;
+        lbl.textContent = "Listen";
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(narration);
+      utter.lang = "en-IN";
+      utter.rate = 0.96;
+      utter.onend = () => { speaking = false; lbl.textContent = "Listen"; };
+      utter.onerror = () => { speaking = false; lbl.textContent = "Listen"; };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      speaking = true;
+      lbl.textContent = "Stop";
+    });
+    window.addEventListener("beforeunload", () => window.speechSynthesis.cancel());
   })();
 
   function ipSharePlace() {

@@ -136,10 +136,12 @@ async function runTests() {
         await test("Maps, Festivals, Etiquette, Budget, AI Guide, Search, Auth pages return 200", async () => {
             const paths = [
                 "/maps",
+                "/planner",
                 "/festivals",
                 "/etiquette",
                 "/budget",
                 "/budget?circuit=buddhist-circuit",
+                "/budget?distance=640",
                 "/ai-guide",
                 "/search?query=Golden+Temple",
                 "/login",
@@ -191,8 +193,8 @@ async function runTests() {
             });
             assert.strictEqual(bad.status, 403, `Expected 403 without CSRF, got ${bad.status}`);
 
-            // Valid CSRF token should succeed for Islam, Sikhism, Other Traditions
-            for (const q of ["Ajmer Sharif Dargah", "Lotus Temple Delhi", "Palitana Jain etiquette"]) {
+            // Valid CSRF token should succeed for Islam, Sikhism, Other Traditions, and state/category NL search
+            for (const q of ["Ajmer Sharif Dargah", "Lotus Temple Delhi", "Palitana Jain etiquette", "churches in Kerala", "synagogues in India"]) {
                 const ok = await request(server, "/api/ai-chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },

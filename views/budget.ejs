@@ -321,6 +321,13 @@
       }
     });
 
+    // Support pre-filled custom route distance from /planner (?distance=...)
+    const qParams = new URLSearchParams(window.location.search);
+    const qDist = Number(qParams.get("distance"));
+    if (qDist && qDist >= 10) {
+      distanceOverride.value = Math.round(qDist);
+    }
+
     // Run initial calculation immediately so page is rich on load
     syncTripMode();
     calculate();

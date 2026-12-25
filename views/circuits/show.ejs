@@ -15,6 +15,7 @@
       <a href="/budget?circuit=<%= encodeURIComponent(circuit.slug) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-calculator"></i> Estimate Circuit Budget</a>
       <a href="/ai-guide?prompt=<%= encodeURIComponent('Create a detailed day-by-day plan for the ' + circuit.title) %>" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-stars"></i> Customize with AI</a>
       <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="saveCircuitPlan()"><i class="bi bi-bookmark-plus"></i> Save to Dashboard</button>
+      <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print Route</button>
     </div>
   </div>
 </section>

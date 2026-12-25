@@ -16,9 +16,12 @@
       A thoughtful, inclusive guide to India's revered temples, mosques, Sufi dargahs, gurdwaras, churches, monasteries, Jain tirthas, Parsi fire temples, Jewish synagogues, and the Bahá'í Lotus Temple.
     </p>
 
-    <!-- Universal Destination Search -->
-    <form class="ip-hero-search" action="/listings" method="GET" role="search" aria-label="Search pilgrimage destinations">
-      <input type="search" name="q" placeholder="Search destination, city, or state (e.g., Amritsar, Bodh Gaya, Ajmer)..." aria-label="Destination search">
+    <!-- Universal Destination Search with Live Instant Autocomplete -->
+    <form class="ip-hero-search" action="/listings" method="GET" role="search" aria-label="Search pilgrimage destinations" autocomplete="off">
+      <div class="ip-search-wrap">
+        <input type="search" id="heroSearchInput" name="q" placeholder="Search destination, city, or state (e.g., Amritsar, Bodh Gaya, Ajmer)..." aria-label="Destination search" aria-autocomplete="list" aria-controls="heroAutocomplete">
+        <div id="heroAutocomplete" class="ip-autocomplete" role="listbox" aria-label="Instant destination suggestions"></div>
+      </div>
       <select name="religion" aria-label="Filter by religion">
         <option value="">All Traditions</option>
         <% religions.forEach(r => { %>
@@ -282,3 +285,115 @@
     </div>
   </div>
 </section>
+
+<!-- ================= EXPLORE BY EXPERIENCE ================= -->
+<section class="ip-section ip-section-cream ip-animate">
+  <div class="ip-container">
+    <div class="ip-section-header">
+      <span class="ip-eyebrow">Curated Discovery</span>
+      <h2 class="ip-section-title">Explore by Sacred Experience</h2>
+      <p class="ip-section-lead">Browse directly by architectural heritage, devotional tradition, or contemplative sanctuary across all <%= totalPlaces %> places.</p>
+      <div class="ip-divider-ornament" aria-hidden="true">✦</div>
+    </div>
+
+    <div class="ip-grid-themes">
+      <a href="/listings?category=Jyotirlinga+%2F+Dham" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">🏔️</span>
+        <h3>Jyotirlingas &amp; Dhams</h3>
+        <p>Sacred Shiva shrines and coastal pilgrimage pillars across India.</p>
+      </a>
+      <a href="/listings?category=Dargah+%2F+Sufi+Shrine" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">☪️</span>
+        <h3>Sufi Dargahs &amp; Qawwali</h3>
+        <p>Beloved shrines of compassion, poetry, and timeless harmony.</p>
+      </a>
+      <a href="/listings?category=Sikh+Takht" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">☬</span>
+        <h3>Sikh Takhts &amp; Langar</h3>
+        <p>Seats of Sikh heritage offering Kirtan, Seva, and equality.</p>
+      </a>
+      <a href="/listings?category=Basilica" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">✝️</span>
+        <h3>Basilicas &amp; Cathedrals</h3>
+        <p>Historic coastal and hillside Christian sanctuaries.</p>
+      </a>
+      <a href="/listings?category=Monastery+%2F+Vihara" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">☸️</span>
+        <h3>Himalayan Monasteries</h3>
+        <p>Ladakh, Sikkim, Spiti, and Arunachal contemplation centres.</p>
+      </a>
+      <a href="/listings?category=Jain+Tirtha" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">🌸</span>
+        <h3>Marble Jain Tirthas</h3>
+        <p>Hilltop sanctuaries famed for ahimsa and intricate carving.</p>
+      </a>
+      <a href="/listings?category=Synagogue" class="ip-theme-card">
+        <span class="ip-theme-icon" aria-hidden="true">🕊️</span>
+        <h3>Jewish Synagogues</h3>
+        <p>Historic communities across Kochi, Mumbai, Kolkata &amp; Gujarat.</p>
+      </a>
+      <a href="/planner" class="ip-theme-card" style="background:linear-gradient(145deg, var(--maroon-dark), var(--maroon-mid));color:#FFF8E7;border-color:var(--gold);">
+        <span class="ip-theme-icon" aria-hidden="true">🗺️</span>
+        <h3 style="color:var(--gold-bright);">Build Your Own Route</h3>
+        <p style="color:rgba(255,248,231,0.86);">Mix stops from any religion on one live interactive map.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const input = document.getElementById("heroSearchInput");
+    const box = document.getElementById("heroAutocomplete");
+    if (!input || !box) return;
+    let cache = null;
+    let loading = false;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function ensureData() {
+      if (cache || loading) return;
+      loading = true;
+      try {
+        const res = await fetch("/api/listings?limit=all");
+        const data = await res.json();
+        cache = data.items || [];
+      } catch (_) {
+        cache = [];
+      }
+      loading = false;
+    }
+
+    function render(q) {
+      if (!cache) return;
+      const needle = q.trim().toLowerCase();
+      if (!needle) { box.classList.remove("open"); box.innerHTML = ""; return; }
+      const hits = cache
+        .filter(i => `${i.title} ${i.city} ${i.state} ${i.religion} ${i.category}`.toLowerCase().includes(needle))
+        .slice(0, 7);
+      if (!hits.length) {
+        box.innerHTML = `<div style="padding:12px 16px;font-size:0.86rem;color:var(--ink-muted);">No direct matches — press Enter to search all destinations.</div>`;
+        box.classList.add("open");
+        return;
+      }
+      box.innerHTML = hits.map(i => `
+        <a href="/listings/${encodeURIComponent(i.slug)}" class="ip-ac-item" role="option">
+          <img src="${esc(i.image)}" alt="" loading="lazy">
+          <div>
+            <strong>${esc(i.title)}</strong>
+            <small>${esc(i.icon)} ${esc(i.religion)} · ${esc(i.city && i.city !== i.state ? i.city + ", " : "")}${esc(i.state)}</small>
+          </div>
+        </a>
+      `).join("") + `<a href="/listings?q=${encodeURIComponent(q)}" class="ip-ac-item" style="justify-content:center;font-weight:700;color:var(--saffron);">View all results for “${esc(q)}” →</a>`;
+      box.classList.add("open");
+    }
+
+    input.addEventListener("focus", () => ensureData().then(() => { if (input.value.trim()) render(input.value); }));
+    input.addEventListener("input", () => ensureData().then(() => render(input.value)));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".ip-search-wrap")) box.classList.remove("open");
+    });
+  })();
+</script>

@@ -1206,3 +1206,210 @@ a:hover {
   .ip-hero-stats { gap: 18px; }
   .ip-spotlight-card { padding: 26px 20px; }
 }
+
+/* ===========================
+   PREMIUM ENHANCEMENTS
+   =========================== */
+
+/* Gold Reading/Scroll Progress Bar */
+.ip-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--saffron), var(--gold-bright), var(--gold));
+  z-index: 2000;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* Live Navbar Trip Badge */
+.ip-trip-badge {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+  color: var(--maroon-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+/* Back-to-Top Floating Button */
+.ip-back-to-top {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--white);
+  color: var(--maroon);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
+  z-index: 9000;
+}
+.ip-back-to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.ip-back-to-top:hover {
+  background: var(--maroon);
+  color: var(--gold-bright);
+}
+
+/* Toast Notification */
+.ip-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--maroon-dark);
+  color: #FFF8E7;
+  border: 1px solid var(--gold);
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  font-size: 0.87rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 26000;
+  max-width: 92vw;
+  text-align: center;
+}
+.ip-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Instant Autocomplete Dropdown (Hero Search) */
+.ip-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.ip-search-wrap input {
+  width: 100%;
+}
+.ip-autocomplete {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  z-index: 1500;
+  text-align: left;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.ip-autocomplete.open { display: block; }
+.ip-ac-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--cream);
+  transition: background 0.15s ease;
+}
+.ip-ac-item:last-child { border-bottom: none; }
+.ip-ac-item:hover { background: var(--ivory); color: var(--maroon); }
+.ip-ac-item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.ip-ac-item strong { display: block; font-size: 0.92rem; line-height: 1.25; }
+.ip-ac-item small { color: var(--ink-muted); font-size: 0.76rem; }
+
+/* Experience Theme Cards */
+.ip-grid-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.ip-theme-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px 20px;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.ip-theme-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md);
+  color: var(--maroon);
+}
+.ip-theme-card span.ip-theme-icon {
+  font-size: 1.6rem;
+}
+.ip-theme-card h3 {
+  font-size: 1.3rem;
+  margin: 4px 0 2px;
+}
+.ip-theme-card p {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* Added-to-trip active button state */
+.btn-ip.in-trip {
+  background: #0E6245 !important;
+  border-color: #0E6245 !important;
+  color: #FFFFFF !important;
+}
+
+/* Subtle Scroll Reveal */
+.ip-animate {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.ip-animate.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Clean Print / PDF Travel Sheet */
+@media print {
+  .ip-header, .ip-footer, .ip-ai-widget, .ip-back-to-top, .ip-scroll-progress, .ip-toast, .btn-ip, .ip-lightbox {
+    display: none !important;
+  }
+  body { background: #FFFFFF !important; color: #111 !important; }
+  .ip-page-hero { background: #FFFFFF !important; color: #111 !important; border-bottom: 2px solid #4A1419 !important; padding: 16px 0 !important; }
+  .ip-page-hero h1, .ip-page-hero p, .ip-breadcrumb a { color: #111 !important; }
+  .ip-panel { box-shadow: none !important; border: 1px solid #CCC !important; break-inside: avoid; }
+}

@@ -216,17 +216,17 @@ function getBuiltInResponse(query) {
     );
     if (matchedCircuit) return formatCircuitResponse(matchedCircuit);
 
-    // 2. Check direct destination matches in the enriched catalog
+    // 2. Check direct destination matches in the enriched catalog (now 260 places!)
     let bestSite = null;
     let bestScore = 0;
     for (const site of CATALOG) {
         const titleLower = site.title.toLowerCase();
         const baseName = titleLower.split("(")[0].trim();
         let score = 0;
-        if (q.includes(titleLower)) score = 10;
-        else if (baseName.length >= 4 && q.includes(baseName)) score = 8;
+        if (q.includes(titleLower)) score = 12;
+        else if (baseName.length >= 4 && q.includes(baseName)) score = 9;
         else {
-            const keywords = baseName.split(/[\s,]+/).filter(w => w.length >= 5 && !["temple", "church", "shrine", "stupa", "dargah", "masjid", "sahib", "mount", "great", "sacred", "synagogue", "basilica", "cathedral", "monastery"].includes(w));
+            const keywords = baseName.split(/[\s,]+/).filter(w => w.length >= 5 && !["temple", "temples", "church", "shrine", "stupa", "dargah", "masjid", "mosque", "sahib", "mount", "great", "sacred", "synagogue", "basilica", "cathedral", "monastery", "gurdwara", "gurudwara", "jyotirlinga"].includes(w));
             for (const kw of keywords) {
                 if (q.includes(kw)) score += 3;
             }
@@ -237,8 +237,57 @@ function getBuiltInResponse(query) {
             bestSite = site;
         }
     }
-    if (bestSite && bestScore >= 3) {
+    if (bestSite && bestScore >= 4) {
         return formatSiteResponse(bestSite);
+    }
+
+    // 2b. Natural-language state/city + religion/category catalog lookup (e.g. "churches in Kerala", "dargahs in Delhi", "monasteries in Ladakh")
+    const statesList = [...new Set(CATALOG.map(s => s.state).filter(s => s && s !== "India"))];
+    const matchedState = statesList.find(st => q.includes(st.toLowerCase()));
+    const categoryWord =
+        /dargah|sufi/.test(q) ? "Dargah" :
+        /mosque|masjid/.test(q) ? "Mosque" :
+        /gurdwara|gurudwara|takht/.test(q) ? "Sikh" :
+        /church|basilica|cathedral/.test(q) ? "Christianity" :
+        /monastery|gompa|stupa|buddh/.test(q) ? "Buddhism" :
+        /synagogue|jewish/.test(q) ? "Synagogue" :
+        /parsi|zoroastrian|atash|fire temple/.test(q) ? "Fire Temple" :
+        /jain|tirth/.test(q) ? "Jainism" :
+        /jyotirlinga/.test(q) ? "Jyotirlinga" :
+        /temple|dham|hindu/.test(q) ? "Hinduism" : null;
+
+    if (matchedState || categoryWord === "Synagogue" || categoryWord === "Fire Temple" || categoryWord === "Jyotirlinga") {
+        let matches = CATALOG.filter(s => {
+            const stOk = !matchedState || (s.state || "").toLowerCase() === matchedState.toLowerCase();
+            if (!stOk) return false;
+            if (!categoryWord) return true;
+            if (categoryWord === "Dargah") return (s.category || "").includes("Dargah");
+            if (categoryWord === "Mosque") return (s.category || "").includes("Mosque");
+            if (categoryWord === "Sikh") return s.religion === "Sikhism";
+            if (categoryWord === "Christianity") return s.religion === "Christianity";
+            if (categoryWord === "Buddhism") return s.religion === "Buddhism";
+            if (categoryWord === "Jainism") return s.religion === "Jainism";
+            if (categoryWord === "Hinduism") return s.religion === "Hinduism";
+            if (categoryWord === "Synagogue") return (s.category || "").includes("Synagogue");
+            if (categoryWord === "Fire Temple") return (s.category || "").includes("Fire Temple");
+            if (categoryWord === "Jyotirlinga") return (s.category || "").includes("Jyotirlinga");
+            return true;
+        });
+        if (matches.length > 0) {
+            const heading = matchedState
+                ? `${categoryWord ? categoryWord + " " : ""}Sacred Destinations in ${matchedState}`
+                : `${categoryWord} Heritage Destinations in India`;
+            const lines = matches.slice(0, 12).map(m => `- ${m.faithIcon} **[${m.title}](/listings/${m.slug})** (${m.religion} · ${m.city && m.city !== m.state ? m.city + ", " : ""}${m.state}): ${m.description}`);
+            const moreLink = matchedState
+                ? `/listings?state=${encodeURIComponent(matchedState)}`
+                : `/listings?category=${encodeURIComponent(categoryWord === "Synagogue" ? "Synagogue" : categoryWord === "Fire Temple" ? "Fire Temple (Heritage)" : "Jyotirlinga / Dham")}`;
+            return `### 🕊️ ${heading} (${matches.length} found)
+
+${lines.join("\n")}
+
+${matches.length > 12 ? `\n*...and ${matches.length - 12} more sacred sites in our catalog.*\n` : ""}
+**Explore Further:** [View All on Explorer](${moreLink}) · [Open Interactive Map](/maps)`;
+        }
     }
 
     // 3. Tradition-level queries (all 7 equally supported!)

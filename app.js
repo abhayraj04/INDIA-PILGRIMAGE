@@ -205,7 +205,7 @@ app.get("/sitemap.xml", async (req, res, next) => {
         const listings = await getAllListings();
         const staticUrls = [
             "/", "/listings", "/religions", "/circuits",
-            "/maps", "/festivals", "/etiquette", "/ai-guide", "/budget"
+            "/maps", "/planner", "/festivals", "/etiquette", "/ai-guide", "/budget"
         ];
         const urls = [
             ...staticUrls.map(u => ({ loc: `${baseUrl}${u}`, priority: u === "/" ? "1.0" : "0.8" })),
@@ -260,6 +260,20 @@ app.get("/maps", async (req, res, next) => {
             circuits: CIRCUITS,
             initialReligion: religionFilter,
             initialCircuit: circuitFilter
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Custom Multi-Stop Journey Builder
+app.get("/planner", async (req, res, next) => {
+    try {
+        const all = await getAllListings();
+        res.render("planner.ejs", {
+            pageTitle: "Custom Multi-Stop Trip Planner | India Pilgrimage",
+            pageDescription: "Combine any sacred destinations across all religions into one custom route with live Leaflet mapping, approximate distances, AI itineraries, and budget estimates.",
+            totalPlaces: all.length
         });
     } catch (err) {
         next(err);

@@ -165,6 +165,9 @@
               <p class="ip-place-desc"><%= place.description %></p>
               <div class="ip-place-footer">
                 <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Details</a>
+                <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" title="Add to Custom Trip" aria-label="Add <%= place.title %> to trip" data-trip-slug="<%= place.slug %>" onclick="IPTrip && IPTrip.toggle({ slug: '<%= place.slug %>', title: '<%= place.title.replace(/'/g, '\\\'') %>', religion: '<%= place.religion %>', icon: '<%= place.faithIcon %>', state: '<%= place.state.replace(/'/g, '\\\'') %>', image: '<%= place.image %>', lat: <%= place.coordinates.lat %>, lng: <%= place.coordinates.lng %> })">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
                 <button type="button" class="btn-ip btn-ip-outline btn-ip-sm <%= isFav ? 'saved' : '' %>" aria-label="Favourite <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'favorite', this)">
                   <i class="bi <%= isFav ? 'bi-heart-fill' : 'bi-heart' %>"></i>
                 </button>
