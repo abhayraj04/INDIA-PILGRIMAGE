@@ -1,0 +1,276 @@
+/* ==========================================================================
+   public/css/motion.css
+   Museum-Grade Editorial Motion & Visual Luxury Layer for INDIA PILGRIMAGE
+   Smooth, calm, GPU-composited animations respecting prefers-reduced-motion.
+   ========================================================================== */
+
+/* --- 1. Hero Ken-Burns Drift & Golden Atmospheric Light --- */
+@keyframes ipKenBurns {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.08) translate3d(-0.6%, -0.8%, 0); }
+  100% { transform: scale(1.03) translate3d(0.5%, -0.3%, 0); }
+}
+
+.ip-hero-bg {
+  animation: ipKenBurns 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Soft floating golden light motes (pure CSS, ultra lightweight) */
+.ip-hero-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.ip-hero-motes span {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 224, 146, 0.9) 0%, rgba(201, 162, 39, 0.28) 55%, transparent 100%);
+  animation: ipMoteFloat linear infinite;
+  opacity: 0;
+}
+.ip-hero-motes span:nth-child(1) { left: 10%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: 0s; }
+.ip-hero-motes span:nth-child(2) { left: 22%; width: 3px; height: 3px; animation-duration: 11s; animation-delay: 2s; }
+.ip-hero-motes span:nth-child(3) { left: 37%; width: 6px; height: 6px; animation-duration: 17s; animation-delay: 4s; }
+.ip-hero-motes span:nth-child(4) { left: 52%; width: 4px; height: 4px; animation-duration: 13s; animation-delay: 1s; }
+.ip-hero-motes span:nth-child(5) { left: 66%; width: 5px; height: 5px; animation-duration: 16s; animation-delay: 3s; }
+.ip-hero-motes span:nth-child(6) { left: 79%; width: 3px; height: 3px; animation-duration: 12s; animation-delay: 5s; }
+.ip-hero-motes span:nth-child(7) { left: 89%; width: 6px; height: 6px; animation-duration: 18s; animation-delay: 2.5s; }
+.ip-hero-motes span:nth-child(8) { left: 45%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: 6s; }
+
+@keyframes ipMoteFloat {
+  0%   { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+  18%  { opacity: 0.72; }
+  75%  { opacity: 0.4; }
+  100% { transform: translate3d(28px, -82vh, 0) scale(1.15); opacity: 0; }
+}
+
+/* --- 2. Staggered Editorial Hero Entrance --- */
+@keyframes ipHeroRise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.ip-hero-content > * {
+  opacity: 0;
+  animation: ipHeroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ip-hero-content > *:nth-child(1) { animation-delay: 0.08s; }
+.ip-hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+.ip-hero-content > *:nth-child(3) { animation-delay: 0.34s; }
+.ip-hero-content > *:nth-child(4) { animation-delay: 0.48s; }
+.ip-hero-content > *:nth-child(5) { animation-delay: 0.62s; }
+.ip-hero-content > *:nth-child(6) { animation-delay: 0.76s; }
+
+/* --- 3. Subpage Hero Subtle Aura --- */
+@keyframes ipAuraShift {
+  0%, 100% { transform: translate3d(-4%, -6%, 0) scale(1); opacity: 0.5; }
+  50%      { transform: translate3d(5%, 4%, 0) scale(1.12); opacity: 0.8; }
+}
+.ip-page-hero::before,
+.ip-section-maroon::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(228, 195, 92, 0.22) 0%, rgba(200, 90, 23, 0.08) 42%, transparent 72%);
+  pointer-events: none;
+  animation: ipAuraShift 14s ease-in-out infinite;
+}
+.ip-section-maroon {
+  position: relative;
+  overflow: hidden;
+}
+.ip-section-maroon > .ip-container,
+.ip-page-hero > .ip-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* --- 4. Luxury Scrolled Header & Gold Link Underline --- */
+.ip-header {
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.ip-header.is-scrolled {
+  background: rgba(51, 12, 16, 0.96);
+  box-shadow: 0 12px 32px rgba(20, 4, 6, 0.28);
+  border-bottom-color: rgba(228, 195, 92, 0.55);
+}
+.ip-nav-links > li > a {
+  position: relative;
+}
+.ip-nav-links > li > a:not(.ip-nav-ai)::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 4px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--gold-bright), var(--saffron-light));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ip-nav-links > li > a:not(.ip-nav-ai):hover::after,
+.ip-nav-links > li > a:not(.ip-nav-ai).active::after {
+  transform: scaleX(1);
+}
+
+/* --- 5. Satin Gold Light-Sheen Hover on Cards --- */
+.ip-religion-card,
+.ip-place-card,
+.ip-circuit-card,
+.ip-theme-card,
+.ip-pillar {
+  position: relative;
+  isolation: isolate;
+}
+.ip-religion-card::after,
+.ip-place-card::after,
+.ip-circuit-card::after,
+.ip-theme-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(228, 195, 92, 0.14),
+    transparent 55%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+  z-index: 3;
+}
+.ip-religion-card:hover::after,
+.ip-place-card:hover::after,
+.ip-circuit-card:hover::after,
+.ip-theme-card:hover::after {
+  opacity: 1;
+}
+
+/* Subtle smooth lift with luxury easing */
+.ip-religion-card,
+.ip-place-card,
+.ip-circuit-card,
+.ip-theme-card,
+.ip-pillar,
+.ip-panel {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease;
+}
+
+/* --- 6. Silk Diagonal Sheen on Primary Buttons --- */
+.btn-ip-gold,
+.btn-ip-maroon,
+.btn-ip-saffron {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ip-gold::before,
+.btn-ip-maroon::before,
+.btn-ip-saffron::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-ip-gold:hover::before,
+.btn-ip-maroon:hover::before,
+.btn-ip-saffron:hover::before {
+  left: 135%;
+}
+
+/* --- 7. Smooth Staggered Scroll Reveals --- */
+.ip-motion-item {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.985);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--ip-delay, 0ms);
+}
+.ip-motion-item.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Subtle pulsing ring on AI assistant trigger */
+@keyframes ipPulseRing {
+  0%   { box-shadow: 0 10px 28px rgba(48, 12, 16, 0.32), 0 0 0 0 rgba(228, 195, 92, 0.55); }
+  70%  { box-shadow: 0 10px 28px rgba(48, 12, 16, 0.32), 0 0 0 12px rgba(228, 195, 92, 0); }
+  100% { box-shadow: 0 10px 28px rgba(48, 12, 16, 0.32), 0 0 0 0 rgba(228, 195, 92, 0); }
+}
+.ip-ai-trigger {
+  animation: ipPulseRing 3.6s ease-out infinite;
+}
+
+/* --- 8. Soft Floating Brand Emblem --- */
+@keyframes ipBrandGlow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(201, 162, 39, 0.32); }
+  50%      { box-shadow: 0 4px 20px rgba(228, 195, 92, 0.62); }
+}
+.ip-brand-mark {
+  animation: ipBrandGlow 4.5s ease-in-out infinite;
+}
+
+/* --- 9. Delicate Decorative Corner Ornament on Spotlight Cards --- */
+.ip-spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.ip-spotlight-card::after {
+  content: "✦";
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 1.5rem;
+  color: var(--gold);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: transform 0.6s ease, opacity 0.3s ease;
+}
+.ip-spotlight-card:hover::after {
+  transform: rotate(90deg) scale(1.18);
+  opacity: 0.8;
+}
+
+/* --- 10. Respect Reduced Motion Preferences --- */
+@media (prefers-reduced-motion: reduce) {
+  .ip-hero-bg,
+  .ip-hero-motes span,
+  .ip-hero-content > *,
+  .ip-page-hero::before,
+  .ip-section-maroon::before,
+  .ip-ai-trigger,
+  .ip-brand-mark {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ip-motion-item,
+  .ip-animate {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

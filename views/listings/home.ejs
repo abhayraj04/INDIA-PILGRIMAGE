@@ -4,6 +4,10 @@
 <section class="ip-hero" aria-label="Discover India's Sacred Heritage">
   <img src="/photo/hero-multifaith.jpg" alt="Harmonious sunrise panorama uniting India's Hindu temple, Mosque, Sikh Gurdwara, Christian Basilica, Buddhist Stupa, Jain Temple, and Bahá'í Lotus Temple" class="ip-hero-bg" fetchpriority="high">
   <div class="ip-hero-overlay" aria-hidden="true"></div>
+  <div class="ip-hero-motes" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
 
   <div class="ip-container ip-hero-content ip-reveal">
     <div class="ip-hero-tagline">
@@ -41,19 +45,19 @@
 
     <div class="ip-hero-stats" aria-label="Platform highlights">
       <div class="ip-hero-stat">
-        <strong><%= totalPlaces %></strong>
+        <strong data-ip-count="<%= totalPlaces %>"><%= totalPlaces %></strong>
         <span>Unique Sacred Places</span>
       </div>
       <div class="ip-hero-stat">
-        <strong>7</strong>
+        <strong data-ip-count="7">7</strong>
         <span>Faith Traditions</span>
       </div>
       <div class="ip-hero-stat">
-        <strong><%= totalStates %></strong>
+        <strong data-ip-count="<%= totalStates %>"><%= totalStates %></strong>
         <span>States &amp; UTs</span>
       </div>
       <div class="ip-hero-stat">
-        <strong>7</strong>
+        <strong data-ip-count="7">7</strong>
         <span>Curated Circuits</span>
       </div>
     </div>
