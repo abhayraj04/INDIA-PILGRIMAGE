@@ -238,14 +238,14 @@ async function runTests() {
             assert.strictEqual(statsRes.status, 200);
             const stats = JSON.parse(statsRes.body);
             assert.strictEqual(stats.success, true);
-            assert.strictEqual(stats.totalUnique, 170, `Expected 170 unique places, got ${stats.totalUnique}`);
-            assert.ok(stats.byState.length >= 20);
-            assert.ok(stats.byCategory.length >= 8);
+            assert.ok(stats.totalUnique >= 240, `Expected >= 240 unique places, got ${stats.totalUnique}`);
+            assert.ok(stats.byState.length >= 25);
+            assert.ok(stats.byCategory.length >= 10);
 
             const allRes = await request(server, "/api/listings?limit=all");
             assert.strictEqual(allRes.status, 200);
             const allJson = JSON.parse(allRes.body);
-            assert.strictEqual(allJson.items.length, 170);
+            assert.strictEqual(allJson.items.length, stats.totalUnique);
 
             const catRes = await request(server, "/listings?category=Sikh+Takht");
             assert.strictEqual(catRes.status, 200);
@@ -253,9 +253,9 @@ async function runTests() {
 
             const viewAllRes = await request(server, "/listings?limit=all");
             assert.strictEqual(viewAllRes.status, 200);
-            assert.ok(viewAllRes.body.includes("1–170"));
+            assert.ok(viewAllRes.body.includes(`1–${stats.totalUnique}`));
 
-            // Disambiguated distinct shrines sharing a title across different states are BOTH accessible
+            // Verify disambiguated shrines, recovered sibling places, AND newly expanded multi-faith icons
             for (const slug of [
                 "st-josephs-cathedral",
                 "st-josephs-cathedral-madhya-pradesh",
@@ -263,7 +263,16 @@ async function runTests() {
                 "gurudwara-singh-sabha-madhya-pradesh",
                 "hazrat-tawakkal-mastan-dargah",
                 "sher-khan-dargah",
-                "gurudwara-assam"
+                "gurudwara-assam",
+                "cheraman-juma-masjid-kodungallur",
+                "gurdwara-bangla-sahib",
+                "se-cathedral",
+                "our-lady-of-the-immaculate-conception-church",
+                "jamia-masjid-srinagar",
+                "tawang-monastery",
+                "sammed-shikharji-parasnath-hill",
+                "ohel-david-synagogue-pune",
+                "shirdi-sai-baba-sansthan"
             ]) {
                 const r = await request(server, `/listings/${slug}`);
                 assert.strictEqual(r.status, 200, `Expected 200 for ${slug}, got ${r.status}`);

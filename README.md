@@ -9,7 +9,7 @@ An inclusive, production-ready multi-religion pilgrimage discovery and travel pl
 ## Key Features
 
 - **Balanced Multi-Faith Discovery (`/religions`, `/religions/:slug`)**: Dedicated pages for all 7 traditions with history, significance, flagship sites, etiquette guidelines, festivals, and travel tips.
-- **Sacred Destination Explorer (`/listings`, `/listings/:slug`)**: 165 deduplicated, enriched destinations with combined search, religion filter, state/city filters, sorting, pagination, photo lightbox, connectivity details, interactive map, and save/favourite buttons.
+- **Sacred Destination Explorer (`/listings`, `/listings/:slug`)**: **260** deduplicated, enriched destinations across 29 states/UTs and 17 categories — combining all 155 unique records from your original database/dataset, 3 recovered sibling records, 12 flagship sites, and 90 newly curated authentic heritage destinations across all 7 traditions (`data/additions.js`).
 - **7 Curated Pilgrimage Circuits (`/circuits`, `/circuits/:slug`)**: Himalayan Char Dham, Sacred Buddhist Circuit, Sikh Five Takhts, Sufi & Islamic Heritage, Jain Marble Tirthas, Christian Heritage Trail, and Parsi/Jewish/Bahá'í Harmony Trail — each with an interactive Leaflet route map.
 - **Interactive Sacred Map (`/maps`)**: Colour-coded OpenStreetMap/Leaflet explorer with religion filters, circuit route overlays, marker popups, and Google Maps direction links.
 - **Divya Yatra AI (`/ai-guide` + floating widget)**: Multi-faith conversational guide and structured Itinerary Builder powered server-side by **Google Gemini (`gemini-3.6-flash`)** or **OpenAI (`gpt-4o-mini`)**, with a truthful built-in multi-faith knowledge engine fallback.

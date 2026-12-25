@@ -73,19 +73,21 @@ Neither `init/data.js` nor local MongoDB (`visit.listings` / `visit.users`) was 
 | Real 24-hex MongoDB `_id`s retained | — | — | **155** |
 | Recovered authentic local photos | 0 / 11 | **11 / 11** | **11 / 11** |
 
-### Verified Religion-Wise Counts (170 Unique Destinations)
+### Verified Religion-Wise Counts — After Expansion (260 Unique Destinations)
 
-| Tradition | Count |
-|-----------|-------|
-| Hinduism | **55** |
-| Islam & Sufism | **25** |
-| Sikhism | **25** |
-| Buddhism | **23** |
-| Jainism | **20** |
-| Christianity | **17** |
-| Other Traditions (Parsi/Zoroastrian, Jewish, Bahá'í) | **5** |
-| **Total** | **170** |
+| Tradition | Original Unique | Flagship + Recovered | Added (`data/additions.js`) | Final Total |
+|-----------|----------------:|---------------------:|----------------------------:|------------:|
+| Hinduism | 53 | +2 | +16 | **71** |
+| Islam & Sufism | 22 | +3 | +14 | **39** |
+| Sikhism | 22 | +3 | +12 | **37** |
+| Buddhism | 23 | 0 | +12 | **35** |
+| Jainism | 19 | +1 | +12 | **32** |
+| Christianity | 16 | +1 | +12 | **29** |
+| Other Traditions (Parsi/Zoroastrian, Jewish, Bahá'í, Interfaith) | 0 | +5 | +12 | **17** |
+| **Total Unique (Offline & Live MongoDB Synced)** | **155** | **+15** | **+90** | **260** |
+
+*All 260 destinations verified across 29 states/UTs and 17 categories, `0` broken images, `155` real MongoDB 24-hex `_id`s retained untouched, and `visit.users` (17 users) untouched.*
 
 ### Automated Verification
-- `npm test`: **14 / 14 passed** (including `/api/stats`, `limit=all` returning all 170 records, category filter, recovered legacy photo loading, and all disambiguated shrine routes).
-- Live read-only MongoDB merge verification: **170 unique places** (`rawDbCount: 158`, `155` real MongoDB `_id`s preserved, `visit.users: 17` untouched).
+- `npm test`: **14 / 14 passed** (including `/api/stats`, `limit=all` returning all 260 records, category filter, recovered legacy photo loading, disambiguated shrines, and newly added multi-faith landmarks).
+- Live read-only MongoDB merge verification: **260 unique places** (`rawDbCount: 158`, `155` real MongoDB `_id`s preserved, `0` bad images).
