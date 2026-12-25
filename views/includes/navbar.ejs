@@ -1,30 +1,89 @@
-<header class="hesd">
-   <nav class="navbar">
-    <div style="justify-content: center; display: flex; align-items: center; flex-wrap: wrap;"> 
-      
-      <a href="/" style="margin-left: 1px;">Home</a>
-      <a href="/#about">About</a>
-     
-      <a href="/listings">Pilgrimage Places</a>
-      <a href="/ai-guide" style="color: #fff07c; font-weight: 700; text-shadow: 0 0 8px rgba(255,235,59,0.6);">✨ AI Guide</a>
-    
-      <a href="/#rituals">Rituals & Events</a>
-      <a href="/#gallery">Gallery</a>
-      <a href="/#blog">Blog & Articles</a>
-    
-    <div class="dropdown">
-      <a href="#services">Services ▾</a>
-      <div class="dropdown-content">
-        <a href="/ai-guide">✨ AI Yatra Planner</a>
-        <a href="/budget">Budget Planner</a>
-        <a href="/login">Online Prasad Booking</a>
-        <a href="/login">User Login</a>
-       </div>
+<header class="ip-header" role="banner">
+  <div class="ip-container ip-nav-inner">
+    <a href="/" class="ip-brand" aria-label="India Pilgrimage Home">
+      <span class="ip-brand-mark" aria-hidden="true">🕊️</span>
+      <span class="ip-brand-text">
+        <span class="ip-brand-title">INDIA PILGRIMAGE</span>
+        <span class="ip-brand-sub">One Nation · Many Faiths</span>
+      </span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="ip-nav-links" id="ipNavLinks">
+        <li><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+
+        <li class="ip-dropdown">
+          <button type="button" class="ip-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Religions <i class="bi bi-chevron-down" style="font-size:0.72rem;"></i>
+          </button>
+          <div class="ip-dropdown-menu" role="menu">
+            <a href="/religions" role="menuitem"><span aria-hidden="true">✦</span> All Seven Traditions</a>
+            <% (typeof navReligions !== 'undefined' ? navReligions : []).forEach(rel => { %>
+              <a href="/religions/<%= rel.slug %>" role="menuitem">
+                <span aria-hidden="true"><%= rel.icon %></span> <%= rel.name %>
+              </a>
+            <% }) %>
+          </div>
+        </li>
+
+        <li><a href="/listings" class="<%= currentPath.startsWith('/listings') ? 'active' : '' %>">Explore</a></li>
+        <li><a href="/circuits" class="<%= currentPath.startsWith('/circuits') ? 'active' : '' %>">Circuits</a></li>
+        <li><a href="/maps" class="<%= currentPath === '/maps' ? 'active' : '' %>">Maps</a></li>
+
+        <li class="ip-dropdown">
+          <button type="button" class="ip-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Heritage <i class="bi bi-chevron-down" style="font-size:0.72rem;"></i>
+          </button>
+          <div class="ip-dropdown-menu" role="menu">
+            <a href="/festivals" role="menuitem"><i class="bi bi-calendar-event"></i> Sacred Calendar & Festivals</a>
+            <a href="/etiquette" role="menuitem"><i class="bi bi-shield-check"></i> Etiquette & Respect Guide</a>
+          </div>
+        </li>
+
+        <li><a href="/budget" class="<%= currentPath === '/budget' ? 'active' : '' %>">Budget</a></li>
+        <li><a href="/ai-guide" class="ip-nav-ai <%= currentPath === '/ai-guide' ? 'active' : '' %>"><i class="bi bi-stars"></i> Divya Yatra AI</a></li>
+      </ul>
+    </nav>
+
+    <div class="ip-nav-actions">
+      <% if (currUser) { %>
+        <a href="/dashboard" class="btn-ip btn-ip-gold btn-ip-sm">
+          <i class="bi bi-person-circle"></i> Dashboard
+        </a>
+      <% } else { %>
+        <a href="/login" class="btn-ip btn-ip-outline-light btn-ip-sm btn-ip-desktop-only">Sign In</a>
+        <a href="/signup" class="btn-ip btn-ip-gold btn-ip-sm">Join Free</a>
+      <% } %>
+      <button type="button" class="ip-mobile-toggle" id="ipMobileToggle" aria-label="Toggle navigation menu" aria-controls="ipNavLinks" aria-expanded="false">
+        <i class="bi bi-list"></i>
+      </button>
     </div>
-    
-    <a href="/#contact">Contact</a>
-    <a href="/#faqs">FAQs</a>
-    <a href="/login">User Login</a>
-    </div>
-   </nav>
+  </div>
 </header>
+
+<script>
+  (function () {
+    const toggle = document.getElementById("ipMobileToggle");
+    const links = document.getElementById("ipNavLinks");
+    if (toggle && links) {
+      toggle.addEventListener("click", () => {
+        const isOpen = links.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.innerHTML = isOpen ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>';
+      });
+    }
+    document.querySelectorAll(".ip-dropdown-toggle").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const parent = btn.closest(".ip-dropdown");
+        const wasOpen = parent.classList.contains("open");
+        document.querySelectorAll(".ip-dropdown.open").forEach(el => el.classList.remove("open"));
+        if (!wasOpen) parent.classList.add("open");
+        btn.setAttribute("aria-expanded", String(!wasOpen));
+      });
+    });
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".ip-dropdown.open").forEach(el => el.classList.remove("open"));
+    });
+  })();
+</script>

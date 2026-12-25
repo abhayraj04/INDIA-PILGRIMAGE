@@ -1,0 +1,140 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-page-hero" style="padding:40px 0 34px;">
+  <div class="ip-container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+      <div>
+        <span class="ip-eyebrow" style="color:var(--gold-bright);">Personal Pilgrim Workspace</span>
+        <h1 style="margin:4px 0 6px;">Welcome, <%= profile.displayName || profile.username %></h1>
+        <p style="margin:0;"><%= profile.email %><% if (profile.homeCity) { %> · <%= profile.homeCity %><% } %></p>
+      </div>
+      <form action="/logout" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="ip-section">
+  <div class="ip-container">
+    <!-- Quick Metrics -->
+    <div class="ip-grid-4" style="margin-bottom:32px;">
+      <div class="ip-panel" style="padding:20px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2.3rem;color:var(--maroon);font-weight:700;"><%= savedPlaces.length %></div>
+        <small style="color:var(--ink-muted);font-weight:600;">Saved Destinations</small>
+      </div>
+      <div class="ip-panel" style="padding:20px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2.3rem;color:var(--saffron);font-weight:700;"><%= favoritePlaces.length %></div>
+        <small style="color:var(--ink-muted);font-weight:600;">Favourites</small>
+      </div>
+      <div class="ip-panel" style="padding:20px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2.3rem;color:var(--maroon);font-weight:700;"><%= itineraries.length %></div>
+        <small style="color:var(--ink-muted);font-weight:600;">Saved Plans &amp; Budgets</small>
+      </div>
+      <div class="ip-panel" style="padding:20px;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+        <a href="/ai-guide" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> New AI Plan</a>
+        <a href="/budget" class="btn-ip btn-ip-outline btn-ip-sm"><i class="bi bi-calculator"></i> Budget Calc</a>
+      </div>
+    </div>
+
+    <div class="ip-detail-grid" style="grid-template-columns: 1.25fr 0.75fr;">
+      <div style="display:flex;flex-direction:column;gap:28px;">
+        <!-- Saved Destinations -->
+        <div class="ip-panel">
+          <h2 style="font-size:1.7rem;margin:0 0 14px;">Saved Destinations</h2>
+          <% if (savedPlaces.length === 0) { %>
+            <p style="color:var(--ink-muted);margin:0;">You haven't saved any destinations yet. Click the bookmark icon on any shrine in the <a href="/listings">Explorer</a>.</p>
+          <% } else { %>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:14px;">
+              <% savedPlaces.forEach(p => { %>
+                <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--ivory-soft);">
+                  <img src="<%= p.image %>" alt="<%= p.title %>" style="width:100%;height:110px;object-fit:cover;">
+                  <div style="padding:12px;">
+                    <div style="font-size:0.72rem;color:var(--saffron);font-weight:700;"><%= p.faithIcon %> <%= p.religion %></div>
+                    <a href="/listings/<%= p.slug %>" style="font-weight:700;color:var(--maroon);text-decoration:none;display:block;margin:2px 0 8px;"><%= p.title %></a>
+                    <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" style="width:100%;font-size:0.76rem;padding:4px 10px;" onclick="ipToggleSave('<%= p.slug %>','save',this).then(()=>location.reload())">Remove</button>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Favourites -->
+        <div class="ip-panel">
+          <h2 style="font-size:1.7rem;margin:0 0 14px;">Favourite Sacred Places</h2>
+          <% if (favoritePlaces.length === 0) { %>
+            <p style="color:var(--ink-muted);margin:0;">Tap the heart button on your favourite destinations to keep them handy here.</p>
+          <% } else { %>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <% favoritePlaces.forEach(p => { %>
+                <a href="/listings/<%= p.slug %>" class="ip-pill-tab">❤️ <%= p.title %></a>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Saved Itineraries -->
+        <div class="ip-panel">
+          <h2 style="font-size:1.7rem;margin:0 0 14px;">Saved Itineraries &amp; Budget Plans</h2>
+          <% if (itineraries.length === 0) { %>
+            <p style="color:var(--ink-muted);margin:0;">No saved plans yet. Save an itinerary from <a href="/ai-guide">Divya Yatra AI</a>, a <a href="/circuits">Circuit</a>, or the <a href="/budget">Budget Planner</a>.</p>
+          <% } else { %>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <% itineraries.forEach(it => { %>
+                <div style="padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--ivory-soft);">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <span class="ip-chip" style="text-transform:uppercase;font-size:0.68rem;"><%= it.source %></span>
+                      <h3 style="font-size:1.35rem;margin:6px 0 4px;"><%= it.title %></h3>
+                      <div style="font-size:0.82rem;color:var(--ink-muted);">
+                        <%= it.religion %> · <%= it.days %> day(s) · <%= it.travelers %> traveller(s)
+                        <% if (it.estimatedBudget > 0) { %> · <strong>₹<%= it.estimatedBudget.toLocaleString("en-IN") %></strong><% } %>
+                      </div>
+                    </div>
+                    <form action="/dashboard/itineraries/<%= it._id %>/delete" method="POST">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn-ip btn-ip-outline btn-ip-sm" style="padding:5px 12px;font-size:0.78rem;">Delete</button>
+                    </form>
+                  </div>
+                  <% if (it.notes) { %>
+                    <p style="font-size:0.86rem;color:var(--ink-muted);margin:10px 0 0;white-space:pre-line;max-height:130px;overflow:hidden;"><%= it.notes.slice(0, 420) %><%= it.notes.length > 420 ? '…' : '' %></p>
+                  <% } %>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Profile Settings -->
+      <aside class="ip-panel">
+        <h2 style="font-size:1.6rem;margin:0 0 14px;">Profile Preferences</h2>
+        <form action="/dashboard/profile" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="ip-field" style="margin-bottom:14px;">
+            <label for="displayName">Display Name</label>
+            <input type="text" id="displayName" name="displayName" class="ip-input" value="<%= profile.displayName || '' %>" maxlength="80">
+          </div>
+          <div class="ip-field" style="margin-bottom:14px;">
+            <label for="homeCity">Home City</label>
+            <input type="text" id="homeCity" name="homeCity" class="ip-input" value="<%= profile.homeCity || '' %>" placeholder="e.g., Jaipur, Kochi" maxlength="80">
+          </div>
+          <fieldset style="border:none;padding:0;margin:0 0 18px;">
+            <legend style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:8px;">Traditions of Interest</legend>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <% religions.forEach(r => { %>
+                <label style="font-size:0.88rem;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" name="preferredTraditions" value="<%= r.name %>" <%= (profile.preferredTraditions || []).includes(r.name) ? 'checked' : '' %>>
+                  <%= r.icon %> <%= r.name %>
+                </label>
+              <% }) %>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn-ip btn-ip-maroon" style="width:100%;">Save Profile</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>

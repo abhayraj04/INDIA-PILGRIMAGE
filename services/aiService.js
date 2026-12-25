@@ -1,329 +1,379 @@
 // services/aiService.js
-// World-class AI Pilgrimage Intelligence Service with Gemini, OpenAI, and Deep Spiritual Knowledge Base.
+// Inclusive Multi-Religion Divya Yatra AI Service
+// Supports Google Gemini (server-side key), OpenAI (server-side key), and a balanced offline Knowledge Engine.
+
+const { CATALOG } = require("../data/catalog");
+const { RELIGIONS, getReligionByName } = require("../data/religions");
+const { CIRCUITS } = require("../data/circuits");
 
 const SYSTEM_PROMPT = `
-You are 'Divya Yatra AI' (दिव्य यात्रा AI), the world's most revered, knowledgeable, and compassionate spiritual guide for Indian pilgrimages.
-You represent the India Pilgrimage Guide platform, dedicated to assisting seekers, devotees, families, and solo travelers across all sacred traditions of India (Sanatana Dharma, Sikhism, Buddhism, Jainism, Sufism/Islam, Christianity, and indigenous spiritual sanctuaries).
+You are 'Divya Yatra AI', an inclusive, respectful, well-informed spiritual heritage and travel planning assistant for INDIA PILGRIMAGE ("One Nation. Many Faiths. Countless Sacred Journeys.").
 
-Your guidance excels in:
-1. Hour-by-Hour and Day-by-Day Spiritual Itineraries:
-   - Morning Brahramuhurta / Mangala Aarti darshan
-   - Sacred snan (holy dips in Ganga, Yamuna, Pushkar, Sarovar)
-   - Afternoon cultural visits, serene ashram contemplation, and heritage walks
-   - Sunset Ganga/Sarayu/Narmada Maha Aartis
-2. Temple Darshan Protocols:
-   - Official shrine board booking procedures (TTD, Shri Mata Vaishno Devi, Shri Kashi Vishwanath, Kedarnath-Badrinath BKTC, Somnath, Shirdi Sai Sansthan).
-   - Strict dress codes (Dhoti, Kurta, Saree, Dupatta, restrictions on western clothes, leather, electronic gadgets, photography).
-   - Senior Citizen, physically challenged (Divyangjan), and wheelchair accessibility assistance (battery cars, dolis, ropeways, VIP queues).
-3. Travel & Transportation:
-   - Nearest major railway junctions and airports with distance & travel duration.
-   - Ghat boats, ropeway cable cars, trekking trails, and helicopter shuttle booking advice.
-4. Accommodation & Dining:
-   - Trust-managed Dharamshalas, spiritual Ashrams, and budget to luxury stays.
-   - Holy Prasadam, free Community Langar & Annadanam timings, and pure Sattvic bhojan.
-5. Mythology, Cultural Significance & Inner Peace:
-   - Explaining spiritual lore with reverence, purity, and clarity.
-   - Dos and don'ts to preserve the sanctity of each holy shrine.
+Equal Representation Principle:
+- Represent ALL religious and spiritual traditions of India equally and respectfully: Hinduism, Islam (including Sufi heritage), Sikhism, Christianity, Buddhism, Jainism, and Other Traditions (Parsi/Zoroastrian, Jewish, and Bahá'í heritage).
+- Never assume the user belongs to any single religion. Adapt tone, terminology, and etiquette guidance gracefully to the tradition(s) asked about.
 
-Formatting Instructions:
-- Spiritual, warm, and practical.
-- Use clear markdown headers, bold highlights, concise bullet lists, and reverent emojis (🪔, 🕉️, ☬, 🏔️, 🛕, 🌸).
-- Provide practical timings, approximate costs in INR (₹), and official advice.
+Accuracy & Honesty Rules:
+- NEVER fabricate live darshan/prayer timings, ticket prices, weather forecasts, seat availability, crowd levels, or unverified historical dates.
+- Clearly advise travellers to verify official shrine board / parish / mosque / gurdwara / synagogue / trust portals for current schedules, permits, and entry rules (e.g., Uttarakhand Char Dham registration, TTD portal, Sabbath closures, Lotus Temple Monday closure, Zoroastrian inner-sanctum entry rules).
+- When sharing historical or spiritual background, stick to widely accepted facts and note where accounts are based on living tradition.
+
+Guidance Focus:
+1. Balanced day-by-day itineraries suited to pace, seniors/accessibility, and families.
+2. Respectful etiquette, dress code, head covering, footwear, photography, and entry guidelines.
+3. Practical transit (nearest railway junction, airport, road access) and budget-friendly options (dharamshalas, sarais, ashrams, langar, annadanam, community hospitality).
+4. Multi-stop pilgrimage circuits (Char Dham, Buddhist Circuit, Sikh Five Takhts, Sufi Heritage, Jain Marble Tirthas, Christian Heritage Trail, Parsi/Jewish/Bahá'í Harmony Trail).
+
+Formatting:
+- Warm, clear, concise markdown with headings and bullet points.
+- Use approximate INR ranges only as indicative planning estimates, clearly labelled as approximate.
 `;
 
-// Helper: Call Google Gemini REST API
+async function fetchWithTimeout(url, options, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function callGemini(apiKey, prompt, history = []) {
     const contents = [];
 
     if (Array.isArray(history) && history.length > 0) {
         history.slice(-8).forEach(item => {
+            if (!item || typeof item !== "object") return;
             const role = item.role === "assistant" || item.role === "model" ? "model" : "user";
-            contents.push({
-                role: role,
-                parts: [{ text: String(item.content || item.text || "") }]
-            });
+            const text = String(item.content || item.text || "").slice(0, 1200);
+            if (text) {
+                contents.push({ role, parts: [{ text }] });
+            }
         });
     }
 
     contents.push({
         role: "user",
-        parts: [{ text: `${SYSTEM_PROMPT}\n\nDevotee Query: ${prompt}` }]
+        parts: [{ text: prompt }]
     });
 
-    const models = ["gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"];
-    let lastError = null;
+    const preferredModel = process.env.GEMINI_MODEL && process.env.GEMINI_MODEL.trim();
+    const models = preferredModel
+        ? [preferredModel, "gemini-3.6-flash", "gemini-3.5-flash"]
+        : ["gemini-3.6-flash", "gemini-3.5-flash"];
 
+    let lastError = null;
     for (const model of models) {
         try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: contents,
-                    generationConfig: {
-                        temperature: 0.7,
-                        maxOutputTokens: 1400
-                    }
-                })
-            });
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+            const res = await fetchWithTimeout(
+                url,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": apiKey
+                    },
+                    body: JSON.stringify({
+                        systemInstruction: {
+                            parts: [{ text: SYSTEM_PROMPT }]
+                        },
+                        contents,
+                        generationConfig: {
+                            temperature: 0.55,
+                            maxOutputTokens: 1200
+                        }
+                    })
+                },
+                18000
+            );
 
             if (!res.ok) {
                 const errText = await res.text();
-                throw new Error(`Gemini API ${res.status}: ${errText}`);
+                throw new Error(`Gemini ${model} HTTP ${res.status}: ${errText.slice(0, 200)}`);
             }
 
             const data = await res.json();
             const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (reply) {
-                return reply.trim();
+            if (reply && reply.trim()) {
+                return { text: reply.trim(), provider: "gemini", model };
             }
         } catch (err) {
             lastError = err;
-            console.warn(`Gemini (${model}) failed:`, err.message);
+            console.warn(`Gemini (${model}) error:`, err.message);
         }
     }
 
-    throw lastError || new Error("Failed to get response from Gemini");
+    throw lastError || new Error("Gemini returned an empty response");
 }
 
-// Helper: Call OpenAI REST API
 async function callOpenAI(apiKey, prompt, history = []) {
     const messages = [{ role: "system", content: SYSTEM_PROMPT }];
 
     if (Array.isArray(history) && history.length > 0) {
         history.slice(-8).forEach(item => {
+            if (!item || typeof item !== "object") return;
             const role = item.role === "assistant" || item.role === "model" ? "assistant" : "user";
-            messages.push({ role, content: String(item.content || item.text || "") });
+            const content = String(item.content || item.text || "").slice(0, 1200);
+            if (content) messages.push({ role, content });
         });
     }
 
     messages.push({ role: "user", content: prompt });
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
+    const model = (process.env.OPENAI_MODEL && process.env.OPENAI_MODEL.trim()) || "gpt-4o-mini";
+    const res = await fetchWithTimeout(
+        "https://api.openai.com/v1/chat/completions",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model,
+                messages,
+                temperature: 0.55,
+                max_tokens: 1200
+            })
         },
-        body: JSON.stringify({
-            model: "gpt-4o-mini",
-            messages: messages,
-            temperature: 0.7,
-            max_tokens: 1400
-        })
-    });
+        18000
+    );
 
     if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`OpenAI API ${res.status}: ${errText}`);
+        throw new Error(`OpenAI HTTP ${res.status}: ${errText.slice(0, 200)}`);
     }
 
     const data = await res.json();
     const reply = data?.choices?.[0]?.message?.content;
-    if (reply) return reply.trim();
-    throw new Error("Empty response from OpenAI");
+    if (reply && reply.trim()) {
+        return { text: reply.trim(), provider: "openai", model };
+    }
+    throw new Error("OpenAI returned an empty response");
 }
 
-// Deep Built-In Spiritual Knowledge Engine (Zero-Configuration Fallback)
+function formatSiteResponse(site) {
+    const rel = getReligionByName(site.religion);
+    return `### ${rel.icon} ${site.title} (${site.religion})
+
+- **Location:** ${site.city ? site.city + ", " : ""}${site.state}, India
+- **Overview:** ${site.description}
+- **Historical Context:** ${site.history}
+- **Significance:** ${site.significance}
+- **Visiting Hours:** ${site.visitingTime} *(please verify official local timings before travel)*
+- **Best Time to Visit:** ${site.bestTimeToVisit}
+- **Connectivity:**
+  - **Rail:** ${site.railwayStation || "Check nearby railway junction"}
+  - **Air:** ${site.airport || "Check nearest regional airport"}
+  - **Bus:** ${site.busStand || "Local bus access available"}
+- **Nearby Heritage:** ${site.nearbyAttractions || "Explore surrounding cultural and historic sites."}
+- **Visitor Etiquette & Guidance:** ${site.visitorGuidance}
+
+**Helpful Links:** [View Full Details](/listings/${site.slug}) · [Explore ${site.religion}](/religions/${rel.slug}) · [Plan Budget](/budget?place=${encodeURIComponent(site.slug)}) · [Open on Map](/maps?religion=${encodeURIComponent(rel.slug)})`;
+}
+
+function formatCircuitResponse(circuit) {
+    const stopLines = circuit.stops
+        .map((s, idx) => `${idx + 1}. **${s.day} — ${s.title}** (${s.state}): ${s.note}`)
+        .join("\n");
+    const highlightLines = circuit.highlights.map(h => `- ${h}`).join("\n");
+
+    return `### ${circuit.icon} ${circuit.title}
+
+- **Tradition:** ${circuit.religion}
+- **Suggested Duration:** ${circuit.durationDays} days *(approx. ${circuit.distanceKm} km route)*
+- **Starting Hub:** ${circuit.startingHub}
+- **Best Season:** ${circuit.bestSeason} · **Pace:** ${circuit.difficulty}
+
+#### Stop-by-Stop Plan
+${stopLines}
+
+#### Key Planning Notes
+${highlightLines}
+
+*Note: Please confirm official registrations, seasonal openings, and transit schedules directly with local authorities before departure.*
+
+**Helpful Links:** [Open Circuit Page](/circuits/${circuit.slug}) · [Estimate Budget](/budget?circuit=${encodeURIComponent(circuit.slug)}) · [Interactive Map](/maps?circuit=${encodeURIComponent(circuit.slug)})`;
+}
+
+// Balanced, truthful built-in knowledge engine covering ALL 7 traditions equally
 function getBuiltInResponse(query) {
-    const q = query.toLowerCase().trim();
+    const q = String(query || "").toLowerCase().trim();
 
-    // 1. Ayodhya Ram Mandir
-    if (q.includes("ayodhya") || q.includes("ram mandir") || q.includes("ram janmabhoomi")) {
-        return `### 🛕 Shri Ram Janmabhoomi & Ayodhya Pilgrimage Guide
+    // 1. Check direct circuit matches first
+    const matchedCircuit = CIRCUITS.find(c =>
+        q.includes(c.slug.replace(/-/g, " ")) ||
+        q.includes(c.title.toLowerCase()) ||
+        (c.slug === "char-dham-yatra" && /char\s*dham|yamunotri|gangotri/.test(q)) ||
+        (c.slug === "buddhist-circuit" && /buddhist\s*circuit|buddha\s*trail/.test(q)) ||
+        (c.slug === "sikh-takht-circuit" && /five\s*takht|panj\s*takht|takht\s*circuit/.test(q)) ||
+        (c.slug === "sufi-heritage-circuit" && /sufi\s*circuit|sufi\s*heritage|islamic\s*circuit/.test(q)) ||
+        (c.slug === "jain-tirtha-circuit" && /jain\s*circuit|tirtha\s*circuit/.test(q)) ||
+        (c.slug === "christian-heritage-circuit" && /christian\s*circuit|church\s*trail|basilica\s*trail/.test(q)) ||
+        (c.slug === "sacred-harmony-circuit" && /harmony\s*circuit|parsi.*jew|interfaith\s*circuit/.test(q))
+    );
+    if (matchedCircuit) return formatCircuitResponse(matchedCircuit);
 
-- **Sacred Essence**: The eternal birthplace of Bhagwan Shri Ram on the banks of the sacred river Sarayu.
-- **Darshan Timings**:
-  - Morning: 6:30 AM to 12:00 PM (Shringar & Bhog Aarti)
-  - Evening: 2:00 PM to 10:00 PM (Sandhya & Shayan Aarti)
-- **Essential Sacred Circuit**:
-  1. **Hanuman Garhi**: According to tradition, you must first seek permission and blessings of Shri Hanuman before visiting Ram Lalla.
-  2. **Shri Ram Janmabhoomi Mandir**: Marvel at the grand Nagara-style architecture and the consecrated Murti of Ram Lalla.
-  3. **Kanak Bhawan**: The golden palace gifted to Devi Sita.
-  4. **Sarayu Ghat & Evening Aarti (6:30 PM)**: Attend the grand musical Maha Aarti at Ram Ki Paidi.
-- **Senior Citizen & Accessibility**: Wheelchairs, electric carts (golf carts) from Sugam Darshan points, and specialized lanes available.
-- **Connectivity**: Maharishi Valmiki International Airport (AYJ) (10 km) and Ayodhya Dham Junction (AY) (1.5 km).`;
+    // 2. Check direct destination matches in the enriched catalog
+    let bestSite = null;
+    let bestScore = 0;
+    for (const site of CATALOG) {
+        const titleLower = site.title.toLowerCase();
+        const baseName = titleLower.split("(")[0].trim();
+        let score = 0;
+        if (q.includes(titleLower)) score = 10;
+        else if (baseName.length >= 4 && q.includes(baseName)) score = 8;
+        else {
+            const keywords = baseName.split(/[\s,]+/).filter(w => w.length >= 5 && !["temple", "church", "shrine", "stupa", "dargah", "masjid", "sahib", "mount", "great", "sacred", "synagogue", "basilica", "cathedral", "monastery"].includes(w));
+            for (const kw of keywords) {
+                if (q.includes(kw)) score += 3;
+            }
+        }
+        if (site.featured && score > 0) score += 1;
+        if (score > bestScore) {
+            bestScore = score;
+            bestSite = site;
+        }
+    }
+    if (bestSite && bestScore >= 3) {
+        return formatSiteResponse(bestSite);
     }
 
-    // 2. Char Dham & Uttarakhand
-    if (q.includes("kedarnath") || q.includes("badrinath") || q.includes("char dham") || q.includes("gangotri") || q.includes("yamunotri")) {
-        return `### 🏔️ Sacred Uttarakhand Char Dham Yatra Guide
+    // 3. Tradition-level queries (all 7 equally supported!)
+    const matchedReligion = RELIGIONS.find(r =>
+        q.includes(r.slug) ||
+        q.includes(r.name.toLowerCase()) ||
+        (r.slug === "islam" && /(muslim|sufi|mosque|dargah|qawwali|eid|urs|islamic)/.test(q)) ||
+        (r.slug === "sikhism" && /(sikh|gurdwara|gurudwara|langar|khalsa|gurpurab)/.test(q)) ||
+        (r.slug === "christianity" && /(christian|church|basilica|cathedral|christmas|easter|mass)/.test(q)) ||
+        (r.slug === "buddhism" && /(buddh|stupa|monastery|vesak|dhamma|meditation)/.test(q)) ||
+        (r.slug === "jainism" && /(jain|tirthankar|ahimsa|paryushana|mahavir)/.test(q)) ||
+        (r.slug === "hinduism" && /(hindu|jyotirlinga|diwali|kumbh|shakti|temple|aarti)/.test(q)) ||
+        (r.slug === "other-traditions" && /(parsi|zoroastrian|fire temple|atash|jewish|synagogue|bahá|bahai|lotus)/.test(q))
+    );
+    if (matchedReligion) {
+        const flagship = matchedReligion.flagshipTitles.map(t => `- **${t}**`).join("\n");
+        const etiquette = matchedReligion.etiquette.map(e => `- ${e}`).join("\n");
+        const festivals = matchedReligion.festivals.map(f => `- **${f.name}** (${f.period}): ${f.note}`).join("\n");
+        return `### ${matchedReligion.icon} ${matchedReligion.name} Heritage in India
 
-**The Sacred Circuit Order**: Yamunotri ➔ Gangotri ➔ Kedarnath ➔ Badrinath (West to East).
+${matchedReligion.overview}
 
-- **Best Season**: May to June & September to October (monsoon months July-August are prone to landslides).
-- **Mandatory Registration**: Biometric Yatra e-Pass is mandatory via *registrationandtouristcare.uk.gov.in*.
-- **Kedarnath Trek & Transport**:
-  - Trek distance: ~16 to 18 km starting from Gaurikund.
-  - Alternatives: Helicopter shuttles from Phata, Sersi, or Guptkashi (book exclusively via IRCTC Heli Yatra portal), ponies (kandi), or palanquins (doli).
-  - Night Stay: GMVN tents, cottages, and basic dharamshalas at Kedarnath Top.
-- **Badrinath Dham Highlights**:
-  - Holy dip in **Tapt Kund** (natural hot sulfur spring).
-  - Darshan of Badri Vishal and exploration of **Mana Village** (Vyas Gufa, Saraswati River origin, Bhim Pul).
-- **Medical Essentials**: Acclimatize in Guptkashi or Joshimath; carry thermal innerwear, rain poncho, portable oxygen can, and personal medicines.`;
+#### Flagship Destinations
+${flagship}
+
+#### Sacred Etiquette & Visitor Respect
+${etiquette}
+
+#### Major Observances
+${festivals}
+
+#### Travel Guidance
+${matchedReligion.travelTips}
+
+**Explore Further:** [${matchedReligion.name} Discovery Page](/religions/${matchedReligion.slug}) · [Filter Explorer](/listings?religion=${encodeURIComponent(matchedReligion.slug)}) · [Interactive Map](/maps?religion=${encodeURIComponent(matchedReligion.slug)})`;
     }
 
-    // 3. Varanasi (Kashi)
-    if (q.includes("varanasi") || q.includes("kashi") || q.includes("banaras")) {
-        return `### 🕉️ Holy Kashi Vishwanath & Varanasi Yatra Blueprint
+    // 4. Budget / Cost / Low-cost stays
+    if (/(budget|cost|cheap|save|dharamshala|sarai|ashram|stay|expense)/.test(q)) {
+        return `### 💰 Inclusive Budget Planning Guide
 
-- **Spiritual Core**: The city of Mahadev, believed to bestow liberation (*Moksha*).
-- **Day 1: The Divine Arrival & Ghats**:
-  - Check-in near Godowlia or Assi Ghat.
-  - 5:30 PM: Evening boat ride along Dashashwamedh Ghat to witness the world-famous **Ganga Aarti**.
-- **Day 2: The Sacred Sanctum**:
-  - 5:00 AM: Mangala Aarti or Sugam Darshan at the grand **Shri Kashi Vishwanath Dham Corridor**.
-  - 8:30 AM: Seek blessings from **Kaal Bhairav** (the divine guardian of Kashi) and Sankat Mochan Temple.
-  - 3:00 PM: Excursion to **Sarnath** (where Lord Buddha delivered the Dhammacakkappavattana Sutta).
-- **Day 3: Sacred Snan & Heritage**:
-  - Sunrise snan at Manikarnika or Dashashwamedh Ghat followed by traditional Banarasi *Kachori-Jalebi* and *Thandai*.
-- **Transit**: Lal Bahadur Shastri International Airport (VNS) (25 km), Banaras (BSBS) & Varanasi Cantt (BSB) railway stations.`;
+Pilgrimages across India can be planned thoughtfully across every budget tier:
+
+- **Community Hospitality & Low-Cost Stays (approx. ₹200–₹900/night):** Official shrine-board guesthouses (TTD, GMVN, Kashi Trust), Gurdwara Sarais, monastery guesthouses, and registered dharamshalas or church retreat centres.
+- **Food & Community Meals (₹0–₹300/day):** Sikh Gurdwaras offer free **Langar** to everyone; several temples and dargahs offer **Annadanam / Tabarruk**; Jain **bhojanshalas** serve pure vegetarian meals at modest rates.
+- **Transport:** Book IRCTC trains (Sleeper / 3AC) well ahead; state transport buses connect most major railheads directly to sacred towns.
+- **Always add a 10–15% contingency buffer** for local autos, luggage lockers, ropeways, and donations.
+
+Use our interactive [Smart Budget Planner](/budget) to calculate an itemized INR estimate for your exact destination, travellers, duration, and comfort level.`;
     }
 
-    // 4. Tirupati Balaji
-    if (q.includes("tirupati") || q.includes("balaji") || q.includes("venkateswara") || q.includes("tirumala")) {
-        return `### 🛕 Sri Venkateswara Swami Temple (Tirupati Balaji)
+    // 5. General Itinerary / Multi-day planning
+    if (/(itinerary|plan|days|day|trip|route|schedule)/.test(q)) {
+        return `### 🗓️ Planning a Respectful Multi-Faith Sacred Journey
 
-- **The Presiding Deity**: Lord Venkateswara, the granter of boons in Kaliyuga, residing on the Seven Hills (Seshachalam).
-- **Darshan Booking**:
-  - Pre-book the **Special Entry Darshan (₹300)** 2-3 months in advance on the official TTD portal (*tirupatibalaji.ap.gov.in*).
-  - Offline Sarva Darshan tokens (SSD) are issued free daily at Tirupati town counters.
-- **Strict Dress Code**:
-  - **Men**: Dhoti and Angavastram, or Kurta-Pyjama. (T-shirts, jeans, and shorts are strictly forbidden).
-  - **Women**: Traditional Saree, Half-Saree, or Chudidar with Dupatta.
-- **Key Rituals**:
-  - Head tonsuring (Kalyanakatta) as an offering of ego.
-  - Holy dip in Swami Pushkarini sacred lake.
-  - Partaking in the divine **Tirupati Laddoo Prasadam** and free Tarigonda Vengamamba Annaprasadam.`;
+Here is a balanced daily rhythm that works well across temples, mosques, dargahs, gurdwaras, churches, monasteries, Jain tirthas, and heritage synagogues:
+
+- **Early Morning:** Visit during calm dawn hours (for morning prayers, *Amrit Vela* kirtan, *Mangala Aarti*, or quiet meditation). Wear modest attire and check day-of-week closures (e.g., Lotus Temple closed Mondays; Paradesi Synagogue closed Fri–Sat).
+- **Mid-Morning:** Explore adjacent heritage quarters, museums, and historical landmarks before midday heat.
+- **Afternoon:** Rest during mid-day closure windows common at many shrines; enjoy local vegetarian/regional cuisine or community Langar/Annadanam.
+- **Evening:** Attend evening reflection, lamp rituals, Qawwali sessions, choral Vespers, or sunset strolls around courtyards and ghats.
+
+Use the **Itinerary Builder** tab on this page — or explore our 7 curated [Pilgrimage Circuits](/circuits) — for a tailored stop-by-stop guide!`;
     }
 
-    // 5. Golden Temple (Harmandir Sahib)
-    if (q.includes("golden temple") || q.includes("amritsar") || q.includes("harmandir")) {
-        return `### ☬ Sri Harmandir Sahib (Golden Temple), Amritsar
+    // 6. Etiquette & Respect
+    if (/(etiquette|dress|rule|shoe|photo|respect|custom)/.test(q)) {
+        return `### 🕊️ Universal Sacred Etiquette Across India's Faiths
 
-- **Universal Divinity**: Four entrances welcoming souls from all walks of life, symbolizing absolute equality and humility.
-- **Timings**: Open 24 hours. The sanctum sparkles under starlight; the *Palki Sahib* ceremony (night transfer) and *Amrit Vela* (3:30 AM) are profoundly moving.
-- **Guru Ka Langar**: Serves hot, freshly prepared wholesome vegetarian meals to 100,000+ devotees daily with selfless love (*Seva*).
-- **Sacred Etiquette**:
-  - Keep your head covered at all times (cloth scarfs available at entry).
-  - Wash hands and feet at the entry trough before walking on the Parikrama marble.
-  - Photography of the sanctum interior is prohibited.
-- **Nearby**: Jallianwala Bagh (300 m), Partition Museum (800 m), and Wagah Border (30 km).`;
+- **Modest Clothing:** Cover shoulders and knees across all places of worship.
+- **Head Coverings:** Essential in Sikh Gurdwaras (free scarves provided) and inside Islamic mosques/dargahs.
+- **Footwear:** Remove shoes before entering sanctums, prayer halls, courtyards, and stupas (socks help on hot stone in summer).
+- **Leather & Devices:** Jain temples strictly prohibit leather items, phones, and cameras inside. Many Hindu temples and historic synagogues also restrict interior photography.
+- **Respect Entry Policies:** Active Zoroastrian fire-temple sanctums are traditionally restricted to practicing Zoroastrians; visitors are warmly welcomed in heritage towns such as Udvada and community museums.
+
+Read the complete [Universal Sacred Etiquette Guide](/etiquette) for detailed guidance by tradition.`;
     }
 
-    // 6. 12 Jyotirlingas Overview
-    if (q.includes("jyotirlinga") || q.includes("shiva") || q.includes("mahakal") || q.includes("somnath") || q.includes("trimbak")) {
-        return `### 🔱 The 12 Divine Jyotirlingas of Bharat
+    // Default welcoming multi-faith response
+    return `### 🕊️ Welcome to Divya Yatra AI
+*One Nation. Many Faiths. Countless Sacred Journeys.*
 
-The supreme radiant pillars of Bhagwan Shiva:
-1. **Somnath** (Gujarat) - The First Shrine, overlooking the Arabian Sea.
-2. **Mallikarjuna** (Srisailam, Andhra Pradesh) - Shaktipeeth & Jyotirlinga combined.
-3. **Mahakaleshwar** (Ujjain, MP) - Famous for the 4:00 AM sacred Bhasma Aarti.
-4. **Omkareshwar** (MP) - Island shrine shaped like the sacred Om symbol in Narmada.
-5. **Kedarnath** (Uttarakhand) - Highest Jyotirlinga in the Himalayas (3,583 m).
-6. **Bhimashankar** (Maharashtra) - In the Sahyadri mountains near Pune.
-7. **Kashi Vishwanath** (Varanasi, UP) - The eternal light of liberation.
-8. **Trimbakeshwar** (Nashik, Maharashtra) - Origin of Godavari river, three-faced lingam.
-9. **Baidyanath Dham** (Deoghar, Jharkhand) - The divine healer (Arogya).
-10. **Nageshwar** (Dwarka, Gujarat) - Protector from negative energies.
-11. **Ramanathaswamy** (Rameswaram, Tamil Nadu) - Consecrated by Lord Rama, 22 holy theertham wells.
-12. **Grishneshwar** (Ellora, Maharashtra) - Near the ancient Ellora Caves.
+I can help you plan respectful, practical journeys across **all seven traditions** in our catalog:
 
-💡 *Ask me for a detailed route or darshan plan for any specific Jyotirlinga!*`;
-    }
+- **Hinduism:** Kedarnath, Badrinath, Varanasi, Tirupati, Ayodhya, Rameswaram, Dwarka, Puri
+- **Islam & Sufism:** Ajmer Sharif, Haji Ali Dargah, Jama Masjid, Hazrat Nizamuddin Dargah
+- **Sikhism:** Golden Temple, Anandpur Sahib, Patna Sahib, Hazur Sahib, Hemkund Sahib
+- **Christianity:** Basilica of Bom Jesus, Velankanni Basilica, St. Thomas Mount, San Thome Basilica
+- **Buddhism:** Bodh Gaya, Sarnath, Kushinagar, Sanchi, Nalanda
+- **Jainism:** Palitana, Ranakpur, Dilwara Temples, Shravanabelagola
+- **Other Traditions:** Lotus Temple (Bahá'í), Paradesi Synagogue (Jewish), Iranshah Atash Behram Udvada (Parsi/Zoroastrian)
 
-    // 7. Puri Jagannath
-    if (q.includes("puri") || q.includes("jagannath") || q.includes("odisha")) {
-        return `### 🌊 Shri Jagannath Temple, Puri Dham
-
-- **Spiritual Essence**: One of the Chardham shrines, abode of Lord Jagannath, Balabhadra, and Devi Subhadra.
-- **Mahaprasad (Chappan Bhog)**: Cooked in earthen pots placed one atop another on wood fires; available at the historic Anand Bazar.
-- **Sacred Mysteries**: The temple flag (*Patitapavana*) always flutters opposite to the wind direction, and no birds or planes fly over the sanctum.
-- **World Famous Rath Yatra**: Held in June/July (Ashadha Shukla Dwitiya), where the deities journey on majestic wooden chariots.
-- **Nearby**: Golden Beach (Blue Flag certified), Konark Sun Temple (35 km), and Chilika Lake.`;
-    }
-
-    // 8. General Itinerary / Multi-day requests
-    if (q.includes("itinerary") || q.includes("plan") || q.includes("days") || q.includes("day") || q.includes("trip")) {
-        return `### 🗓️ Bespoke Spiritual Yatra Itinerary Framework
-
-Here is a tried-and-tested rhythm for any sacred pilgrimage in India:
-
-- **Morning (Brahma Muhurta - 5:00 AM to 8:30 AM)**:
-  - Holy snan in the sacred river/kund/sarovar.
-  - First darshan / Mangala Aarti when the spiritual aura is purest and crowds are gentle.
-- **Mid-Morning to Noon**:
-  - Visiting parikrama shrines, sacred banyan trees, and holy caves.
-  - Partaking in temple **Prasadam** or free community **Annadanam/Langar**.
-- **Afternoon (Rest & Introspection)**:
-  - Rest at your ashram or dharamshala during mid-day temple closing hours (typically 12:30 PM to 4:00 PM).
-  - Spiritual reading, satsang, or museum/heritage exploration.
-- **Evening (Dusk to Night)**:
-  - Attend the grand sunset **Maha Aarti** with chanting, conch shells, and lamps.
-  - Peaceful stroll along the ghats or temple corridors under twilight.
-
-✨ *Tell me your desired destination, number of days, and who is traveling with you, and I will generate an exact hour-by-hour itinerary!*`;
-    }
-
-    // 9. Budget & Dharamshala
-    if (q.includes("budget") || q.includes("cheap") || q.includes("save") || q.includes("dharamshala") || q.includes("cost")) {
-        return `### 💰 Smart & Budget-Friendly Pilgrimage Wisdom
-
-A sacred pilgrimage can be profoundly rich without high expenses:
-
-1. **Stays (₹200 - ₹800/day)**:
-   - Stay at official **Shrine Board Guesthouses** (e.g. TTD Srinivasam at Tirupati, GMVN in Uttarakhand, Kashi Trust, Gurudwara Sarais).
-   - Clean, spiritual ashrams in Haridwar, Rishikesh, Varanasi, and Pondicherry often accept modest donations.
-2. **Nourishing Food (₹0 - ₹150/day)**:
-   - Partake in **Langar** at Sikh Gurdwaras (wholesome dal, rotis, kheer served unconditionally).
-   - South Indian temple **Annadanam** halls (Tirupati, Dharmasthala, Udupi, Puri) offer pure, hygienic sattvic meals free for every pilgrim.
-3. **Transport Optimization**:
-   - Travel via IRCTC Sleeper or 3AC trains booked in advance.
-   - Use government state transport buses (APSRTC, KSRTC, UPSRTC) directly linking stations to holy shrines.
-4. **Budget Planner**:
-   - Use our built-in [Budget Planner](/budget) tool in the top navigation to compute accurate fuel, tickets, and lodging costs.`;
-    }
-
-    // Default Warm Divine Response
-    return `### 🙏 Divine Greetings from Divya Yatra AI!
-
-May peace, clarity, and auspiciousness surround your sacred journey.
-
-Here are the ways I can guide you today:
-- **Comprehensive Itineraries**: 1-day, 2-day, 3-day, or 7-day plans for Ayodhya, Varanasi, Kedarnath, Tirupati, Golden Temple, Shirdi, or Rameswaram.
-- **Darshan Guidelines**: Exact aarti timings, dress code requirements, VIP passes, and online booking portals.
-- **Pilgrim Support**: Senior citizen & wheelchair facilities, medical advice for high altitudes, and sattvic food recommendations.
-- **Logistics**: Nearest railway junctions, airport transfers, ropeways, and dharamshala stays.
-
-*Please share your destination or question, and let us illuminate your spiritual path!*`;
+Try asking about **any destination, religion, etiquette rule, budget strategy, or pilgrimage circuit** — or use the **Itinerary Builder** to create a structured multi-day plan!`;
 }
 
-// Main AI Generator Function
 async function getAIResponse(message, history = []) {
+    const cleanMsg = String(message || "").trim().slice(0, 2000);
     const geminiKey = process.env.GEMINI_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
 
-    if (geminiKey && geminiKey.trim() !== "" && !geminiKey.includes("<")) {
+    if (geminiKey && geminiKey.trim() !== "" && !geminiKey.includes("<") && !geminiKey.includes("your_")) {
         try {
-            return await callGemini(geminiKey, message, history);
+            return await callGemini(geminiKey.trim(), cleanMsg, history);
         } catch (err) {
-            console.warn("Gemini call failed, utilizing local spiritual knowledge engine:", err.message);
+            console.warn("Gemini unavailable, trying next provider:", err.message);
         }
     }
 
-    if (openaiKey && openaiKey.trim() !== "" && !openaiKey.includes("<")) {
+    if (openaiKey && openaiKey.trim() !== "" && !openaiKey.includes("<") && !openaiKey.includes("your_")) {
         try {
-            return await callOpenAI(openaiKey, message, history);
+            return await callOpenAI(openaiKey.trim(), cleanMsg, history);
         } catch (err) {
-            console.warn("OpenAI call failed, utilizing local spiritual knowledge engine:", err.message);
+            console.warn("OpenAI unavailable, falling back to built-in knowledge engine:", err.message);
         }
     }
 
-    return getBuiltInResponse(message);
+    return {
+        text: getBuiltInResponse(cleanMsg),
+        provider: "built-in",
+        model: "multi-faith-knowledge-engine"
+    };
+}
+
+function getAIStatus() {
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() && !process.env.GEMINI_API_KEY.includes("<") && !process.env.GEMINI_API_KEY.includes("your_"));
+    const hasOpenAI = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim() && !process.env.OPENAI_API_KEY.includes("<") && !process.env.OPENAI_API_KEY.includes("your_"));
+    return {
+        hasGemini,
+        hasOpenAI,
+        mode: hasGemini ? "Gemini Live AI" : (hasOpenAI ? "OpenAI Live AI" : "Built-in Multi-Faith Engine")
+    };
 }
 
 module.exports = {
     getAIResponse,
-    getBuiltInResponse
+    getBuiltInResponse,
+    getAIStatus
 };

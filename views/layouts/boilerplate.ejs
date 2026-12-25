@@ -1,156 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>India Pilgrimage Guide</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage — Discover India's Sacred Heritage" %></title>
+  <meta name="description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India." %>">
+  <link rel="canonical" href="<%= typeof canonicalUrl !== "undefined" ? canonicalUrl : "https://india-pilgrimage.vercel.app" %>">
+  <meta name="csrf-token" content="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="India Pilgrimage">
+  <meta property="og:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage — Discover India's Sacred Heritage" %>">
+  <meta property="og:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys." %>">
+  <meta property="og:image" content="<%= typeof ogImage !== "undefined" ? ogImage : "/photo/hero-multifaith.jpg" %>">
+  <meta property="og:url" content="<%= typeof canonicalUrl !== "undefined" ? canonicalUrl : "https://india-pilgrimage.vercel.app" %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage" %>">
+  <meta name="twitter:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys." %>">
+
+  <meta name="theme-color" content="#4A1419">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="/css/theme.css">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "India Pilgrimage",
+    "url": "<%= typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app" %>",
+    "description": "One Nation. Many Faiths. Countless Sacred Journeys. Multi-religion pilgrimage discovery and travel planning platform for India.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "<%= typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app" %>/listings?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
 </head>
 <body>
-     
-<!-- GLOBAL ONE-SIDE ANIMATION SYSTEM -->
-<div class="side-strip">
-  <div class="glow-wave"></div>
-  <div class="dots">
-    <span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span>
-  </div>
-  <div class="scroll-line"></div>
-  <!-- Toggle button -->
-  <div class="side-toggle">⦿</div>
-</div>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <%- include("../includes/navbar.ejs") %>
-    <div class="container">
-        <%- body %>
+  <%- include("../includes/navbar.ejs") %>
+
+  <% if (typeof flash !== "undefined" && flash && flash.message) { %>
+    <div class="ip-flash-wrap" role="alert" aria-live="polite">
+      <div class="ip-flash ip-flash-<%= flash.type || 'info' %>">
+        <span><%= flash.message %></span>
+        <button type="button" aria-label="Dismiss message" onclick="this.parentElement.parentElement.remove()">&times;</button>
+      </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  <% } %>
 
-<style>
-/* =====================================
-   ONE-SIDE FULL ANIMATION (ALL SAFE)
-   ===================================== */
+  <main id="main-content">
+    <%- body %>
+  </main>
 
-.side-strip {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 60px;
-  height: 100vh;
-  z-index: 999;
-  pointer-events: auto;
-  transition: opacity .4s ease;
-}
+  <%- include("../includes/footer.ejs") %>
+  <%- include("../includes/ai-widget.ejs") %>
 
-/* Hide on small screens */
-@media(max-width:768px){
-  .side-strip { display: none; }
-}
+  <script>
+    // Global helper: CSRF token + save/favorite toggle
+    window.IP_CSRF_TOKEN = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
 
-/* Glow wave */
-.glow-wave {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,0),
-    rgba(255,220,160,0.3),
-    rgba(255,255,255,0)
-  );
-  animation: wave 6s ease-in-out infinite;
-}
-@keyframes wave {
-  0%,100%{opacity:.3;}
-  50%{opacity:.9;}
-}
-
-/* Floating dots */
-.dots span {
-  position: absolute;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  background: rgba(255,200,120,.8);
-  border-radius: 50%;
-  transform: translateX(-50%);
-  animation: float 10s linear infinite;
-}
-.dots span:nth-child(n){
-  top: calc(100% * var(--i));
-}
-@keyframes float {
-  0%{transform:translate(-50%,0);opacity:0;}
-  40%{opacity:1;}
-  100%{transform:translate(-50%,-300px);opacity:0;}
-}
-
-/* Scroll line */
-.scroll-line {
-  position: absolute;
-  right: 10px;
-  top: 0;
-  width: 4px;
-  height: 0%;
-  background: linear-gradient(to bottom,#ffd08a,#ffb347);
-  border-radius: 10px;
-}
-
-/* Toggle button */
-.side-toggle {
-  position: absolute;
-  bottom: 20px;
-  right: 15px;
-  width: 30px;
-  height: 30px;
-  background: #ffddb0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-/* OFF state */
-.side-strip.off {
-  opacity: .15;
-}
-</style>
-<script>
-const strip = document.querySelector(".side-strip");
-const line = document.querySelector(".scroll-line");
-const toggle = document.querySelector(".side-toggle");
-
-/* Scroll progress */
-window.addEventListener("scroll", ()=>{
-  const scrollTop = window.scrollY;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const percent = (scrollTop / docHeight) * 100;
-  line.style.height = percent + "%";
-});
-
-/* Hover reaction */
-strip.addEventListener("mouseenter",()=>{
-  strip.style.width = "80px";
-});
-strip.addEventListener("mouseleave",()=>{
-  strip.style.width = "60px";
-});
-
-/* Toggle ON/OFF */
-toggle.addEventListener("click",()=>{
-  strip.classList.toggle("off");
-});
-</script>
-
-<!-- Floating AI Spiritual Assistant on every page -->
-<%- include("../includes/ai-widget.ejs") %>
-
+    window.ipToggleSave = async function (slug, kind, btnEl) {
+      try {
+        const res = await fetch("/api/user/toggle-save", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-Token": window.IP_CSRF_TOKEN
+          },
+          body: JSON.stringify({ slug, kind: kind || "save" })
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        if (!res.ok || !data.success) {
+          alert(data.error || "Could not update saved list.");
+          return;
+        }
+        if (btnEl) {
+          btnEl.classList.toggle("saved", data.saved);
+          btnEl.setAttribute("aria-pressed", String(data.saved));
+          const icon = btnEl.querySelector("i");
+          if (icon) {
+            if (kind === "favorite") {
+              icon.className = data.saved ? "bi bi-heart-fill" : "bi bi-heart";
+            } else {
+              icon.className = data.saved ? "bi bi-bookmark-fill" : "bi bi-bookmark";
+            }
+          }
+          if (btnEl.dataset.labelSave && btnEl.dataset.labelSaved) {
+            const labelEl = btnEl.querySelector(".save-label");
+            if (labelEl) labelEl.textContent = data.saved ? btnEl.dataset.labelSaved : btnEl.dataset.labelSave;
+          }
+        }
+      } catch (err) {
+        alert("Please sign in to save destinations to your account.");
+      }
+    };
+  </script>
 </body>
 </html>

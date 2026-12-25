@@ -1,29 +1,30 @@
+// routes/budget.js
+// Smart Multi-Faith Pilgrimage Budget Planner
+
 const express = require("express");
 const router = express.Router();
-const mongoose = require("mongoose");
-const Listing = require("../models/listing");
-const sampleData = require("../init/data.js").data;
+const { getAllListings, CIRCUITS } = require("../services/dataStore");
+const { cleanText } = require("../middleware/security");
 
-const fallbackListings = sampleData.map((item, index) => ({
-    _id: `place_${index + 1}`,
-    title: item.title,
-    distance: item.distance || (150 + ((index * 73) % 1800))
-}));
-
-// Budget page
-router.get("/", async (req, res) => {
+router.get("/", async (req, res, next) => {
     try {
-        if (mongoose.connection.readyState === 1) {
-            const listings = await Listing.find({}, "title distance");
-            if (listings && listings.length > 0) {
-                return res.render("budget", { listings });
-            }
-        }
-    } catch (err) {
-        console.warn("DB query error in budget, using fallback:", err.message);
-    }
+        const listings = await getAllListings();
+        const selectedPlace = cleanText(req.query.place || "", 120);
+        const selectedCircuit = cleanText(req.query.circuit || "", 80);
 
-    res.render("budget", { listings: fallbackListings });
+        const sorted = [...listings].sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));
+
+        res.render("budget.ejs", {
+            pageTitle: "Smart Pilgrimage Budget Planner | India Pilgrimage",
+            pageDescription: "Calculate itemized INR pilgrimage budgets including transport, accommodation, food, local travel, and per-person estimates.",
+            listings: sorted,
+            circuits: CIRCUITS,
+            selectedPlace,
+            selectedCircuit
+        });
+    } catch (err) {
+        next(err);
+    }
 });
 
 module.exports = router;

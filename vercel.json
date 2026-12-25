@@ -8,9 +8,12 @@
         "includeFiles": [
           "views/**",
           "public/**",
-          "init/**",
-          "services/**",
-          "routes/**"
+          "data/**",
+          "init/data.js",
+          "middleware/**",
+          "models/**",
+          "routes/**",
+          "services/**"
         ]
       }
     }

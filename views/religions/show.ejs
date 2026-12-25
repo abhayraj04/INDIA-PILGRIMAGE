@@ -1,0 +1,140 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-page-hero" style="background: linear-gradient(135deg, #2D0B10 0%, <%= religion.accent %> 115%);">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <a href="/religions">Religions</a> <span>/</span> <span><%= religion.name %></span>
+    </nav>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.14);padding:5px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;margin-bottom:12px;">
+      <span><%= religion.icon %></span> <%= places.length %> Curated Destinations
+    </div>
+    <h1><%= religion.name %> in India</h1>
+    <p><%= religion.tagline %></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
+      <a href="/maps?religion=<%= encodeURIComponent(religion.slug) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-map"></i> View on Map</a>
+      <a href="/ai-guide?prompt=<%= encodeURIComponent('Plan a respectful pilgrimage exploring ' + religion.name + ' heritage sites in India') %>" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-stars"></i> Plan with AI</a>
+      <a href="/listings?religion=<%= encodeURIComponent(religion.slug) %>" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-sliders"></i> Filter Explorer</a>
+    </div>
+  </div>
+</section>
+
+<!-- History & Significance -->
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-feature-split">
+      <div class="ip-panel">
+        <span class="ip-eyebrow">Historical Context</span>
+        <h2 style="font-size:1.95rem;margin:4px 0 12px;">History &amp; Heritage</h2>
+        <p style="color:var(--ink-muted);margin:0 0 14px;"><%= religion.overview %></p>
+        <p style="color:var(--ink-muted);margin:0;"><%= religion.history %></p>
+      </div>
+      <div class="ip-panel" style="background: <%= religion.accentSoft %>; border-color: var(--border);">
+        <span class="ip-eyebrow" style="color:<%= religion.accent %>;">Living Tradition</span>
+        <h2 style="font-size:1.95rem;margin:4px 0 12px;">Significance &amp; Visitor Guidance</h2>
+        <p style="color:var(--ink);margin:0 0 14px;"><%= religion.significance %></p>
+        <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;"><strong>Planning Tip:</strong> <%= religion.travelTips %></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Destinations Grid -->
+<section class="ip-section ip-section-cream">
+  <div class="ip-container">
+    <div class="ip-section-header" style="margin-bottom:36px;">
+      <span class="ip-eyebrow"><%= religion.icon %> Sacred Places</span>
+      <h2 class="ip-section-title"><%= religion.name %> Destinations</h2>
+      <p class="ip-section-lead">Flagship sites appear first, followed by revered regional sanctuaries across India.</p>
+    </div>
+
+    <div class="ip-grid-places">
+      <% places.forEach(place => { %>
+        <% const isSaved = currUser && (currUser.savedDestinations || []).includes(place.slug); %>
+        <article class="ip-place-card">
+          <div class="ip-place-img-wrap">
+            <a href="/listings/<%= place.slug %>">
+              <img src="<%= place.image %>" alt="<%= place.title %> in <%= place.state %>" loading="lazy">
+            </a>
+            <% if (place.subTradition) { %>
+              <span class="ip-faith-pill"><%= place.subTradition %></span>
+            <% } else { %>
+              <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.religion %></span>
+            <% } %>
+            <button type="button" class="ip-save-icon-btn <%= isSaved ? 'saved' : '' %>" aria-label="Save <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'save', this)">
+              <i class="bi <%= isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' %>"></i>
+            </button>
+          </div>
+          <div class="ip-place-body">
+            <div class="ip-place-meta"><%= place.city ? place.city + ', ' : '' %><%= place.state %></div>
+            <h3 class="ip-place-title"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h3>
+            <p class="ip-place-desc"><%= place.description %></p>
+            <div class="ip-place-footer">
+              <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">Details</a>
+              <a href="/budget?place=<%= encodeURIComponent(place.slug) %>" class="btn-ip btn-ip-outline btn-ip-sm" title="Budget"><i class="bi bi-calculator"></i></a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Etiquette & Festivals -->
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-feature-split">
+      <div class="ip-panel">
+        <span class="ip-eyebrow"><i class="bi bi-shield-check"></i> Respectful Visiting</span>
+        <h2 style="font-size:1.85rem;margin:4px 0 14px;">Etiquette &amp; Guidelines</h2>
+        <ul style="padding-left:20px;margin:0;color:var(--ink-muted);display:flex;flex-direction:column;gap:10px;font-size:0.93rem;">
+          <% religion.etiquette.forEach(item => { %>
+            <li><%= item %></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="ip-panel">
+        <span class="ip-eyebrow"><i class="bi bi-calendar-event"></i> Sacred Calendar</span>
+        <h2 style="font-size:1.85rem;margin:4px 0 14px;">Major Observances</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <% religion.festivals.forEach(f => { %>
+            <div style="padding:12px 14px;background:var(--ivory);border:1px solid var(--border);border-radius:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                <strong style="color:var(--maroon);"><%= f.name %></strong>
+                <span style="font-size:0.78rem;font-weight:700;color:var(--saffron);"><%= f.period %></span>
+              </div>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin:4px 0 0;"><%= f.note %></p>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <% if (relatedCircuits && relatedCircuits.length > 0) { %>
+      <div style="margin-top:42px;">
+        <h2 style="font-size:1.95rem;margin-bottom:18px;">Related Pilgrimage Circuit</h2>
+        <div class="ip-grid-circuits">
+          <% relatedCircuits.forEach(c => { %>
+            <article class="ip-circuit-card">
+              <div class="ip-circuit-body">
+                <span class="ip-eyebrow"><%= c.icon %> <%= c.durationDays %> Days · <%= c.stops.length %> Stops</span>
+                <h3><%= c.title %></h3>
+                <p style="font-size:0.9rem;color:var(--ink-muted);margin:0 0 14px;"><%= c.summary %></p>
+                <a href="/circuits/<%= c.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="align-self:flex-start;">View Circuit Route <i class="bi bi-arrow-right"></i></a>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <div style="margin-top:48px;text-align:center;">
+      <p style="font-size:0.84rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-muted);font-weight:700;margin-bottom:14px;">Explore Other Traditions</p>
+      <div class="ip-pill-tabs">
+        <% otherReligions.forEach(r => { %>
+          <a href="/religions/<%= r.slug %>" class="ip-pill-tab"><%= r.icon %> <%= r.name %></a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>

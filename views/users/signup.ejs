@@ -1,0 +1,44 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-section" style="min-height: 70vh; display: flex; align-items: center;">
+  <div class="ip-container" style="max-width: 500px;">
+    <div class="ip-panel" style="padding: 36px 32px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <span class="ip-eyebrow">Join Our Community</span>
+        <h1 style="font-size:2.3rem;margin:4px 0 6px;">Create Account</h1>
+        <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;">Save sacred places, favourite shrines, circuits, and budget plans across all faiths.</p>
+      </div>
+
+      <% if (!dbReady) { %>
+        <div class="ip-flash ip-flash-info" style="margin-bottom:18px;font-size:0.84rem;">
+          <span>Note: MongoDB is currently offline. Configure <code>MONGODB_URI</code> to enable registration; all discovery, map, AI, and budget tools work without an account.</span>
+        </div>
+      <% } %>
+
+      <form action="/signup" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="ip-field" style="margin-bottom:14px;">
+          <label for="displayName">Full Name</label>
+          <input type="text" id="displayName" name="displayName" class="ip-input" placeholder="Your name" maxlength="80">
+        </div>
+        <div class="ip-field" style="margin-bottom:14px;">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="ip-input" placeholder="e.g., yatri_dev" minlength="3" maxlength="40" pattern="[a-zA-Z0-9._-]+" autocomplete="username" required>
+        </div>
+        <div class="ip-field" style="margin-bottom:14px;">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="ip-input" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="ip-field" style="margin-bottom:20px;">
+          <label for="password">Password (minimum 8 characters)</label>
+          <input type="password" id="password" name="password" class="ip-input" minlength="8" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn-ip btn-ip-maroon" style="width:100%;">Create Free Account</button>
+      </form>
+
+      <p style="text-align:center;font-size:0.88rem;color:var(--ink-muted);margin:20px 0 0;">
+        Already have an account? <a href="/login" style="font-weight:700;color:var(--saffron);">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</section>

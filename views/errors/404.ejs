@@ -1,0 +1,16 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-section" style="min-height: 60vh; display: flex; align-items: center;">
+  <div class="ip-container" style="text-align: center; max-width: 640px;">
+    <div style="font-family: var(--font-display); font-size: 6rem; line-height: 1; color: var(--gold); font-weight: 700;">404</div>
+    <h1 style="font-size: 2.4rem; margin: 10px 0 14px;">Sacred Path Not Found</h1>
+    <p style="color: var(--ink-muted); margin-bottom: 28px;">
+      <%= typeof message !== "undefined" ? message : "The page you are looking for may have moved or does not exist." %>
+    </p>
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <a href="/" class="btn-ip btn-ip-maroon">Return Home</a>
+      <a href="/religions" class="btn-ip btn-ip-outline">Explore by Religion</a>
+      <a href="/listings" class="btn-ip btn-ip-gold">Browse Destinations</a>
+    </div>
+  </div>
+</section>

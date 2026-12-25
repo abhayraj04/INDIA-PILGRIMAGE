@@ -1,302 +1,141 @@
-<style>
-     body {
-   font-family: 'Roboto', sans-serif;
-   margin:0; padding:0; 
-   background:#fdfdfd; 
-   background: linear-gradient(90deg,rgb(243, 241, 231),rgb(166, 165, 161));
-   color:#333; 
-  }
-
-header {
-  background: linear-gradient(90deg,gold ,rgb(159, 136, 2));
-  color:white; 
-  text-align:center; 
-  padding:20px 0; 
-}
-
-footer { 
-  text-align:center; 
-   background: linear-gradient(90deg,gold ,rgb(159, 136, 2));
-  color:white; 
-  padding:20px;
- }
-
- .abr{
-  background-color: rgb(232, 160, 17);
-      border-radius: 1em;
-margin-left: 12%;
-   margin-bottom: 4%;
-  height: 40px;
-  width: 100px;
-  text-decoration: none;
- }
- .abr1{
-  background-color: rgb(232, 160, 17);
-   border-radius: 1em;
-   height: 40px;
-  width: 100px;
-  margin-left: 4%;
-     margin-bottom: 4%;
- }
-      .abr1 a{
-      text-decoration: none;
-     color: black;
-
-     }
-
- 
- .abr:hover {
-   background-color: #2804ad; 
-      transform: scale(0.9);  
-   }
-   .abr1:hover {
-   background-color: #2804ad; 
-      transform: scale(0.9);  
-   }
- 
-
- .home h2 { 
-  text-align:center; 
-  margin:30px 0; 
-  color:#004080; 
-}
-
-.region-links { 
-  display:flex; 
-  flex-wrap:wrap; 
-  justify-content:center; 
-  gap:30px; 
-  padding:20px; 
-}
-
-
-.region-card {
-  background:rgb(232, 152, 4);
-  color:white;
-  padding:50px 40px;
-  border-radius:15px;
-  font-size:20px;
-  text-decoration:none;
-  font-weight:bold;
-  text-align:center;
-  transition: transform 0.3s, background 0.3s;
-}
-
-.region-card:hover {
-   background:#00aaff; 
-   transform:translateY(-10px); 
-  }
-
- .card-container { 
-  display:flex; 
-  flex-wrap:wrap; 
-  gap:20px; 
-  justify-content:center; 
-  padding:20px; 
-}
-
-.card { 
-  background:white; 
-  width:250px; 
-  border-radius:15px; 
-  overflow:hidden; 
-  box-shadow:0 8px 20px rgba(0,0,0,0.15); 
-  cursor:pointer;
-   transition: transform 0.3s,
-  box-shadow 0.3s; }
-
-  .card1 { 
-    margin-left: 25%;
-    align-items: center;
-    justify-content: center;
-  background:white; 
-  width: 600px;
-   border-radius:15px; 
-  overflow:hidden; 
-  box-shadow:0 8px 20px rgba(0,0,0,0.15); 
-  cursor:pointer;
-   transition: transform 0.3s,
-  box-shadow 0.3s;
-    margin-top: 5%;
- }
-  .card2 { 
-    margin-top: 5%;
-    margin-left: 15%;
-    align-items: center;
-    justify-content: center;
-  background:white; 
-  width: 900px;
-   border-radius:15px; 
-  overflow:hidden; 
-  box-shadow:0 8px 20px rgba(0,0,0,0.15); 
-  cursor:pointer;
-   transition: transform 0.3s,
-  box-shadow 0.3s; }
-.card img { 
-  width:100%; 
-  height:160px; 
-  object-fit:cover; }
-
-.card h3 { 
-  padding:10px; 
-  color:#004080; 
-}
-
-.card p { 
-  padding:0 10px 10px 10px; 
-  font-size:14px; 
-  color:#555; 
-}
-
-.card:hover { 
-  transform:translateY(-10px); 
-  box-shadow:0 15px 25px rgba(0,0,0,0.3); 
-}
-.card1:hover { 
-  transform:translateY(-10px); 
-  box-shadow:0 15px 25px rgba(0,0,0,0.3); 
-}
-.card2:hover { 
-  transform:translateY(-10px); 
-  box-shadow:0 15px 25px rgba(0,0,0,0.3); 
-}
-nav { 
-  padding:10px; 
-  text-align:center; 
-}
-
-nav a { 
-  text-decoration:none; 
-  color:#004080; 
-  font-weight:bold; 
-}
-
- .lightbox { 
-  display:none; 
-  position:fixed;
-  z-index:999; 
-  padding-top:50px; 
-  left:0; top:0; 
-  width:100%; 
-  height:100%; 
-  overflow:auto; 
-  background:rgba(0,0,0,0.9);
-}
-
-.lightbox-img { 
-display:block; 
-margin:auto; 
-max-width:80%; 
-max-height:80%; 
-}
-
-.lightbox-caption { text-align:center; color:#fff; margin-top:10px; font-size:18px; }
-.lightbox .close { position:absolute; top:20px; right:35px; color:#fff; font-size:40px; cursor:pointer; transition:0.3s; }
-.lightbox .close:hover { color:#bbb; }
-
- @media(max-width:768px){
-  .card-container {
-     flex-direction:column; 
-     align-items:center;
-     }
-
-
-  .region-links { 
-  flex-direction:column; 
-  align-items:center; 
-}
-  .region-card { 
-  width:80%; 
-  padding:40px 20px; 
-  font-size:18px; }
-}
-
-.h11 {
-    font-size: xxx-large;
-    margin-bottom: 20px;
-    font-family: Open Sans, sans-serif ;
-    font-weight: 500;
-    opacity: 0.85;
-    border-right: 5px solid;
-    width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    animation: typing 10s steps(39) infinite, cursor 1s step-end infinite 4s;
-}
-
- @keyframes typing {
-    from { width: 0%; }
-    to { width: 95%; }
-}
-
- @keyframes cursor {
-    0%, 100% { border-color: black; }
-    50% { border-color: transparent; }
-}
-</style>
-
 <% layout("layouts/boilerplate.ejs") %>
-<body>
-    <h3 class="lst">All Pilgrimage Places</h3>
 
-    <!-- Multi-Faith Filter Tabs (All Indian Religions) -->
-    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 25px; padding: 0 10px;">
-        <button class="btn btn-sm text-dark faith-btn" style="background: rgb(232, 160, 17); font-weight: 700; border-radius: 20px; border: none; padding: 6px 14px;" onclick="filterFaith('all')">🕊️ All Traditions</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Hinduism')">🛕 Hinduism</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Sikhism')">☬ Sikhism</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Islam & Sufism')">☪️ Islam & Sufism</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Buddhism')">☸️ Buddhism</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Jainism')">🌸 Jainism</button>
-        <button class="btn btn-sm btn-outline-dark faith-btn" style="font-weight: 600; border-radius: 20px; padding: 6px 14px;" onclick="filterFaith('Christianity')">✝️ Christianity</button>
+<section class="ip-page-hero">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <span>Explore Destinations</span>
+    </nav>
+    <h1>Sacred Destination Explorer</h1>
+    <p>Search and filter <%= totalCount %> sacred sites across all seven religious traditions, states, cities, and regions of India.</p>
+  </div>
+</section>
+
+<section class="ip-section" style="padding-top:38px;">
+  <div class="ip-container">
+    <!-- Filter Panel -->
+    <form class="ip-filter-panel" action="/listings" method="GET" role="search" aria-label="Filter destinations">
+      <div class="ip-filter-grid">
+        <div class="ip-field">
+          <label for="filterQ">Search</label>
+          <input type="search" id="filterQ" name="q" class="ip-input" value="<%= filters.query %>" placeholder="Name, city, attraction...">
+        </div>
+        <div class="ip-field">
+          <label for="filterReligion">Religion / Tradition</label>
+          <select id="filterReligion" name="religion" class="ip-select">
+            <option value="">All Traditions</option>
+            <% religions.forEach(r => { %>
+              <option value="<%= r.slug %>" <%= (filters.religion === r.slug || filters.religion === r.name) ? 'selected' : '' %>>
+                <%= r.icon %> <%= r.name %> (<%= religionCounts[r.name] || 0 %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="ip-field">
+          <label for="filterState">State / UT</label>
+          <select id="filterState" name="state" class="ip-select">
+            <option value="">All States</option>
+            <% states.forEach(st => { %>
+              <option value="<%= st %>" <%= filters.state === st ? 'selected' : '' %>><%= st %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="ip-field">
+          <label for="filterSort">Sort By</label>
+          <select id="filterSort" name="sort" class="ip-select">
+            <option value="featured" <%= filters.sort === 'featured' ? 'selected' : '' %>>Featured First</option>
+            <option value="name-asc" <%= filters.sort === 'name-asc' ? 'selected' : '' %>>Name (A–Z)</option>
+            <option value="name-desc" <%= filters.sort === 'name-desc' ? 'selected' : '' %>>Name (Z–A)</option>
+            <option value="state" <%= filters.sort === 'state' ? 'selected' : '' %>>State</option>
+            <option value="distance-asc" <%= filters.sort === 'distance-asc' ? 'selected' : '' %>>Distance (Nearest)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn-ip btn-ip-maroon btn-ip-sm" style="height:42px;">Apply</button>
+          <a href="/listings" class="btn-ip btn-ip-outline btn-ip-sm" style="height:42px;">Reset</a>
+        </div>
+      </div>
+
+      <% if (cities && cities.length > 0 && filters.state) { %>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">City:</span>
+          <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= !filters.city ? 'active' : '' %>" style="padding:4px 12px;font-size:0.78rem;">All</a>
+          <% cities.slice(0, 12).forEach(ct => { %>
+            <a href="/listings?religion=<%= encodeURIComponent(filters.religion) %>&state=<%= encodeURIComponent(filters.state) %>&city=<%= encodeURIComponent(ct) %>&q=<%= encodeURIComponent(filters.query) %>" class="ip-pill-tab <%= filters.city === ct ? 'active' : '' %>" style="padding:4px 12px;font-size:0.78rem;"><%= ct %></a>
+          <% }) %>
+        </div>
+      <% } %>
+    </form>
+
+    <!-- Quick Religion Tabs -->
+    <div class="ip-pill-tabs" style="justify-content:flex-start;">
+      <a href="/listings<%= filters.query ? '?q=' + encodeURIComponent(filters.query) : '' %>" class="ip-pill-tab <%= !filters.religion ? 'active' : '' %>">🕊️ All</a>
+      <% religions.forEach(r => { %>
+        <a href="/listings?religion=<%= r.slug %><%= filters.state ? '&state=' + encodeURIComponent(filters.state) : '' %><%= filters.query ? '&q=' + encodeURIComponent(filters.query) : '' %>" class="ip-pill-tab <%= (filters.religion === r.slug || filters.religion === r.name) ? 'active' : '' %>">
+          <%= r.icon %> <%= r.shortName %> <span style="opacity:0.75;">(<%= religionCounts[r.name] || 0 %>)</span>
+        </a>
+      <% }) %>
     </div>
 
-    <div class="row row-cols-lg-4 row-cols-md-3 row-cols-sm-1">
-        <% for(let listing of allListings){ %>
-        <a href="/listings/<%= listing._id %>" class="listing-lk place-item" data-faith="<%= listing.faith || '' %>">
-           <div class="card col" style="position: relative;">
-                <% if (listing.faith) { %>
-                  <span style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.72); color: #ffd700; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; z-index: 2; font-weight: 600;">
-                    <%= listing.faithIcon || '🕊️' %> <%= listing.faith %>
-                  </span>
-                <% } %>
-                <img src="<%= listing.image %>" class="card-img-top" alt="listing_image" style="height: 12rem"><br>
-                <div class="card-img-overlay"></div>
-                <div class="card-body">
-                   <b><p class="card-text">
-                     <%= listing.title %> <br><br>
-                     <%= listing.description %>
-                   </p></b>
-                </div>
+    <!-- Results Meta -->
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <p style="margin:0;font-size:0.92rem;color:var(--ink-muted);">
+        Showing <strong><%= allListings.length %></strong> of <strong><%= totalCount %></strong> sacred destinations
+        <% if (filters.religion) { %> in <strong><%= filters.religion %></strong><% } %>
+        <% if (filters.state) { %> · <strong><%= filters.state %></strong><% } %>
+      </p>
+      <a href="/maps<%= filters.religion ? '?religion=' + encodeURIComponent(filters.religion) : '' %>" class="btn-ip btn-ip-outline btn-ip-sm">
+        <i class="bi bi-map"></i> View on Interactive Map
+      </a>
+    </div>
+
+    <% if (allListings.length === 0) { %>
+      <div class="ip-panel" style="text-align:center;padding:60px 24px;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">🕊️</div>
+        <h2 style="font-size:1.8rem;margin:0 0 8px;">No matching destinations found</h2>
+        <p style="color:var(--ink-muted);margin:0 0 22px;">Try clearing one of your filters or ask Divya Yatra AI about this sacred site.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="/listings" class="btn-ip btn-ip-maroon btn-ip-sm">Show All Destinations</a>
+          <a href="/ai-guide?prompt=<%= encodeURIComponent('Tell me about ' + (filters.query || 'pilgrimage sites in India')) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> Ask AI Guide</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="ip-grid-places">
+        <% allListings.forEach(place => { %>
+          <% const isSaved = currUser && (currUser.savedDestinations || []).includes(place.slug); %>
+          <% const isFav = currUser && (currUser.favorites || []).includes(place.slug); %>
+          <article class="ip-place-card">
+            <div class="ip-place-img-wrap">
+              <a href="/listings/<%= place.slug %>">
+                <img src="<%= place.image %>" alt="<%= place.title %> in <%= place.state %>" loading="lazy">
+              </a>
+              <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.subTradition || place.religion %></span>
+              <button type="button" class="ip-save-icon-btn <%= isSaved ? 'saved' : '' %>" aria-label="Save <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'save', this)">
+                <i class="bi <%= isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' %>"></i>
+              </button>
             </div>
-        </a>    
-     <% } %>
-    </div>
+            <div class="ip-place-body">
+              <div class="ip-place-meta"><%= place.city && place.city !== place.state ? place.city + ', ' : '' %><%= place.state %></div>
+              <h2 class="ip-place-title"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h2>
+              <p class="ip-place-desc"><%= place.description %></p>
+              <div class="ip-place-footer">
+                <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Guide</a>
+                <button type="button" class="btn-ip btn-ip-outline btn-ip-sm <%= isFav ? 'saved' : '' %>" aria-label="Favourite <%= place.title %>" onclick="ipToggleSave('<%= place.slug %>', 'favorite', this)">
+                  <i class="bi <%= isFav ? 'bi-heart-fill' : 'bi-heart' %>"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
 
-    <script>
-    function filterFaith(faith) {
-      document.querySelectorAll('.faith-btn').forEach(btn => {
-        btn.classList.remove('text-dark');
-        btn.classList.add('btn-outline-dark');
-        btn.style.background = '';
-      });
-      if (event && event.target) {
-        event.target.classList.remove('btn-outline-dark');
-        event.target.classList.add('text-dark');
-        event.target.style.background = 'rgb(232, 160, 17)';
-      }
-      const items = document.querySelectorAll('.place-item');
-      items.forEach(el => {
-        if (faith === 'all' || el.getAttribute('data-faith') === faith) {
-          el.style.display = '';
-        } else {
-          el.style.display = 'none';
-        }
-      });
-    }
-    </script>
-    
-
-    <footer>
-  <p>&copy; 2025 India Pilgrimage Guide</p>
-</footer>
-</body>
+      <% if (totalPages > 1) { %>
+        <nav class="ip-pagination" aria-label="Destination pages">
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <% const qs = `page=${p}&q=${encodeURIComponent(filters.query)}&religion=${encodeURIComponent(filters.religion)}&state=${encodeURIComponent(filters.state)}&city=${encodeURIComponent(filters.city)}&sort=${encodeURIComponent(filters.sort)}`; %>
+            <a href="/listings?<%= qs %>" class="ip-page-link <%= p === page ? 'active' : '' %>" <%= p === page ? 'aria-current="page"' : '' %>><%= p %></a>
+          <% } %>
+        </nav>
+      <% } %>
+    <% } %>
+  </div>
+</section>

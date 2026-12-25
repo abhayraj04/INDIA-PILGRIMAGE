@@ -2,303 +2,320 @@ if (process.env.NODE_ENV !== "production") {
     require("dotenv").config();
 }
 
-const express = require('express');
+const express = require("express");
 const app = express();
-const mongoose = require('mongoose');
-const Listing = require('./models/listing.js');
+const mongoose = require("mongoose");
 const path = require("path");
 const fs = require("fs");
-const session = require('express-session');
+const crypto = require("crypto");
+const session = require("express-session");
 const ejsMate = require("ejs-mate");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
+let compression = null;
+let MongoStore = null;
+try { compression = require("compression"); } catch (_) {}
+try {
+    const cm = require("connect-mongo");
+    MongoStore = cm.MongoStore || cm.default || cm;
+} catch (_) {}
+
+const {
+    securityHeaders,
+    apiLimiter,
+    attachCsrfToken,
+    verifyCsrfToken,
+    cleanText
+} = require("./middleware/security");
+
+const {
+    getAllListings,
+    getBalancedFeatured,
+    getReligionCounts,
+    getUniqueStates,
+    RELIGIONS,
+    CIRCUITS
+} = require("./services/dataStore");
+
 const userRouter = require("./routes/user.js");
+const dashboardRouter = require("./routes/dashboard.js");
 const budgetRoutes = require("./routes/budget.js");
 const aiRoutes = require("./routes/ai.js");
+const religionRoutes = require("./routes/religion.js");
+const circuitRoutes = require("./routes/circuit.js");
+const listingRoutes = require("./routes/listing.js");
 
-// Multi-Faith Detection Helper (All major Indian spiritual traditions)
-function detectFaith(item) {
-    if (item.faith && item.faith !== "Other" && item.faith !== "Hinduism") return item.faith;
-    const text = ((item.title || '') + ' ' + (item.description || '') + ' ' + (item.nearbyAttractions || '')).toLowerCase();
-    if (text.includes('gurdwara') || text.includes('sikh') || text.includes('sahib') || text.includes('harmandir') || text.includes('langar') || text.includes('guru') || text.includes('amritsar') || text.includes('takht')) return 'Sikhism';
-    if (text.includes('buddha') || text.includes('buddhist') || text.includes('stupa') || text.includes('monastery') || text.includes('bodh') || text.includes('sarnath') || text.includes('gompa') || text.includes('kushinagar') || text.includes('rajgir')) return 'Buddhism';
-    if (text.includes('dargah') || text.includes('mosque') || text.includes('masjid') || text.includes('sufi') || text.includes('chishti') || text.includes('islam') || text.includes('muslim') || text.includes('hazratbal') || text.includes('ajmer')) return 'Islam & Sufism';
-    if (text.includes('jain') || text.includes('tirthankar') || text.includes('shikharji') || text.includes('palitana') || text.includes('sonagiri') || text.includes('hastinapur') || text.includes('dilwara') || text.includes('bahubali') || text.includes('digambar') || text.includes('shravanabelagola')) return 'Jainism';
-    if (text.includes('church') || text.includes('cathedral') || text.includes('basilica') || text.includes('christian') || text.includes('jesus') || text.includes('mary') || text.includes('francis') || text.includes('velankanni') || text.includes('joseph') || text.includes('sacred heart')) return 'Christianity';
-    return 'Hinduism';
-}
+// Trust Vercel / reverse proxy for accurate HTTPS & IP rate-limiting
+app.set("trust proxy", 1);
 
-function getFaithIcon(faith) {
-    switch (faith) {
-        case 'Sikhism': return '☬';
-        case 'Islam & Sufism': return '☪️';
-        case 'Buddhism': return '☸️';
-        case 'Jainism': return '🌸';
-        case 'Christianity': return '✝️';
-        default: return '🛕';
-    }
-}
-
-// Sample data fallback for when MongoDB is not connected
-let sampleData = [];
-try {
-    sampleData = require("./init/data.js").data;
-} catch (e1) {
-    try {
-        sampleData = require("../init/data.js").data;
-    } catch (e2) {
-        console.warn("Could not load sample data:", e2.message);
-    }
-}
-
-const defaultFallbackImage = "https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=1000";
-
-const fallbackListings = (sampleData || []).map((item, index) => {
-    let img = item.image;
-    if (!img || (!img.startsWith("http") && !img.startsWith("/"))) {
-        img = defaultFallbackImage;
-    }
-    const faith = detectFaith(item);
-    return {
-        _id: `place_${index + 1}`,
-        title: item.title,
-        description: item.description,
-        visitingTime: item.visitingTime,
-        railwayStation: item.railwayStation,
-        location: item.location,
-        nearbyAttractions: item.nearbyAttractions,
-        image: img,
-        distance: item.distance || (150 + ((index * 73) % 1800)),
-        faith: faith,
-        faithIcon: getFaithIcon(faith)
-    };
-});
-
-// MongoDB Connection
+// MongoDB Connection with reuse for serverless environments
 const MONGO_URL = process.env.MONGODB_URI || process.env.MONGO_URL || (process.env.VERCEL ? null : "mongodb://127.0.0.1:27017/visit");
+let dbPromise = null;
 
 async function connectDB() {
-    if (!MONGO_URL || mongoose.connection.readyState >= 1) {
-        return;
-    }
-    try {
-        await mongoose.connect(MONGO_URL, {
-            serverSelectionTimeoutMS: 3000
+    if (!MONGO_URL) return;
+    if (mongoose.connection.readyState === 1) return;
+    if (dbPromise) return dbPromise;
+    dbPromise = mongoose
+        .connect(MONGO_URL, {
+            serverSelectionTimeoutMS: 3500,
+            maxPoolSize: 5
+        })
+        .then(() => {
+            console.log("Connected to MongoDB");
+        })
+        .catch((err) => {
+            console.warn("MongoDB unavailable (using catalog fallback):", err.message);
+            dbPromise = null;
         });
-        console.log("Connected to MongoDB");
-    } catch (err) {
-        console.warn("MongoDB unavailable:", err.message);
-    }
+    return dbPromise;
 }
 
 if (MONGO_URL) {
     connectDB();
 }
 
-// Data Helpers with graceful fallback and faith enrichment
-async function getAllListings() {
-    if (mongoose.connection.readyState === 1) {
-        try {
-            const docs = await Listing.find({});
-            if (docs && docs.length > 0) {
-                return docs.map(d => {
-                    const obj = d.toObject ? d.toObject() : { ...d };
-                    const faith = obj.faith && obj.faith !== "Other" ? obj.faith : detectFaith(obj);
-                    obj.faith = faith;
-                    obj.faithIcon = getFaithIcon(faith);
-                    return obj;
-                });
-            }
-        } catch (err) {
-            console.warn("DB query error, using local fallback data:", err.message);
-        }
-    }
-    return fallbackListings;
-}
-
-async function getListingById(id) {
-    if (mongoose.connection.readyState === 1 && mongoose.Types.ObjectId.isValid(id)) {
-        try {
-            const doc = await Listing.findById(id);
-            if (doc) {
-                const obj = doc.toObject ? doc.toObject() : { ...doc };
-                const faith = obj.faith && obj.faith !== "Other" ? obj.faith : detectFaith(obj);
-                obj.faith = faith;
-                obj.faithIcon = getFaithIcon(faith);
-                return obj;
-            }
-        } catch (err) {
-            console.warn("DB findById error, checking local fallback data:", err.message);
-        }
-    }
-    return fallbackListings.find(item => item._id === id || item._id.toString() === id);
-}
-
-async function searchListings(query) {
-    if (mongoose.connection.readyState === 1) {
-        try {
-            const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
-            const results = await Listing.find({
-                title: { $regex: escapeRegex(query), $options: "i" }
-            });
-            if (results && results.length > 0) {
-                return results.map(d => {
-                    const obj = d.toObject ? d.toObject() : { ...d };
-                    const faith = obj.faith && obj.faith !== "Other" ? obj.faith : detectFaith(obj);
-                    obj.faith = faith;
-                    obj.faithIcon = getFaithIcon(faith);
-                    return obj;
-                });
-            }
-        } catch (err) {
-            console.warn("DB search error, searching local fallback data:", err.message);
-        }
-    }
-    const qLower = query.toLowerCase();
-    return fallbackListings.filter(item => 
-        (item.title && item.title.toLowerCase().includes(qLower)) ||
-        (item.description && item.description.toLowerCase().includes(qLower)) ||
-        (item.nearbyAttractions && item.nearbyAttractions.toLowerCase().includes(qLower)) ||
-        (item.faith && item.faith.toLowerCase().includes(qLower))
-    );
-}
-
-// Locate views directory (robust across local and Vercel environments)
+// Locate views & public directories robustly across local and Vercel serverless environments
 let viewsDir = path.join(__dirname, "views");
-if (!fs.existsSync(viewsDir)) {
-    viewsDir = path.join(process.cwd(), "views");
-}
-if (!fs.existsSync(viewsDir)) {
-    viewsDir = path.join(__dirname, "../views");
-}
+if (!fs.existsSync(viewsDir)) viewsDir = path.join(process.cwd(), "views");
+if (!fs.existsSync(viewsDir)) viewsDir = path.join(__dirname, "../views");
+
+let publicDir = path.join(__dirname, "public");
+if (!fs.existsSync(publicDir)) publicDir = path.join(process.cwd(), "public");
+if (!fs.existsSync(publicDir)) publicDir = path.join(__dirname, "../public");
 
 app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
 app.set("views", viewsDir);
 
-// Locate public directory
-let publicDir = path.join(__dirname, "public");
-if (!fs.existsSync(publicDir)) {
-    publicDir = path.join(process.cwd(), "public");
-}
-if (!fs.existsSync(publicDir)) {
-    publicDir = path.join(__dirname, "../public");
-}
+// Security, Compression, Static Assets
+app.use(securityHeaders());
+if (compression) app.use(compression());
+app.disable("x-powered-by");
 
-// Middleware
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-app.use(express.static(publicDir));
+app.use(
+    express.static(publicDir, {
+        maxAge: process.env.NODE_ENV === "production" ? "7d" : "0",
+        etag: true
+    })
+);
+
+app.use(express.urlencoded({ extended: true, limit: "200kb" }));
+app.use(express.json({ limit: "200kb" }));
+
+// Session configuration with MongoStore persistence when MONGO_URL is available
+const sessionSecret =
+    process.env.SESSION_SECRET ||
+    process.env.SECRET ||
+    crypto.createHash("sha256").update(`${process.cwd()}-india-pilgrimage-session`).digest("hex");
+
+const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 
 const sessionOptions = {
-    secret: process.env.SESSION_SECRET || process.env.SECRET || "mybadsecrets",
+    name: "ip.sid",
+    secret: sessionSecret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    proxy: isProd,
     cookie: {
         httpOnly: true,
+        sameSite: "lax",
+        secure: isProd ? "auto" : false,
         maxAge: 7 * 24 * 60 * 60 * 1000
     }
 };
 
+const explicitMongoUrl = process.env.MONGODB_URI || process.env.MONGO_URL || "";
+if (explicitMongoUrl && MongoStore && typeof MongoStore.create === "function") {
+    try {
+        sessionOptions.store = MongoStore.create({
+            mongoUrl: explicitMongoUrl,
+            collectionName: "sessions",
+            ttl: 7 * 24 * 60 * 60,
+            autoRemove: "native",
+            mongoOptions: { serverSelectionTimeoutMS: 3500 },
+            crypto: { secret: sessionSecret.slice(0, 32) }
+        });
+    } catch (err) {
+        console.warn("MongoStore unavailable, using default session store:", err.message);
+    }
+}
+
 app.use(session(sessionOptions));
 
+// Passport Authentication
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new LocalStrategy(User.authenticate())); 
-
+passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
+// Locals, Flash Messages, CSRF, Global Nav Data
+app.use(attachCsrfToken);
 app.use((req, res, next) => {
-    res.locals.currUser = req.user;
+    const baseUrl = process.env.SITE_URL || "https://india-pilgrimage.vercel.app";
+    res.locals.currUser = req.user || null;
+    res.locals.currentPath = req.path;
+    res.locals.siteUrl = baseUrl;
+    res.locals.canonicalUrl = `${baseUrl}${req.path === "/" ? "" : req.path}`;
+    res.locals.navReligions = RELIGIONS;
+    res.locals.flash = req.session && req.session.flash ? req.session.flash : null;
+    if (req.session && req.session.flash) delete req.session.flash;
+    res.locals.pageTitle = "India Pilgrimage — Discover India's Sacred Heritage";
+    res.locals.pageDescription = "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India.";
+    res.locals.ogImage = `${baseUrl}/photo/hero-multifaith.jpg`;
     next();
 });
 
-// Health check endpoint
+// Apply gentle rate limiting on API routes and CSRF verification on state-changing requests
+app.use("/api", apiLimiter);
+app.use(verifyCsrfToken);
+
+// Health endpoint (non-sensitive operational diagnostics)
 app.get("/api/health", (req, res) => {
     res.json({
         status: "ok",
-        viewsDir: viewsDir,
-        viewsExist: fs.existsSync(viewsDir),
-        dbReadyState: mongoose.connection.readyState
+        app: "INDIA PILGRIMAGE",
+        dbConnected: mongoose.connection.readyState === 1,
+        timestamp: new Date().toISOString()
     });
 });
 
-// Routes
-app.use("/", userRouter);
-app.use("/budget", budgetRoutes);
-app.use("/", aiRoutes);
+// SEO: robots.txt
+app.get("/robots.txt", (req, res) => {
+    const baseUrl = process.env.SITE_URL || `${req.protocol}://${req.get("host")}`;
+    res.type("text/plain").send(
+        `User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`
+    );
+});
 
-// Home
+// SEO: Dynamic sitemap.xml
+app.get("/sitemap.xml", async (req, res, next) => {
+    try {
+        const baseUrl = process.env.SITE_URL || `${req.protocol}://${req.get("host")}`;
+        const listings = await getAllListings();
+        const staticUrls = [
+            "/", "/listings", "/religions", "/circuits",
+            "/maps", "/festivals", "/etiquette", "/ai-guide", "/budget"
+        ];
+        const urls = [
+            ...staticUrls.map(u => ({ loc: `${baseUrl}${u}`, priority: u === "/" ? "1.0" : "0.8" })),
+            ...RELIGIONS.map(r => ({ loc: `${baseUrl}/religions/${r.slug}`, priority: "0.9" })),
+            ...CIRCUITS.map(c => ({ loc: `${baseUrl}/circuits/${c.slug}`, priority: "0.85" })),
+            ...listings.map(l => ({ loc: `${baseUrl}/listings/${encodeURIComponent(l.slug)}`, priority: l.featured ? "0.8" : "0.6" }))
+        ];
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+            .map(u => `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`)
+            .join("\n")}\n</urlset>`;
+        res.type("application/xml").send(xml);
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Homepage
 app.get("/", async (req, res, next) => {
     try {
-        const Listings = await getAllListings();
-        res.render("listings/home.ejs", { Listings });
+        const [all, featured] = await Promise.all([
+            getAllListings(),
+            getBalancedFeatured(1)
+        ]);
+        const counts = getReligionCounts(all);
+        const states = getUniqueStates(all);
+
+        res.render("listings/home.ejs", {
+            pageTitle: "India Pilgrimage — Discover India's Sacred Heritage",
+            pageDescription: "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India.",
+            religions: RELIGIONS,
+            religionCounts: counts,
+            featuredPlaces: featured,
+            circuits: CIRCUITS.slice(0, 6),
+            totalPlaces: all.length,
+            totalStates: states.filter(s => s !== "India").length
+        });
     } catch (err) {
         next(err);
     }
 });
 
-// Index (All Places with Faith support)
-app.get("/listings", async (req, res, next) => {
+// Interactive Maps Explorer
+app.get("/maps", async (req, res, next) => {
     try {
-        const allListings = await getAllListings();
-        res.render("listings/index.ejs", { allListings });
+        const religionFilter = cleanText(req.query.religion || "all", 50);
+        const circuitFilter = cleanText(req.query.circuit || "", 60);
+        res.render("maps.ejs", {
+            pageTitle: "Interactive Sacred Map of India | India Pilgrimage",
+            pageDescription: "Explore pilgrimage sites across all religions on an interactive map of India with sacred-site markers, circuit routes, and navigation links.",
+            religions: RELIGIONS,
+            circuits: CIRCUITS,
+            initialReligion: religionFilter,
+            initialCircuit: circuitFilter
+        });
     } catch (err) {
         next(err);
     }
 });
 
-// Show
-app.get("/listings/:id", async (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const listing = await getListingById(id);
-        if (!listing) {
-            return res.status(404).send("Listing not found");
-        }
-        res.render("listings/show.ejs", { listing });
-    } catch (err) {
-        next(err);
-    }
-});
-
-// Search
-app.get("/search", async (req, res, next) => {
-    try {
-        const q = req.query.query;
-        if (!q) return res.redirect("/listings");
-        const results = await searchListings(q);
-        res.render("listings/search.ejs", { results, query: q });
-    } catch (err) {
-        console.error("Search error:", err);
-        next(err);
-    }
-});
-
-// Multi-Faith Sacred Calendar & Festivals
+// Multi-Faith Festivals & Sacred Calendar
 app.get("/festivals", (req, res) => {
-    res.render("festivals.ejs");
+    res.render("festivals.ejs", {
+        pageTitle: "Multi-Faith Sacred Calendar & Festivals | India Pilgrimage",
+        pageDescription: "Explore major festivals and observances across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í traditions in India.",
+        religions: RELIGIONS
+    });
 });
 
 // Universal Sacred Etiquette Guide
 app.get("/etiquette", (req, res) => {
-    res.render("etiquette.ejs");
+    res.render("etiquette.ejs", {
+        pageTitle: "Universal Sacred Etiquette & Respect Guide | India Pilgrimage",
+        pageDescription: "Practical, respectful visitor guidelines for temples, mosques, dargahs, gurdwaras, churches, monasteries, Jain tirthas, fire temples, synagogues, and the Lotus Temple.",
+        religions: RELIGIONS
+    });
 });
 
-// Error handling middleware
+// Mount Feature Routers
+app.use("/", userRouter);
+app.use("/", dashboardRouter);
+app.use("/budget", budgetRoutes);
+app.use("/", aiRoutes);
+app.use("/", religionRoutes);
+app.use("/", circuitRoutes);
+app.use("/", listingRoutes);
+
+// 404 Handler
+app.use((req, res) => {
+    if (req.path.startsWith("/api/")) {
+        return res.status(404).json({ error: "API endpoint not found." });
+    }
+    res.status(404).render("errors/404.ejs", {
+        pageTitle: "Page Not Found | India Pilgrimage",
+        message: "The page you are looking for could not be found."
+    });
+});
+
+// Global Error Handler (never leaks internals in production)
 app.use((err, req, res, next) => {
-    console.error("Application Error:", err);
-    res.status(500).send(`Server Error: ${err.message || err}`);
+    console.error("Application Error:", err.stack || err.message || err);
+    if (req.path.startsWith("/api/")) {
+        return res.status(500).json({ error: "An unexpected server error occurred." });
+    }
+    res.status(500).render("errors/500.ejs", {
+        pageTitle: "Something Went Wrong | India Pilgrimage",
+        message: isProd
+            ? "We encountered a temporary issue while loading this page. Please try again in a moment."
+            : (err.message || "Unexpected server error")
+    });
 });
 
-// Start server if run directly (and not in Vercel serverless)
+// Local listener (skipped on Vercel serverless)
 const PORT = process.env.PORT || 8080;
 if (require.main === module && !process.env.VERCEL) {
     app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
+        console.log(`India Pilgrimage server running on http://localhost:${PORT}`);
     });
 }
 

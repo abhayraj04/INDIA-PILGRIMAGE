@@ -1,135 +1,217 @@
- <% layout("layouts/boilerplate.ejs") %>
+<% layout("layouts/boilerplate.ejs") %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
-<style>
-  a { text-decoration: none; color: white; }
+<% const isSaved = currUser && (currUser.savedDestinations || []).includes(listing.slug); %>
+<% const isFav = currUser && (currUser.favorites || []).includes(listing.slug); %>
 
-  .show-img {
-    cursor: pointer;
-    transition: transform 0.3s ease;
-  }
-  .show-img:hover {
-    transform: scale(1.04);
-  }
-
-  
-
-  /* LIGHTBOX */
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    z-index: 9999;
-    overflow-y: auto;
-    padding: 40px 0;
-  }
-
-  .lightbox-content {
-    background: #fff;
-    width: 70%;
-    margin: auto;
-    border-radius: 12px;
-    padding: 20px;
-    position: relative;
-  }
-
-  .lightbox-content img {
-    width: 100%;
-    border-radius: 10px;
-    margin-bottom: 15px;
-  }
-
-  .close {
-    position: absolute;
-    top: 10px;
-    right: 20px;
-    font-size: 30px;
-    cursor: pointer;
-  }
-</style>
-
-<!-- ================= MAIN PAGE ================= -->
-<div class="row mt-3" style="margin-top: 50px;">
-  <div class="card col-6 offset-3 show-card" style="margin-top: 50px;">
-    <h3>Place Details :</h3>
-
-    <!-- IMAGE (OPENS LIGHTBOX) -->
-    <img
-      src="<%= listing.image %>"
-      class="card-img-top show-img"
-      id="openLightbox"
-      alt="listing_image"
-    >
-
-    <div class="card-body">
-      <h3><%= listing.title %> <% if (listing.faith) { %><span class="badge bg-warning text-dark" style="font-size: 0.8rem; vertical-align: middle;"><%= listing.faithIcon || '🕊️' %> <%= listing.faith %></span><% } %></h3>
-
-      <p><b>Description:</b> <%= listing.description %></p>
-      <p><b>Near Attractions:</b> <%= listing.nearbyAttractions %></p>
-      <p><b>Visiting Time:</b> <%= listing.visitingTime %></p>
-      <p><b>Nearest Railway Station:</b> <%= listing.railwayStation %></p>
-
-      <!-- MAIN PAGE BUTTONS -->
-      <button class="btn btn-danger">
-        <a href="<%= listing.location %>" target="_blank">Get Direction</a>
-      </button>
-
-      <a href="#" class="btn btn-primary ms-2">About this place</a>
-
-      <button class="btn btn-success ms-2">Book for Guide</button>
-      <a href="/ai-guide?destination=<%= encodeURIComponent(listing.title) %>" class="btn btn-warning ms-2" style="font-weight: bold; color: #4a2c2a;">✨ Divya Yatra AI</a>
+<section class="ip-page-hero" style="padding: 36px 0 34px;">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span>
+      <a href="/religions/<%= religionInfo.slug %>"><%= listing.religion %></a> <span>/</span>
+      <span><%= listing.title %></span>
+    </nav>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.14);padding:5px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;margin-bottom:10px;">
+          <%= listing.faithIcon %> <%= listing.religion %><% if (listing.subTradition) { %> · <%= listing.subTradition %><% } %>
+        </div>
+        <h1 style="margin:0 0 8px;"><%= listing.title %></h1>
+        <p style="margin:0;"><i class="bi bi-geo-alt"></i> <%= listing.city && listing.city !== listing.state ? listing.city + ', ' : '' %><%= listing.state %>, India</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-ip btn-ip-gold btn-ip-sm <%= isSaved ? 'saved' : '' %>" data-label-save="Save Place" data-label-saved="Saved" onclick="ipToggleSave('<%= listing.slug %>', 'save', this)">
+          <i class="bi <%= isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' %>"></i>
+          <span class="save-label"><%= isSaved ? 'Saved' : 'Save Place' %></span>
+        </button>
+        <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm <%= isFav ? 'saved' : '' %>" data-label-save="Favourite" data-label-saved="Favourited" onclick="ipToggleSave('<%= listing.slug %>', 'favorite', this)">
+          <i class="bi <%= isFav ? 'bi-heart-fill' : 'bi-heart' %>"></i>
+          <span class="save-label"><%= isFav ? 'Favourited' : 'Favourite' %></span>
+        </button>
+      </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ================= LIGHTBOX POPUP ================= -->
-<div id="lightbox" class="lightbox">
-  <div class="lightbox-content">
-    <span class="close" id="closeLightbox">&times;</span>
+<section class="ip-section" style="padding-top:36px;">
+  <div class="ip-container">
+    <!-- Hero Image / Gallery Trigger -->
+    <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);margin-bottom:32px;max-height:460px;background:var(--maroon-dark);cursor:pointer;" id="openGalleryBtn" role="button" tabindex="0" aria-label="View enlarged photograph of <%= listing.title %>">
+      <img src="<%= listing.image %>" alt="<%= listing.title %> photograph" style="width:100%;height:440px;object-fit:cover;display:block;">
+      <span style="position:absolute;bottom:16px;right:18px;background:rgba(34,12,15,0.78);color:#FFF8E7;padding:7px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;backdrop-filter:blur(6px);">
+        <i class="bi bi-arrows-fullscreen"></i> Click to enlarge
+      </span>
+    </div>
 
-    <img src="<%= listing.image %>" alt="popup-image">
+    <div class="ip-detail-grid">
+      <!-- Left: Content -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <div class="ip-panel">
+          <span class="ip-eyebrow">About This Sacred Place</span>
+          <h2 style="font-size:1.85rem;margin:4px 0 12px;">Overview &amp; History</h2>
+          <p style="font-size:1rem;color:var(--ink);margin:0 0 14px;"><%= listing.description %></p>
+          <p style="font-size:0.95rem;color:var(--ink-muted);margin:0 0 14px;"><%= listing.history %></p>
+          <p style="font-size:0.95rem;color:var(--ink-muted);margin:0;"><strong>Spiritual &amp; Cultural Significance:</strong> <%= listing.significance %></p>
 
-    <h3><%= listing.title %></h3>
+          <% if (listing.nearbyAttractions) { %>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--cream);">
+              <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--saffron);">Nearby Attractions</strong>
+              <p style="margin:6px 0 0;color:var(--ink-muted);font-size:0.94rem;"><%= listing.nearbyAttractions %></p>
+            </div>
+          <% } %>
+        </div>
 
-    <p><b>Description:</b> <%= listing.description %></p>
-    <p><b>Near Attractions:</b> <%= listing.nearbyAttractions %></p>
-    <p><b>Visiting Time:</b> <%= listing.visitingTime %></p>
-    <p><b>Nearest Railway Station:</b> <%= listing.railwayStation %></p>
+        <!-- Travel & Connectivity -->
+        <div class="ip-panel">
+          <span class="ip-eyebrow">Getting There</span>
+          <h2 style="font-size:1.75rem;margin:4px 0 16px;">Travel &amp; Visiting Information</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;">
+            <div style="padding:14px;background:var(--ivory);border:1px solid var(--border);border-radius:12px;">
+              <small style="color:var(--saffron);font-weight:700;text-transform:uppercase;font-size:0.72rem;"><i class="bi bi-clock"></i> Visiting Hours</small>
+              <div style="font-weight:600;margin-top:4px;font-size:0.92rem;"><%= listing.visitingTime %></div>
+            </div>
+            <div style="padding:14px;background:var(--ivory);border:1px solid var(--border);border-radius:12px;">
+              <small style="color:var(--saffron);font-weight:700;text-transform:uppercase;font-size:0.72rem;"><i class="bi bi-calendar-check"></i> Best Season</small>
+              <div style="font-weight:600;margin-top:4px;font-size:0.92rem;"><%= listing.bestTimeToVisit %></div>
+            </div>
+            <div style="padding:14px;background:var(--ivory);border:1px solid var(--border);border-radius:12px;">
+              <small style="color:var(--saffron);font-weight:700;text-transform:uppercase;font-size:0.72rem;"><i class="bi bi-train-front"></i> Nearest Railway</small>
+              <div style="font-weight:600;margin-top:4px;font-size:0.92rem;"><%= listing.railwayStation %></div>
+            </div>
+            <div style="padding:14px;background:var(--ivory);border:1px solid var(--border);border-radius:12px;">
+              <small style="color:var(--saffron);font-weight:700;text-transform:uppercase;font-size:0.72rem;"><i class="bi bi-airplane"></i> Nearest Airport</small>
+              <div style="font-weight:600;margin-top:4px;font-size:0.92rem;"><%= listing.airport %></div>
+            </div>
+          </div>
+          <p style="font-size:0.8rem;color:var(--ink-muted);margin:14px 0 0;">
+            <em>Always confirm official prayer/darshan schedules, passes, and weekly closures directly with local authorities before departure.</em>
+          </p>
+        </div>
 
-    <hr>
+        <!-- Interactive Map -->
+        <div class="ip-panel" style="padding:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 style="font-size:1.55rem;margin:0;">Location Map</h2>
+            <a href="<%= listing.location %>" target="_blank" rel="noopener noreferrer" class="btn-ip btn-ip-outline btn-ip-sm">
+              <i class="bi bi-box-arrow-up-right"></i> Open in Google Maps
+            </a>
+          </div>
+          <div id="detailMap" class="ip-map-box" style="height:340px;" aria-label="Interactive map of <%= listing.title %>"></div>
+        </div>
+      </div>
 
-    <!-- POPUP BUTTONS (SAME AS MAIN PAGE) -->
-    <button class="btn btn-danger">
-      <a href="<%= listing.location %>" target="_blank">Get Direction</a>
-    </button>
+      <!-- Right Sidebar -->
+      <aside style="display:flex;flex-direction:column;gap:20px;">
+        <div class="ip-panel" style="background:linear-gradient(155deg, var(--maroon-dark), var(--maroon-mid));color:#FFF8E7;border-color:var(--gold);">
+          <h3 style="color:var(--gold-bright);font-size:1.5rem;margin:0 0 10px;">Plan Your Visit</h3>
+          <p style="font-size:0.89rem;color:rgba(255,248,231,0.88);margin:0 0 16px;">Create an itinerary, estimate costs, or get directions for <strong><%= listing.title %></strong>.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="/ai-guide?destination=<%= encodeURIComponent(listing.title) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> Build AI Itinerary</a>
+            <a href="/budget?place=<%= encodeURIComponent(listing.slug) %>" class="btn-ip btn-ip-saffron btn-ip-sm"><i class="bi bi-calculator"></i> Calculate Budget</a>
+            <a href="<%= listing.location %>" target="_blank" rel="noopener noreferrer" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-geo-alt"></i> Get Directions</a>
+            <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="ipSharePlace()"><i class="bi bi-share"></i> Share Destination</button>
+          </div>
+        </div>
 
-    <a href="#" class="btn btn-primary ms-2">About this place</a>
+        <div class="ip-panel">
+          <h3 style="font-size:1.45rem;margin:0 0 10px;"><i class="bi bi-shield-check" style="color:var(--saffron);"></i> Visitor Guidance &amp; Etiquette</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);margin:0 0 12px;"><%= listing.visitorGuidance %></p>
+          <a href="/etiquette" class="btn-ip btn-ip-outline btn-ip-sm" style="width:100%;">Full <%= listing.religion %> Etiquette</a>
+          <% if (listing.wikipedia) { %>
+            <a href="<%= listing.wikipedia %>" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:12px;font-size:0.83rem;font-weight:600;">
+              Historical Reference (Wikipedia) <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+          <% } %>
+        </div>
 
-    <button class="btn btn-success ms-2">Book for Guide</button>
+        <% if (linkedCircuits && linkedCircuits.length > 0) { %>
+          <div class="ip-panel" style="background:var(--cream);">
+            <h3 style="font-size:1.38rem;margin:0 0 10px;">Part of Pilgrimage Circuit</h3>
+            <% linkedCircuits.forEach(c => { %>
+              <div style="margin-bottom:10px;">
+                <strong style="display:block;"><%= c.icon %> <%= c.title %></strong>
+                <small style="color:var(--ink-muted);"><%= c.durationDays %> days · <%= c.stops.length %> stops</small><br>
+                <a href="/circuits/<%= c.slug %>" style="font-size:0.84rem;font-weight:700;color:var(--saffron);">Explore circuit →</a>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </aside>
+    </div>
+
+    <!-- Related Places -->
+    <% if (related && related.length > 0) { %>
+      <div style="margin-top:52px;">
+        <h2 style="font-size:1.95rem;margin-bottom:20px;">Related Sacred Destinations</h2>
+        <div class="ip-grid-places">
+          <% related.forEach(place => { %>
+            <article class="ip-place-card">
+              <div class="ip-place-img-wrap" style="height:165px;">
+                <a href="/listings/<%= place.slug %>"><img src="<%= place.image %>" alt="<%= place.title %>" loading="lazy"></a>
+                <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.religion %></span>
+              </div>
+              <div class="ip-place-body">
+                <div class="ip-place-meta"><%= place.state %></div>
+                <h3 class="ip-place-title" style="font-size:1.25rem;"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h3>
+                <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-outline btn-ip-sm" style="margin-top:auto;">View Details</a>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
   </div>
+</section>
+
+<!-- Lightbox -->
+<div id="galleryLightbox" class="ip-lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button type="button" class="ip-lightbox-close" id="closeGalleryBtn" aria-label="Close image preview">&times;</button>
+  <img src="<%= listing.image %>" alt="<%= listing.title %>">
 </div>
 
-<footer>
-  <p>&copy; 2025 India Pilgrimage Guide</p>
-</footer>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  "name": <%- JSON.stringify(listing.title) %>,
+  "description": <%- JSON.stringify(listing.description) %>,
+  "image": <%- JSON.stringify(listing.image) %>,
+  "address": { "@type": "PostalAddress", "addressRegion": <%- JSON.stringify(listing.state) %>, "addressCountry": "IN" },
+  "geo": { "@type": "GeoCoordinates", "latitude": <%= listing.coordinates.lat %>, "longitude": <%= listing.coordinates.lng %> }
+}
+</script>
 
-<!-- ================= JS ================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-  const openBtn = document.getElementById("openLightbox");
-  const closeBtn = document.getElementById("closeLightbox");
-  const lightbox = document.getElementById("lightbox");
-
-  openBtn.addEventListener("click", () => {
-    lightbox.style.display = "block";
-  });
-
-  closeBtn.addEventListener("click", () => {
-    lightbox.style.display = "none";
-  });
-
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) {
-      lightbox.style.display = "none";
+  (function () {
+    const lat = <%= listing.coordinates.lat %>;
+    const lng = <%= listing.coordinates.lng %>;
+    if (typeof L !== "undefined" && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+      const map = L.map("detailMap").setView([lat, lng], 11);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 18
+      }).addTo(map);
+      L.marker([lat, lng]).addTo(map).bindPopup("<strong><%= listing.title.replace(/"/g, '\\"') %></strong><br><%= listing.religion %> · <%= listing.state %>").openPopup();
     }
-  });
+
+    const openBtn = document.getElementById("openGalleryBtn");
+    const box = document.getElementById("galleryLightbox");
+    const closeBtn = document.getElementById("closeGalleryBtn");
+    if (openBtn && box) {
+      openBtn.addEventListener("click", () => box.classList.add("open"));
+      openBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") box.classList.add("open"); });
+      closeBtn.addEventListener("click", () => box.classList.remove("open"));
+      box.addEventListener("click", (e) => { if (e.target === box) box.classList.remove("open"); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") box.classList.remove("open"); });
+    }
+  })();
+
+  function ipSharePlace() {
+    if (navigator.share) {
+      navigator.share({ title: "<%= listing.title.replace(/"/g, '\\"') %>", url: window.location.href }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).then(() => alert("Link copied to clipboard!"));
+    }
+  }
 </script>

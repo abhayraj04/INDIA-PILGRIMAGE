@@ -1,0 +1,143 @@
+<% layout("layouts/boilerplate.ejs") %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+<section class="ip-page-hero" style="padding:40px 0 36px;">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <span>Interactive Map</span>
+    </nav>
+    <h1>Interactive Sacred Map of India</h1>
+    <p>Explore colour-coded sacred sites across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í traditions — or overlay any pilgrimage circuit route.</p>
+  </div>
+</section>
+
+<section class="ip-section" style="padding-top:30px;">
+  <div class="ip-container">
+    <div class="ip-panel" style="padding:18px;margin-bottom:20px;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="ip-pill-tabs" style="margin:0;justify-content:flex-start;" id="mapReligionTabs">
+          <button type="button" class="ip-pill-tab <%= initialReligion === 'all' ? 'active' : '' %>" data-religion="all">🕊️ All</button>
+          <% religions.forEach(r => { %>
+            <button type="button" class="ip-pill-tab <%= initialReligion === r.slug ? 'active' : '' %>" data-religion="<%= r.slug %>">
+              <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:<%= r.accent %>;"></span>
+              <%= r.shortName %>
+            </button>
+          <% }) %>
+        </div>
+
+        <select id="mapCircuitSelect" class="ip-select" style="max-width:290px;" aria-label="Overlay a pilgrimage circuit route">
+          <option value="">Overlay Circuit Route (Optional)</option>
+          <% circuits.forEach(c => { %>
+            <option value="<%= c.slug %>" <%= initialCircuit === c.slug ? 'selected' : '' %>><%= c.icon %> <%= c.title %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div id="indiaSacredMap" class="ip-map-box" style="height:560px;" aria-label="Interactive map of sacred destinations across India"></div>
+      <div id="mapStatusBar" style="margin-top:10px;font-size:0.84rem;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>Loading sacred site markers...</span>
+        <span>Map data &copy; OpenStreetMap contributors</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  (function () {
+    const circuits = <%- JSON.stringify(circuits.map(c => ({ slug: c.slug, title: c.title, stops: c.stops }))) %>;
+    const statusEl = document.querySelector("#mapStatusBar span");
+    if (typeof L === "undefined") {
+      statusEl.textContent = "Interactive map library could not load. Please check your internet connection.";
+      return;
+    }
+
+    const map = L.map("indiaSacredMap").setView([22.5937, 78.9629], 5);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const circuitLayer = L.layerGroup().addTo(map);
+    let allSites = [];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderMarkers(religionSlug) {
+      markerLayer.clearLayers();
+      const filtered = religionSlug === "all"
+        ? allSites
+        : allSites.filter(s => s.religionSlug === religionSlug);
+
+      filtered.forEach(site => {
+        if (!site.coordinates || site.coordinates.lat == null || site.coordinates.lng == null) return;
+        const m = L.circleMarker([site.coordinates.lat, site.coordinates.lng], {
+          radius: site.featured ? 8 : 5.5,
+          fillColor: site.accent || "#4A1419",
+          color: "#FFFFFF",
+          weight: 1.5,
+          opacity: 1,
+          fillOpacity: 0.9
+        });
+        m.bindPopup(`
+          <div style="min-width:190px;font-family:inherit;">
+            <strong style="color:#4A1419;">${esc(site.title)}</strong><br>
+            <span style="font-size:12px;color:#5F534A;">${esc(site.icon)} ${esc(site.religion)} · ${esc(site.state)}</span>
+            <p style="font-size:12px;margin:6px 0 8px;">${esc((site.description || "").slice(0, 110))}</p>
+            <a href="/listings/${encodeURIComponent(site.slug)}" style="font-weight:700;color:#C85A17;">Open Guide →</a>
+            &nbsp;·&nbsp;
+            <a href="${esc(site.location)}" target="_blank" rel="noopener noreferrer" style="color:#4A1419;">Directions</a>
+          </div>
+        `);
+        markerLayer.addLayer(m);
+      });
+      statusEl.textContent = `Showing ${filtered.length} sacred destinations on the map.`;
+    }
+
+    function renderCircuit(slug) {
+      circuitLayer.clearLayers();
+      if (!slug) return;
+      const c = circuits.find(x => x.slug === slug);
+      if (!c || !c.stops.length) return;
+      const pts = c.stops.map(s => [s.lat, s.lng]);
+      L.polyline(pts, { color: "#4A1419", weight: 3.5, dashArray: "8, 6" }).addTo(circuitLayer);
+      c.stops.forEach((s, i) => {
+        const icon = L.divIcon({
+          className: "ip-circuit-pin",
+          html: `<div style="width:24px;height:24px;border-radius:50%;background:#C9A227;color:#330C10;border:2px solid #4A1419;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">${i + 1}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        L.marker([s.lat, s.lng], { icon }).bindPopup(`<strong>${esc(c.title)} — Stop ${i + 1}</strong><br>${esc(s.title)} (${esc(s.day)})`).addTo(circuitLayer);
+      });
+      map.fitBounds(pts, { padding: [44, 44] });
+    }
+
+    fetch("/api/listings?limit=200")
+      .then(r => r.json())
+      .then(data => {
+        allSites = data.items || [];
+        renderMarkers("<%= initialReligion %>");
+        const initCircuit = "<%= initialCircuit %>";
+        if (initCircuit) renderCircuit(initCircuit);
+      })
+      .catch(() => {
+        statusEl.textContent = "Could not load destination coordinates right now.";
+      });
+
+    document.querySelectorAll("#mapReligionTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mapReligionTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMarkers(btn.dataset.religion);
+      });
+    });
+
+    document.getElementById("mapCircuitSelect").addEventListener("change", (e) => {
+      renderCircuit(e.target.value);
+    });
+  })();
+</script>

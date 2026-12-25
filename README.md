@@ -1,84 +1,72 @@
-# 🛕 INDIA PILGRIMAGE
+# 🕊️ INDIA PILGRIMAGE
 
-> A responsive, full-stack India pilgrimage web application showcasing sacred destinations across India, complete with search, place details, interactive lightbox view, Pilgrimage Budget Planner, and **Divya Yatra AI** — an intelligent spiritual travel companion.
+> **“One Nation. Many Faiths. Countless Sacred Journeys.”**
 
----
-
-## 🚀 Features
-
-- **✨ Divya Yatra AI Companion**:
-  - **Custom Itinerary Planner**: Instant day-by-day spiritual tour plans (e.g., 3-day Varanasi, 5-day Kedarnath-Badrinath, 2-day Tirupati Balaji).
-  - **Darshan & Ritual Guidance**: Accurate aarti schedules, VIP token procedures, and temple dress codes.
-  - **Smart Hybrid AI**: Works live with **Google Gemini AI** (`GEMINI_API_KEY`) or **OpenAI**, with a built-in offline spiritual intelligence engine if no key is configured.
-  - **Floating AI Assistant**: Available seamlessly on every single page via an interactive bottom-right widget.
-  - **Dedicated Fullscreen AI Guide**: Accessible via `/ai-guide` with quick prompt chips and conversation history.
-- **Explore Sacred Destinations**: Detailed listings with visiting hours, nearby attractions, and nearest railway station.
-- **Search Functionality**: Case-insensitive instant search across pilgrimage destinations.
-- **Interactive Lightbox View**: Click on place cards to open a modal view with high-res details.
-- **Budget Planner**: Calculate estimated trip budgets based on distance, travel mode, accommodation, and food.
-- **Authentication**: User registration and login powered by Passport.js.
-- **Production & Vercel Ready**: Optimized for serverless deployment on Vercel with MongoDB Atlas and zero-config local fallbacks.
+An inclusive, production-ready multi-religion pilgrimage discovery and travel planning platform for India covering **Hinduism**, **Islam & Sufism**, **Sikhism**, **Christianity**, **Buddhism**, **Jainism**, and **Other Traditions** (Parsi/Zoroastrian, Jewish, and Bahá'í heritage).
 
 ---
 
-## 🛠️ Tech Stack
+## Key Features
 
-- **Backend**: Node.js, Express.js
-- **Artificial Intelligence**: Google Gemini API / OpenAI API / Built-in Spiritual Knowledge Engine
-- **View Engine**: EJS, EJS-Mate
-- **Database**: MongoDB with Mongoose ODM (with automatic offline fallback)
-- **Authentication**: Passport.js, Passport-Local
-- **Deployment**: Vercel Serverless Functions
+- **Balanced Multi-Faith Discovery (`/religions`, `/religions/:slug`)**: Dedicated pages for all 7 traditions with history, significance, flagship sites, etiquette guidelines, festivals, and travel tips.
+- **Sacred Destination Explorer (`/listings`, `/listings/:slug`)**: 165 deduplicated, enriched destinations with combined search, religion filter, state/city filters, sorting, pagination, photo lightbox, connectivity details, interactive map, and save/favourite buttons.
+- **7 Curated Pilgrimage Circuits (`/circuits`, `/circuits/:slug`)**: Himalayan Char Dham, Sacred Buddhist Circuit, Sikh Five Takhts, Sufi & Islamic Heritage, Jain Marble Tirthas, Christian Heritage Trail, and Parsi/Jewish/Bahá'í Harmony Trail — each with an interactive Leaflet route map.
+- **Interactive Sacred Map (`/maps`)**: Colour-coded OpenStreetMap/Leaflet explorer with religion filters, circuit route overlays, marker popups, and Google Maps direction links.
+- **Divya Yatra AI (`/ai-guide` + floating widget)**: Multi-faith conversational guide and structured Itinerary Builder powered server-side by **Google Gemini (`gemini-3.6-flash`)** or **OpenAI (`gpt-4o-mini`)**, with a truthful built-in multi-faith knowledge engine fallback.
+- **Smart Budget Planner (`/budget`)**: Fixed & upgraded calculator supporting origin city, single destination or multi-stop circuit, travellers, duration, transport, accommodation (including Dharamshala/Sarai/Ashram), food (including Langar/Annadanam), local travel, contingency, itemized INR breakdown, visual ratio bar, and Save to Dashboard.
+- **Accounts & Pilgrim Dashboard (`/signup`, `/login`, `/dashboard`)**: Passport.js authentication with password hashing, persistent MongoDB sessions via `connect-mongo`, CSRF protection, profile preferences, saved destinations, favourites, and saved itineraries/budgets.
+- **Security & SEO**: Helmet security headers + CSP, rate limiting, CSRF tokens, compression, dynamic `/sitemap.xml`, `/robots.txt`, Open Graph tags, JSON-LD structured data, accessible skip link, and branded 404/500 pages.
 
 ---
 
-## 📦 Local Setup
+## Tech Stack
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/abhayraj04/INDIA-PILGRIMAGE.git
-   cd INDIA-PILGRIMAGE
-   ```
+- **Runtime / Server**: Node.js, Express 5
+- **Templates & UI**: EJS, `ejs-mate`, custom editorial design system (`public/css/theme.css` — ivory, cream, deep maroon, saffron, gold), `Cormorant Garamond` + `Plus Jakarta Sans`
+- **Maps**: Leaflet + OpenStreetMap
+- **Database**: MongoDB with Mongoose 8 (plus resilient enriched catalog fallback)
+- **Authentication & Sessions**: Passport.js, `passport-local-mongoose`, `express-session`, `connect-mongo`
+- **Security**: `helmet`, `express-rate-limit`, session-backed CSRF tokens, `compression`
+- **AI**: Google Gemini REST API (`GEMINI_API_KEY`) / OpenAI REST API (`OPENAI_API_KEY`) / Built-in Multi-Faith Knowledge Engine
+- **Deployment**: Vercel Serverless (`api/index.js`, `vercel.json`)
 
-2. **Install dependencies:**
+---
+
+## Local Setup
+
+1. Install dependencies:
    ```bash
    npm install
    ```
-
-3. **Configure Environment Variables:**
-   Create a `.env` file in the root directory (refer to `.env.example`):
+2. Copy `.env.example` to `.env` and fill in optional credentials:
    ```env
-   # Database (optional - fallback data used if not provided)
-   MONGODB_URI=mongodb://127.0.0.1:27017/visit
-   SESSION_SECRET=your_secret_key
-
-   # AI Assistant (optional - built-in engine used if no key is set)
-   GEMINI_API_KEY=your_google_gemini_api_key_here
-
-   PORT=8080
+   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/visit?retryWrites=true&w=majority
+   SESSION_SECRET=your_long_random_secret
+   GEMINI_API_KEY=your_gemini_api_key
+   SITE_URL=http://localhost:8080
    ```
-
-4. **Initialize Database (Optional / First Run):**
+3. *(Optional)* Seed MongoDB with the enriched 165-site catalog:
    ```bash
-   node init/index.js
+   npm run seed
    ```
-
-5. **Start the Application:**
+4. Start the app:
    ```bash
    npm start
    ```
-   Open [http://localhost:8080](http://localhost:8080) in your browser.
+   Open [http://localhost:8080](http://localhost:8080).
+
+5. Run automated smoke tests:
+   ```bash
+   npm test
+   ```
 
 ---
 
-## ☁️ Deploy to Vercel
+## Documentation Index
 
-1. Push your code to GitHub:
-   ```bash
-   git push origin main
-   ```
-2. In your [Vercel Dashboard](https://vercel.com), the connected repository will automatically rebuild and deploy!
-3. *(Optional)* Add Environment Variables under **Project Settings > Environment Variables**:
-   - `GEMINI_API_KEY`: Your Google Gemini API Key for live AI responses.
-   - `MONGODB_URI`: Your MongoDB Atlas URI.
-   - `SESSION_SECRET`: A secret string for session cookies.
+- [`PROJECT_AUDIT.md`](./PROJECT_AUDIT.md) — Initial codebase, data, security, and deployment audit
+- [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) — Phased execution blueprint
+- [`PROJECT_ARCHITECTURE.md`](./PROJECT_ARCHITECTURE.md) — System design, data layer, security, and routing map
+- [`TESTING_REPORT.md`](./TESTING_REPORT.md) — Automated verification results and known environment limits
+- [`DEPLOYMENT_CHECKLIST.md`](./DEPLOYMENT_CHECKLIST.md) — Pre-flight and Vercel configuration checklist
+- [`PRODUCTION_READINESS_REPORT.md`](./PRODUCTION_READINESS_REPORT.md) — Final readiness scorecard and required external secrets

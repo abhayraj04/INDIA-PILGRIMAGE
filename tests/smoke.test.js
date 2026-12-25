@@ -1,0 +1,259 @@
+// tests/smoke.test.js
+// Automated end-to-end verification suite for INDIA PILGRIMAGE.
+// Tests all pages, all 7 religion routes, explorer filters, circuits, maps, SEO,
+// AI chat/itinerary/validation, CSRF enforcement, protected dashboard, security headers, and 404 handling.
+
+const http = require("http");
+const assert = require("assert");
+const app = require("../app");
+
+function request(server, path, opts = {}) {
+    return new Promise((resolve, reject) => {
+        const addr = server.address();
+        const reqOpts = {
+            hostname: "127.0.0.1",
+            port: addr.port,
+            path,
+            method: opts.method || "GET",
+            headers: opts.headers || {}
+        };
+        const req = http.request(reqOpts, (res) => {
+            let body = "";
+            res.on("data", chunk => (body += chunk));
+            res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body }));
+        });
+        req.on("error", reject);
+        if (opts.body) req.write(opts.body);
+        req.end();
+    });
+}
+
+function extractCookieAndCsrf(res) {
+    const rawCookies = res.headers["set-cookie"] || [];
+    const cookie = rawCookies.map(c => c.split(";")[0]).join("; ");
+    const match = res.body.match(/<meta name="csrf-token" content="([^"]+)"/);
+    return { cookie, csrf: match ? match[1] : "" };
+}
+
+async function runTests() {
+    const server = await new Promise(resolve => {
+        const s = app.listen(0, "127.0.0.1", () => resolve(s));
+    });
+
+    const results = [];
+    async function test(name, fn) {
+        try {
+            await fn();
+            results.push({ name, ok: true });
+            console.log(`PASS  ${name}`);
+        } catch (err) {
+            results.push({ name, ok: false, error: err.message });
+            console.error(`FAIL  ${name}: ${err.message}`);
+        }
+    }
+
+    try {
+        await test("Homepage renders with tagline, headline, and multi-faith hero", async () => {
+            const res = await request(server, "/");
+            assert.strictEqual(res.status, 200);
+            assert.ok(res.body.includes("One Nation. Many Faiths. Countless Sacred Journeys."));
+            assert.ok(res.body.includes("Discover India's Sacred Heritage"));
+            assert.ok(res.body.includes("/photo/hero-multifaith.jpg"));
+            assert.ok(res.headers["x-content-type-options"] === "nosniff");
+        });
+
+        await test("Religions index & all 7 dedicated religion pages return 200", async () => {
+            const idx = await request(server, "/religions");
+            assert.strictEqual(idx.status, 200);
+            const slugs = ["hinduism", "islam", "sikhism", "christianity", "buddhism", "jainism", "other-traditions"];
+            for (const slug of slugs) {
+                const res = await request(server, `/religions/${slug}`);
+                assert.strictEqual(res.status, 200, `Religion ${slug} returned ${res.status}`);
+            }
+        });
+
+        await test("Destination Explorer supports search, religion, state, sort, pagination", async () => {
+            const r1 = await request(server, "/listings");
+            assert.strictEqual(r1.status, 200);
+            const r2 = await request(server, "/listings?religion=islam");
+            assert.strictEqual(r2.status, 200);
+            assert.ok(r2.body.includes("Ajmer Sharif"));
+            const r3 = await request(server, "/listings?state=Kerala&q=Synagogue");
+            assert.strictEqual(r3.status, 200);
+            assert.ok(r3.body.includes("Paradesi Synagogue"));
+            const r4 = await request(server, "/listings?sort=name-asc&page=2");
+            assert.strictEqual(r4.status, 200);
+        });
+
+        await test("Destination detail page renders flagship sites for every tradition", async () => {
+            const slugs = [
+                "kedarnath",
+                "ayodhya-shri-ram-janmabhoomi",
+                "ajmer-sharif-dargah",
+                "golden-temple-harmandir-sahib",
+                "basilica-of-bom-jesus",
+                "mahabodhi-temple-bodh-gaya",
+                "palitana",
+                "lotus-temple-bahai-house-of-worship",
+                "paradesi-synagogue-kochi",
+                "iranshah-atash-behram-udvada"
+            ];
+            for (const s of slugs) {
+                const res = await request(server, `/listings/${s}`);
+                assert.strictEqual(res.status, 200, `Detail ${s} returned ${res.status}`);
+                assert.ok(res.body.includes("detailMap"));
+            }
+        });
+
+        await test("JSON API /api/listings returns enriched coordinates & faith metadata", async () => {
+            const res = await request(server, "/api/listings?limit=200");
+            assert.strictEqual(res.status, 200);
+            const json = JSON.parse(res.body);
+            assert.strictEqual(json.success, true);
+            assert.ok(json.items.length >= 150);
+            assert.ok(json.items.every(i => i.coordinates && i.coordinates.lat != null && i.coordinates.lng != null));
+        });
+
+        await test("All 7 Pilgrimage Circuits render with route maps", async () => {
+            const idx = await request(server, "/circuits");
+            assert.strictEqual(idx.status, 200);
+            const slugs = [
+                "char-dham-yatra",
+                "buddhist-circuit",
+                "sikh-takht-circuit",
+                "sufi-heritage-circuit",
+                "jain-tirtha-circuit",
+                "christian-heritage-circuit",
+                "sacred-harmony-circuit"
+            ];
+            for (const s of slugs) {
+                const res = await request(server, `/circuits/${s}`);
+                assert.strictEqual(res.status, 200, `Circuit ${s} returned ${res.status}`);
+                assert.ok(res.body.includes("circuitMap"));
+            }
+        });
+
+        await test("Maps, Festivals, Etiquette, Budget, AI Guide, Search, Auth pages return 200", async () => {
+            const paths = [
+                "/maps",
+                "/festivals",
+                "/etiquette",
+                "/budget",
+                "/budget?circuit=buddhist-circuit",
+                "/ai-guide",
+                "/search?query=Golden+Temple",
+                "/login",
+                "/signup"
+            ];
+            for (const p of paths) {
+                const res = await request(server, p);
+                assert.strictEqual(res.status, 200, `${p} returned ${res.status}`);
+            }
+        });
+
+        await test("Legacy /singup redirects cleanly to /signup", async () => {
+            const res = await request(server, "/singup");
+            assert.strictEqual(res.status, 301);
+            assert.strictEqual(res.headers.location, "/signup");
+        });
+
+        await test("Protected /dashboard redirects unauthenticated users to /login", async () => {
+            const res = await request(server, "/dashboard");
+            assert.strictEqual(res.status, 302);
+            assert.strictEqual(res.headers.location, "/login");
+        });
+
+        await test("Health endpoint, robots.txt, and dynamic sitemap.xml work", async () => {
+            const health = await request(server, "/api/health");
+            assert.strictEqual(health.status, 200);
+            assert.strictEqual(JSON.parse(health.body).status, "ok");
+
+            const robots = await request(server, "/robots.txt");
+            assert.strictEqual(robots.status, 200);
+            assert.ok(robots.body.includes("Sitemap:"));
+
+            const sitemap = await request(server, "/sitemap.xml");
+            assert.strictEqual(sitemap.status, 200);
+            assert.ok(sitemap.body.includes("<urlset"));
+            assert.ok(sitemap.body.includes("/religions/other-traditions"));
+        });
+
+        await test("Divya Yatra AI enforces CSRF when session exists and returns balanced answers", async () => {
+            const page = await request(server, "/ai-guide");
+            const { cookie, csrf } = extractCookieAndCsrf(page);
+            assert.ok(csrf.length > 10, "CSRF token should be issued");
+
+            // Missing CSRF token should be rejected with 403
+            const bad = await request(server, "/api/ai-chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Cookie": cookie },
+                body: JSON.stringify({ message: "Ajmer Sharif" })
+            });
+            assert.strictEqual(bad.status, 403, `Expected 403 without CSRF, got ${bad.status}`);
+
+            // Valid CSRF token should succeed for Islam, Sikhism, Other Traditions
+            for (const q of ["Ajmer Sharif Dargah", "Lotus Temple Delhi", "Palitana Jain etiquette"]) {
+                const ok = await request(server, "/api/ai-chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },
+                    body: JSON.stringify({ message: q })
+                });
+                assert.strictEqual(ok.status, 200, `AI chat failed for "${q}": ${ok.status}`);
+                const data = JSON.parse(ok.body);
+                assert.strictEqual(data.success, true);
+                assert.ok(data.reply.length > 80);
+            }
+
+            // Empty message returns 400
+            const empty = await request(server, "/api/ai-chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },
+                body: JSON.stringify({ message: "   " })
+            });
+            assert.strictEqual(empty.status, 400);
+
+            // Itinerary builder works with valid CSRF
+            const itRes = await request(server, "/api/ai-itinerary", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },
+                body: JSON.stringify({ destination: "Buddhist Circuit", tradition: "Buddhism", days: 5, travelers: 2 })
+            });
+            assert.strictEqual(itRes.status, 200);
+            assert.strictEqual(JSON.parse(itRes.body).success, true);
+        });
+
+        await test("Protected JSON save API returns 401 when signed out", async () => {
+            const page = await request(server, "/listings");
+            const { cookie, csrf } = extractCookieAndCsrf(page);
+            const res = await request(server, "/api/user/toggle-save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },
+                body: JSON.stringify({ slug: "kedarnath", kind: "save" })
+            });
+            assert.strictEqual(res.status, 401);
+        });
+
+        await test("404 handler returns branded 404 page and JSON 404 for API", async () => {
+            const p404 = await request(server, "/this-page-does-not-exist");
+            assert.strictEqual(p404.status, 404);
+            assert.ok(p404.body.includes("Sacred Path Not Found"));
+
+            const api404 = await request(server, "/api/nonexistent");
+            assert.strictEqual(api404.status, 404);
+        });
+    } finally {
+        server.close();
+    }
+
+    const failed = results.filter(r => !r.ok);
+    console.log(`\nSummary: ${results.length - failed.length}/${results.length} test suites passed.`);
+    if (failed.length > 0) {
+        process.exit(1);
+    }
+    process.exit(0);
+}
+
+runTests().catch(err => {
+    console.error("Test runner fatal error:", err);
+    process.exit(1);
+});

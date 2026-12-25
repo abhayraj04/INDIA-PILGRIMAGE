@@ -1,0 +1,153 @@
+<% layout("layouts/boilerplate.ejs") %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+<section class="ip-page-hero">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <a href="/circuits">Circuits</a> <span>/</span> <span><%= circuit.title %></span>
+    </nav>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.14);padding:5px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;margin-bottom:10px;">
+      <%= circuit.icon %> <%= circuit.religion %> · <%= circuit.durationDays %> Days · ~<%= circuit.distanceKm %> km
+    </div>
+    <h1><%= circuit.title %></h1>
+    <p><%= circuit.summary %></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
+      <a href="/budget?circuit=<%= encodeURIComponent(circuit.slug) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-calculator"></i> Estimate Circuit Budget</a>
+      <a href="/ai-guide?prompt=<%= encodeURIComponent('Create a detailed day-by-day plan for the ' + circuit.title) %>" class="btn-ip btn-ip-outline-light btn-ip-sm"><i class="bi bi-stars"></i> Customize with AI</a>
+      <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="saveCircuitPlan()"><i class="bi bi-bookmark-plus"></i> Save to Dashboard</button>
+    </div>
+  </div>
+</section>
+
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-detail-grid">
+      <div>
+        <!-- Route Map -->
+        <div class="ip-panel" style="margin-bottom:24px;padding:18px;">
+          <h2 style="font-size:1.6rem;margin:0 0 12px;">Interactive Circuit Route Map</h2>
+          <div id="circuitMap" class="ip-map-box" style="height:400px;" aria-label="Map showing stops along <%= circuit.title %>"></div>
+        </div>
+
+        <!-- Stop-by-Stop Timeline -->
+        <div class="ip-panel">
+          <h2 style="font-size:1.75rem;margin:0 0 18px;">Stop-by-Stop Journey</h2>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <% stops.forEach((stop, idx) => { %>
+              <div style="display:grid;grid-template-columns:44px 1fr;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--cream);">
+                <div style="width:40px;height:40px;border-radius:50%;background:var(--maroon);color:var(--gold-bright);display:flex;align-items:center;justify-content:center;font-weight:700;">
+                  <%= idx + 1 %>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--saffron);"><%= stop.day %> · <%= stop.state %></div>
+                  <h3 style="font-size:1.4rem;margin:2px 0 6px;">
+                    <% if (stop.slug) { %><a href="/listings/<%= stop.slug %>" style="text-decoration:none;color:var(--maroon);"><%= stop.title %></a><% } else { %><%= stop.title %><% } %>
+                  </h3>
+                  <p style="font-size:0.9rem;color:var(--ink-muted);margin:0 0 8px;"><%= stop.note %></p>
+                  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem;color:var(--ink-muted);">
+                    <span><i class="bi bi-train-front"></i> <%= stop.railwayStation %></span>
+                    <a href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(stop.title + ' ' + stop.state + ' India') %>" target="_blank" rel="noopener noreferrer" style="color:var(--saffron);font-weight:600;text-decoration:none;">
+                      <i class="bi bi-box-arrow-up-right"></i> Directions
+                    </a>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Summary -->
+      <aside style="display:flex;flex-direction:column;gap:20px;">
+        <div class="ip-panel">
+          <h3 style="font-size:1.5rem;margin:0 0 14px;">Circuit Overview</h3>
+          <dl style="margin:0;display:grid;gap:10px;font-size:0.9rem;">
+            <div><dt style="color:var(--ink-muted);font-size:0.74rem;text-transform:uppercase;font-weight:700;">Starting Hub</dt><dd style="margin:2px 0 0;font-weight:600;"><%= circuit.startingHub %></dd></div>
+            <div><dt style="color:var(--ink-muted);font-size:0.74rem;text-transform:uppercase;font-weight:700;">Best Season</dt><dd style="margin:2px 0 0;font-weight:600;"><%= circuit.bestSeason %></dd></div>
+            <div><dt style="color:var(--ink-muted);font-size:0.74rem;text-transform:uppercase;font-weight:700;">Suggested Duration</dt><dd style="margin:2px 0 0;font-weight:600;"><%= circuit.durationDays %> Days (~<%= circuit.distanceKm %> km)</dd></div>
+            <div><dt style="color:var(--ink-muted);font-size:0.74rem;text-transform:uppercase;font-weight:700;">Travel Pace / Difficulty</dt><dd style="margin:2px 0 0;font-weight:600;"><%= circuit.difficulty %></dd></div>
+          </dl>
+        </div>
+
+        <div class="ip-panel" style="background:var(--cream);">
+          <h3 style="font-size:1.45rem;margin:0 0 12px;">Key Planning Highlights</h3>
+          <ul style="margin:0;padding-left:18px;font-size:0.89rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:8px;">
+            <% circuit.highlights.forEach(h => { %><li><%= h %></li><% }) %>
+          </ul>
+          <a href="/etiquette" class="btn-ip btn-ip-outline btn-ip-sm" style="margin-top:16px;width:100%;">Review Etiquette Guide</a>
+        </div>
+      </aside>
+    </div>
+
+    <div style="margin-top:46px;">
+      <h2 style="font-size:1.85rem;margin-bottom:18px;">Explore More Circuits</h2>
+      <div class="ip-grid-circuits">
+        <% otherCircuits.forEach(c => { %>
+          <article class="ip-circuit-card">
+            <div class="ip-circuit-body">
+              <span class="ip-eyebrow"><%= c.icon %> <%= c.religion %></span>
+              <h3><%= c.title %></h3>
+              <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 12px;"><%= c.summary %></p>
+              <a href="/circuits/<%= c.slug %>" class="btn-ip btn-ip-outline btn-ip-sm" style="align-self:flex-start;">View Route</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  (function () {
+    const stops = <%- JSON.stringify(stops.map(s => ({ title: s.title, state: s.state, day: s.day, lat: s.lat, lng: s.lng, slug: s.slug }))) %>;
+    if (typeof L === "undefined" || !stops.length) return;
+    const map = L.map("circuitMap").setView([stops[0].lat, stops[0].lng], 6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(map);
+
+    const coords = [];
+    stops.forEach((s, i) => {
+      coords.push([s.lat, s.lng]);
+      const icon = L.divIcon({
+        className: "ip-stop-marker",
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:#4A1419;color:#E4C35C;border:2px solid #E4C35C;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${i + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([s.lat, s.lng], { icon }).addTo(map);
+      const link = s.slug ? `<br><a href="/listings/${encodeURIComponent(s.slug)}">Open guide →</a>` : "";
+      marker.bindPopup(`<strong>${i + 1}. ${s.title}</strong><br>${s.day} · ${s.state}${link}`);
+    });
+    if (coords.length > 1) {
+      L.polyline(coords, { color: "#C85A17", weight: 3, dashArray: "8, 6", opacity: 0.9 }).addTo(map);
+      map.fitBounds(coords, { padding: [36, 36] });
+    }
+  })();
+
+  async function saveCircuitPlan() {
+    try {
+      const res = await fetch("/api/user/itineraries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-Token": window.IP_CSRF_TOKEN || "" },
+        body: JSON.stringify({
+          title: "<%= circuit.title.replace(/"/g, '\\"') %>",
+          destination: "<%= stops.map(s => s.title).join(' → ').replace(/"/g, '\\"') %>",
+          religion: "<%= circuit.religion %>",
+          days: <%= circuit.durationDays %>,
+          travelers: 2,
+          source: "circuit",
+          notes: "<%= circuit.summary.replace(/"/g, '\\"') %>"
+        })
+      });
+      const data = await res.json();
+      if (res.status === 401) { window.location.href = "/login"; return; }
+      if (!res.ok) throw new Error(data.error || "Could not save circuit");
+      alert("Saved to your Pilgrimage Dashboard!");
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+</script>

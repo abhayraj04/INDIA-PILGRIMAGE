@@ -1,0 +1,36 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-page-hero">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <span>Religions</span>
+    </nav>
+    <h1>Explore by Sacred Tradition</h1>
+    <p>India is home to a remarkable tapestry of faiths. Browse <%= totalPlaces %>+ destinations across seven dedicated tradition guides — each offering history, visitor etiquette, festivals, and travel planning.</p>
+  </div>
+</section>
+
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-grid-religions" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <% religions.forEach(rel => { %>
+        <a href="/religions/<%= rel.slug %>" class="ip-religion-card">
+          <div class="ip-religion-thumb" style="height: 210px;">
+            <img src="<%= rel.heroImage %>" alt="<%= rel.name %> heritage in India" loading="lazy">
+            <span class="ip-religion-badge"><%= rel.icon %> <%= religionCounts[rel.name] || 0 %> destinations</span>
+          </div>
+          <div class="ip-religion-body">
+            <h3><%= rel.name %></h3>
+            <p><%= rel.overview %></p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              <% rel.flagshipTitles.slice(0, 3).forEach(ft => { %>
+                <span class="ip-chip"><%= ft.split('(')[0].trim() %></span>
+              <% }) %>
+            </div>
+            <span class="ip-religion-link">Open <%= rel.name %> Guide <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>

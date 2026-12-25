@@ -1,0 +1,47 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<section class="ip-page-hero">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <span>Circuits</span>
+    </nav>
+    <h1>Sacred Pilgrimage Circuits</h1>
+    <p>Multi-stop journeys thoughtfully curated across India's spiritual traditions — complete with interactive route maps, stop-by-stop timelines, seasonal guidance, and budget integration.</p>
+  </div>
+</section>
+
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-pill-tabs" role="tablist" aria-label="Filter circuits by tradition">
+      <a href="/circuits" class="ip-pill-tab <%= activeReligion === 'all' ? 'active' : '' %>">🕊️ All Circuits</a>
+      <% religions.forEach(r => { %>
+        <a href="/circuits?religion=<%= r.slug %>" class="ip-pill-tab <%= activeReligion === r.slug ? 'active' : '' %>"><%= r.icon %> <%= r.shortName %></a>
+      <% }) %>
+    </div>
+
+    <div class="ip-grid-circuits">
+      <% circuits.forEach(c => { %>
+        <article class="ip-circuit-card">
+          <div class="ip-circuit-img">
+            <img src="<%= c.image %>" alt="<%= c.title %>" loading="lazy">
+            <span class="ip-faith-pill"><%= c.icon %> <%= c.religion %></span>
+          </div>
+          <div class="ip-circuit-body">
+            <h3><%= c.title %></h3>
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;flex:1;"><%= c.summary %></p>
+            <div class="ip-circuit-tags">
+              <span class="ip-chip"><i class="bi bi-clock"></i> <%= c.durationDays %> Days</span>
+              <span class="ip-chip"><i class="bi bi-signpost"></i> ~<%= c.distanceKm %> km</span>
+              <span class="ip-chip"><i class="bi bi-geo-alt"></i> <%= c.stops.length %> Stops</span>
+              <span class="ip-chip"><i class="bi bi-calendar3"></i> <%= c.bestSeason %></span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="/circuits/<%= c.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">Plan Multi-Stop Route</a>
+              <a href="/budget?circuit=<%= encodeURIComponent(c.slug) %>" class="btn-ip btn-ip-outline btn-ip-sm" title="Estimate budget"><i class="bi bi-calculator"></i></a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>

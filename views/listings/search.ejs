@@ -1,31 +1,54 @@
 <% layout("layouts/boilerplate.ejs") %>
 
-<div class="container mt-4" style="margin-top: 60px !important;">
-  <h2>Search results for "<%= query %>"</h2>
+<section class="ip-page-hero">
+  <div class="ip-container">
+    <nav class="ip-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span>/</span> <span>Search</span>
+    </nav>
+    <h1>Search Results for “<%= query %>”</h1>
+    <p>Found <strong><%= totalCount %></strong> matching sacred destination(s) across all traditions in India.</p>
+  </div>
+</section>
 
-  <% if (results && results.length > 0) { %>
-    <div class="row">
-      <% results.forEach(listing => { %>
-        <div class="col-md-4 mb-4">
-            <div class="card show-card" style="margin: 0 auto; width: 100%; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-                 <img src="<%= listing.image %>" class="card-img-top show-img" alt="listing_image" style="height: 200px; object-fit: cover;">
-                 <div class="card-body">
-                   <p class="card-text">
-                     <b><h3><%= listing.title %></h3></b>
-                     <% if (listing.faith) { %>
-                       <span class="badge bg-warning text-dark mb-2" style="font-size: 0.78rem;"><%= listing.faithIcon || '🕊️' %> <%= listing.faith %></span><br>
-                     <% } %>
-                     <b><h5>Description : </h5></b> <%= listing.description %> <br><br>
-                     <b><h5>visiting Time : </h5></b> <%= listing.visitingTime %> <br><br>
-                     <a href="/listings/<%= listing._id %>" class="btn btn-primary">View</a>
-                     <a href="/ai-guide?destination=<%= encodeURIComponent(listing.title) %>" class="btn btn-warning ms-1" style="font-weight: 600; color: #4a2c2a;">Plan with AI</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-      <% }) %>
+<section class="ip-section">
+  <div class="ip-container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:26px;">
+      <form action="/search" method="GET" style="display:flex;gap:8px;max-width:480px;width:100%;">
+        <input type="search" name="query" value="<%= query %>" class="ip-input" placeholder="Search another destination, city, or religion..." required>
+        <button type="submit" class="btn-ip btn-ip-maroon btn-ip-sm">Search</button>
+      </form>
+      <a href="/listings" class="btn-ip btn-ip-outline btn-ip-sm">Advanced Filters</a>
     </div>
-  <% } else { %>
-    <p>No results found for "<%= query %>"</p>
-  <% } %>
-</div>
+
+    <% if (results && results.length > 0) { %>
+      <div class="ip-grid-places">
+        <% results.forEach(place => { %>
+          <article class="ip-place-card">
+            <div class="ip-place-img-wrap">
+              <a href="/listings/<%= place.slug %>"><img src="<%= place.image %>" alt="<%= place.title %>" loading="lazy"></a>
+              <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.religion %></span>
+            </div>
+            <div class="ip-place-body">
+              <div class="ip-place-meta"><%= place.state %></div>
+              <h2 class="ip-place-title"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h2>
+              <p class="ip-place-desc"><%= place.description %></p>
+              <div class="ip-place-footer">
+                <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Guide</a>
+                <a href="/ai-guide?destination=<%= encodeURIComponent(place.title) %>" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> AI</a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="ip-panel" style="text-align:center;padding:56px 24px;">
+        <h2 style="font-size:1.85rem;margin:0 0 10px;">No direct matches found</h2>
+        <p style="color:var(--ink-muted);margin:0 0 22px;">Explore by religion or ask Divya Yatra AI for guidance about “<%= query %>”.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="/ai-guide?prompt=<%= encodeURIComponent('Tell me about ' + query + ' pilgrimage heritage in India') %>" class="btn-ip btn-ip-gold">Ask Divya Yatra AI</a>
+          <a href="/religions" class="btn-ip btn-ip-maroon">Explore Religions</a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>

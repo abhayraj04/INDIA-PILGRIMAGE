@@ -1,0 +1,66 @@
+<footer class="ip-footer" role="contentinfo">
+  <div class="ip-container">
+    <div class="ip-footer-grid">
+      <div>
+        <div class="ip-brand" style="margin-bottom:14px;">
+          <span class="ip-brand-mark" aria-hidden="true">🕊️</span>
+          <span class="ip-brand-text">
+            <span class="ip-brand-title">INDIA PILGRIMAGE</span>
+            <span class="ip-brand-sub">Multi-Faith Sacred Heritage</span>
+          </span>
+        </div>
+        <p style="font-size:0.9rem;max-width:340px;margin:0 0 16px;">
+          <em>“One Nation. Many Faiths. Countless Sacred Journeys.”</em><br>
+          An inclusive discovery and travel planning guide honouring every religious and spiritual tradition across India.
+        </p>
+        <p style="font-size:0.8rem;color:rgba(250,243,230,0.68);margin:0;">
+          <strong>Emergency Helplines (India):</strong> 112 (National) · 108 (Ambulance) · 1363 (Tourist) · 1091 (Women)
+        </p>
+      </div>
+
+      <div>
+        <h4>Explore by Religion</h4>
+        <ul>
+          <li><a href="/religions/hinduism">🛕 Hinduism</a></li>
+          <li><a href="/religions/islam">☪️ Islam &amp; Sufism</a></li>
+          <li><a href="/religions/sikhism">☬ Sikhism</a></li>
+          <li><a href="/religions/christianity">✝️ Christianity</a></li>
+          <li><a href="/religions/buddhism">☸️ Buddhism</a></li>
+          <li><a href="/religions/jainism">🌸 Jainism</a></li>
+          <li><a href="/religions/other-traditions">🕊️ Parsi, Jewish &amp; Bahá'í</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Plan Your Journey</h4>
+        <ul>
+          <li><a href="/listings">Destination Explorer</a></li>
+          <li><a href="/circuits">Pilgrimage Circuits</a></li>
+          <li><a href="/maps">Interactive Sacred Map</a></li>
+          <li><a href="/budget">Smart Budget Planner</a></li>
+          <li><a href="/ai-guide">Divya Yatra AI</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Heritage &amp; Account</h4>
+        <ul>
+          <li><a href="/festivals">Sacred Calendar</a></li>
+          <li><a href="/etiquette">Etiquette &amp; Respect Guide</a></li>
+          <% if (currUser) { %>
+            <li><a href="/dashboard">My Dashboard</a></li>
+          <% } else { %>
+            <li><a href="/login">Sign In</a></li>
+            <li><a href="/signup">Create Free Account</a></li>
+          <% } %>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ip-footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> India Pilgrimage. Dedicated to unity, dignity, and respectful travel.</span>
+      <span>Always verify live timings, permits, and entry guidelines via official shrine &amp; heritage authorities.</span>
+    </div>
+  </div>
+</footer>
