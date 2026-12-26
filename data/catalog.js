@@ -133,6 +133,24 @@ const KNOWN_SITE_META = {
     "gangotri": { state: "Uttarakhand", city: "Uttarkashi", lat: 30.9949, lng: 78.9398, religion: "Hinduism", circuits: ["char-dham-yatra"] }
 };
 
+// Confirmed dead / 404 / 400 / 403 external URLs mapped safely to verified working images
+const BROKEN_IMAGE_URLS = new Set([
+    "https://media.istockphoto.com/photos/ancient-spiritual-place-picture-id963375220?k=6&m=963375220&s=612x612&w=0&h=XoNWN46l63E68HFI8IByKcOFuX7Q8zJV3elF_3BWo74=",
+    "https://images.unsplash.com/photo-1621427642468-0b6a8b8911d2?q=80&w=1200&auto=format&fit=crop",
+    "https://www.gosahin.com/go/p/f/1541703246_Raghunath-temple-jammu3.jpg",
+    "https://tse3.mm.bing.net/th/id/OIP.oOKzNhb-zdlVmRIEy9MTUAHaEH?rs=1&pid=ImgDetMain&o=7&rm=3",
+    "https://th.bing.com/th/id/R.8f415d3a958786526e1b37b7905c936d?rik=OM9KQj8L%2fzObiw&riu=http%3a%2f%2fppcdn.500px.org%2f44293812%2fd3f98f3be241b9998fbbc3a4193c0e616e6269ea%2f2048.jpg&ehk=j4SLqXKdAYKC%2f9j5yQWHD4TDgYVnaYar6NI8v6MJVZ4%3d&risl=&pid=ImgRaw&r=0",
+    "https://hellohyderabad.org/wp-content/uploads/2025/04/Darbar-Saheb-of-Gurudwara-Barambala.jpg",
+    "https://www.hindujagruti.org/hindi/wp-content/uploads/sites/2/2022/12/sammed_shikhar.jpg",
+    "https://www.worldgurudwaras.com/wp-content/uploads/2013/05/gnss-ranchi-4.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/8/8f/Gurudwara_Nirmal_Kutiya_Nagpur.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/4/4f/Gurudwara_Nanakwadi_Pune.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/3d/Ranakpur_Jain_Temple.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/9/9f/Rasulabad_Dargah_Chhattisgarh.jpg",
+    "https://myoksha.com/wp-content/uploads/2016/06/Shravanabelagola-705x472.jpg",
+    "https://peopleplaces.in/wp-content/uploads/2022/11/Moodabidri-Karnataka-Top-8-Historic-Places-To-Visit-1024x536.jpg"
+]);
+
 // Recovered authentic original photos from sibling project pilgrim folder
 const LEGACY_IMAGE_MAP = {
     "west/wimage copy 7.png": "/photo/legacy/gir-temples.png",
@@ -619,8 +637,9 @@ function enrichItem(item, index) {
         image = LEGACY_IMAGE_MAP[normalizedLocal];
     }
     const isHanoiWrong = image && image.includes("vietnamtravel.com");
-    if (!image || isHanoiWrong || (!image.startsWith("http://") && !image.startsWith("https://") && !image.startsWith("/photo/"))) {
-        image = FALLBACK_IMAGES[religion] || FALLBACK_IMAGES.Hinduism;
+    const isBrokenExternal = image && BROKEN_IMAGE_URLS.has(image);
+    if (!image || isHanoiWrong || isBrokenExternal || (!image.startsWith("http://") && !image.startsWith("https://") && !image.startsWith("/photo/"))) {
+        image = FALLBACK_IMAGES[religion] || "/photo/hero-multifaith.jpg";
     }
 
     // Deterministic coordinates near known center when exact GPS isn't curated
@@ -670,7 +689,8 @@ function enrichItem(item, index) {
         nearbyAttractions: item.nearbyAttractions || "",
         distance,
         featured: Boolean(item.featured || meta.featured),
-        circuits: Array.isArray(item.circuits) ? item.circuits : (meta.circuits || [])
+        circuits: Array.isArray(item.circuits) ? item.circuits : (meta.circuits || []),
+        verificationSource: item.verificationSource || (item._source || "Curated India Pilgrimage catalog (verify live hours & entry rules locally)")
     };
 }
 

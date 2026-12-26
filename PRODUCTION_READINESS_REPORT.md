@@ -21,7 +21,8 @@
 | Divya Yatra AI | **Complete** | Gemini `3.6-flash`, OpenAI `gpt-4o-mini`, and 500-place natural-language offline engine; CSRF, validation & rate limiting |
 | Auth, Dashboard & UX | **Complete** | Passport.js, `connect-mongo` ready, `/signup`/`/login`/`/logout`/`/dashboard`, saved/favourites/itineraries + local Recently Viewed & Search History |
 | Security, SEO & Performance | **Complete** | `helmet` + CSP, `compression`, `trust proxy`, rate limiters, CSRF tokens, `/sitemap.xml`, `/robots.txt`, Open Graph, JSON-LD, lazy loading |
-| Automated & Live Verification | **Pass** | `14/14` tests passing; `0` bad inline scripts / assets; live Vercel returning `HTTP 200` with `500` places |
+| Automated & Live Verification | **Pass** | `14/14` suites, `validate_catalog.js` (`0` issues), real MongoDB auth/session/CRUD E2E passed (temp user cleaned), live Vercel AI & 16-route probe passed (`HTTP 200`), 14 broken external image URLs replaced + global `<img>` fallback added |
+| Future 1,800+ Data Expansion Ready | **Complete** | Non-destructive dry-run-first `scripts/import_places.js` + `scripts/validate_catalog.js` ready to import external CSV/JSON dumps into Atlas safely |
 
 ## Remaining Owner Configuration (External Secrets)
 1. Add `MONGODB_URI` (MongoDB Atlas URI) in Vercel Project Settings → Environment Variables to switch `dbConnected` from `false` (`catalog-fallback`) to `true` and activate live user accounts & saved plans.

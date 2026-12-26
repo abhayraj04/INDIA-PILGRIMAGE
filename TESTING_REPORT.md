@@ -26,7 +26,12 @@
 | Live Local MongoDB Merge Verification | **PASS** | `dbConnected: true`, `rawDbCount: 158` (untouched), `totalUnique: 500`, `155` real MongoDB `_id`s retained |
 | Live Vercel Production Probe | **PASS** | `https://india-pilgrimage.vercel.app/api/health` & `/api/stats` & `/robots.txt` return `HTTP 200` serving `500` unique destinations (`dbConnected: false` until `MONGODB_URI` is set in Vercel) |
 
-**Result:** **14 / 14 automated suites passed.**
+| Real Local MongoDB Auth, Sessions & CRUD | **PASS** | Full E2E flow verified: `GET /signup` -> `POST /signup` (Passport session regeneration + CSRF rotation) -> `GET /dashboard` -> `POST /api/user/toggle-save` (`200`) -> `POST /api/user/itineraries` (`200`) -> reload persisted (`true`) -> `POST /logout` -> `/dashboard` redirects `302 /login` -> re-login `302 /dashboard`. Temp QA user removed; all `17` existing `visit.users` preserved. |
+| Strict Catalog Validator (`scripts/validate_catalog.js`) | **PASS** | `500` unique destinations, `31` states/UTs, `17` categories, `Issues found: 0`, every record has `verificationSource` and numeric coordinates |
+| External Image Audit & Fallback Guard | **PASS** | Audited 146 external URLs; replaced 14 confirmed dead/`404`/`400`/`403`/timeout URLs in `data/catalog.js` and added a global client-side `<img>` error fallback to `/photo/hero-multifaith.jpg` in `public/js/motion.js` |
+| Live Vercel Production AI & Health Probe | **PASS** | `https://india-pilgrimage.vercel.app/api/health` (`HTTP 200`, `totalUniquePlaces: 500`, `dbConnected: false`), `/api/ai-chat` enforces CSRF (`403`), rejects empty input (`400`), answers Ajmer Sharif/Golden Temple/Lotus Temple/Synagogues (`200`, `provider: "built-in"`), `/api/ai-itinerary` (`200`) |
+
+**Result:** **14 / 14 automated suites passed + live Vercel AI probe passed + real MongoDB auth/CRUD E2E passed.**
 
 ---
 

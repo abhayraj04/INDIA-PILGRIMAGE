@@ -11,6 +11,15 @@
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.addEventListener("DOMContentLoaded", () => {
+    // 0. Graceful global fallback for any third-party image blocked by hotlink/429/404
+    document.addEventListener("error", (e) => {
+      const target = e.target;
+      if (target && target.tagName === "IMG" && !target.dataset.ipFallbackApplied) {
+        target.dataset.ipFallbackApplied = "1";
+        target.src = "/photo/hero-multifaith.jpg";
+      }
+    }, true);
+
     // 1. Refined Scrolled Header & Gentle Hero Parallax
     const header = document.querySelector(".ip-header");
     const heroBg = document.querySelector(".ip-hero-bg");
