@@ -6,6 +6,7 @@
 
 const { RELIGIONS, getReligionByName } = require("./religions");
 const { ADDITIONAL_PLACES } = require("./additions");
+const { EXPANSION_500 } = require("./expansion500");
 
 const FALLBACK_IMAGES = {
     Hinduism: "https://s7ap1.scene7.com/is/image/incredibleindia/1-vaishno-devi-jammu-jk-attr-hero?qlt=82&ts=1726729280423",
@@ -687,7 +688,7 @@ function buildCatalog() {
 
     // Put flagship additions first so they are always guaranteed;
     // deduplicate by (title + state) so distinct shrines sharing a name (e.g. Lucknow vs MP cathedral, Chennai vs Bhopal Gurdwara) are BOTH preserved!
-    const combined = [...FLAGSHIP_ADDITIONS, ...ADDITIONAL_PLACES, ...raw];
+    const combined = [...FLAGSHIP_ADDITIONS, ...ADDITIONAL_PLACES, ...EXPANSION_500, ...raw];
 
     combined.forEach((item, index) => {
         if (!item || !item.title) return;
