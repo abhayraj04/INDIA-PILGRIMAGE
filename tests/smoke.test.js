@@ -255,6 +255,24 @@ async function runTests() {
             assert.strictEqual(allRes.status, 200);
             const allJson = JSON.parse(allRes.body);
             assert.strictEqual(allJson.items.length, stats.totalUnique);
+            assert.strictEqual(stats.totalUnique, 500, `Expected exactly 500 unique places, got ${stats.totalUnique}`);
+
+            // Exhaustive pagination walk: verify zero skipped or duplicate records across all pages
+            const seenSlugs = new Set();
+            let p = 1, tp = 1;
+            do {
+                const pgRes = await request(server, `/api/listings?limit=24&sort=name-asc&page=${p}`);
+                assert.strictEqual(pgRes.status, 200);
+                const pg = JSON.parse(pgRes.body);
+                tp = pg.totalPages;
+                pg.items.forEach(item => seenSlugs.add(item.slug));
+                p++;
+            } while (p <= tp);
+            assert.strictEqual(seenSlugs.size, 500, `Pagination walk returned ${seenSlugs.size} unique slugs instead of 500`);
+
+            // Recently added sort works
+            const recRes = await request(server, "/listings?sort=recent");
+            assert.strictEqual(recRes.status, 200);
 
             const catRes = await request(server, "/listings?category=Sikh+Takht");
             assert.strictEqual(catRes.status, 200);

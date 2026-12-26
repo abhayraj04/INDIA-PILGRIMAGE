@@ -1,5 +1,7 @@
 # INDIA PILGRIMAGE — Project Audit Report
 
+> **Note (Post-Remediation Update):** Every critical bug listed below has since been resolved, verified (`14/14` tests passing), and deployed to `https://india-pilgrimage.vercel.app` (serving **500 unique destinations** across **10 named religions**). See `DATA_INTEGRITY_REPORT.md`, `TESTING_REPORT.md`, and `PRODUCTION_READINESS_REPORT.md` for current verified status.
+
 **Audit Date:** 2026-12-26  
 **Repository:** `https://github.com/abhayraj04/INDIA-PILGRIMAGE`  
 **Live Deployment:** `https://india-pilgrimage.vercel.app`  

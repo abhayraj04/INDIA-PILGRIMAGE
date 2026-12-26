@@ -38,8 +38,8 @@
     </form>
 
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-      <a href="/religions" class="btn-ip btn-ip-gold"><i class="bi bi-compass"></i> Explore by Religion</a>
-      <a href="/circuits" class="btn-ip btn-ip-outline-light"><i class="bi bi-signpost-split"></i> View Circuits</a>
+      <a href="/listings" class="btn-ip btn-ip-gold"><i class="bi bi-grid-3x3-gap"></i> Explore Destinations</a>
+      <a href="/religions" class="btn-ip btn-ip-outline-light"><i class="bi bi-compass"></i> Explore Religions</a>
       <a href="/maps" class="btn-ip btn-ip-outline-light"><i class="bi bi-map"></i> Interactive Map</a>
     </div>
 
@@ -179,6 +179,93 @@
     </div>
   </div>
 </section>
+
+<!-- ================= EXPLORE BY STATE (REAL DATABASE COUNTS) ================= -->
+<section class="ip-section ip-section-cream">
+  <div class="ip-container">
+    <div class="ip-section-header">
+      <span class="ip-eyebrow">Regional Sacred Geography</span>
+      <h2 class="ip-section-title">Explore by State</h2>
+      <p class="ip-section-lead">Verified destination counts across <%= totalStates %> states and union territories of India.</p>
+      <div class="ip-divider-ornament" aria-hidden="true">✦</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(190px, 1fr));gap:14px;">
+      <% (topStates || []).forEach(st => { %>
+        <a href="/listings?state=<%= encodeURIComponent(st.state) %>" class="ip-panel" style="padding:18px 16px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;">
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.98rem;"><%= st.state %></strong>
+            <small style="color:var(--ink-muted);"><%= st.count %> sacred place<%= st.count === 1 ? '' : 's' %></small>
+          </div>
+          <i class="bi bi-arrow-right" style="color:var(--saffron);"></i>
+        </a>
+      <% }) %>
+    </div>
+
+    <div style="text-align:center;margin-top:28px;">
+      <a href="/listings" class="btn-ip btn-ip-maroon btn-ip-sm">View All <%= totalStates %> States in Explorer <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HIDDEN SPIRITUAL & HISTORICAL GEMS ================= -->
+<% if (typeof hiddenGems !== 'undefined' && hiddenGems.length > 0) { %>
+<section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-section-header">
+      <span class="ip-eyebrow">Quiet Sanctuaries · Historic Craft</span>
+      <h2 class="ip-section-title">Hidden Spiritual &amp; Historical Places</h2>
+      <p class="ip-section-lead">Lesser-crowded monasteries, coastal mosques, ancient synagogues, and cliffside shrines celebrating India's living heritage.</p>
+      <div class="ip-divider-ornament" aria-hidden="true">✦</div>
+    </div>
+
+    <div class="ip-grid-places">
+      <% hiddenGems.forEach(place => { %>
+        <article class="ip-place-card">
+          <div class="ip-place-img-wrap" style="height:175px;">
+            <a href="/listings/<%= place.slug %>"><img src="<%= place.image %>" alt="<%= place.title %> in <%= place.state %>" loading="lazy"></a>
+            <span class="ip-faith-pill"><%= place.faithIcon %> <%= place.religion %></span>
+          </div>
+          <div class="ip-place-body">
+            <div class="ip-place-meta"><%= place.city && place.city !== place.state ? place.city + ', ' : '' %><%= place.state %></div>
+            <h3 class="ip-place-title" style="font-size:1.3rem;"><a href="/listings/<%= place.slug %>"><%= place.title %></a></h3>
+            <p class="ip-place-desc"><%= place.description %></p>
+            <div class="ip-place-footer">
+              <a href="/listings/<%= place.slug %>" class="btn-ip btn-ip-outline btn-ip-sm" style="flex:1;">Discover History</a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ================= RECENTLY ADDED DESTINATIONS ================= -->
+<% if (typeof recentlyAdded !== 'undefined' && recentlyAdded.length > 0) { %>
+<section class="ip-section ip-section-cream">
+  <div class="ip-container">
+    <div class="ip-section-header">
+      <span class="ip-eyebrow">Newly Curated</span>
+      <h2 class="ip-section-title">Recently Added Destinations</h2>
+      <p class="ip-section-lead">Fresh additions expanding our coverage of every religious tradition and region across India.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:16px;">
+      <% recentlyAdded.forEach(place => { %>
+        <a href="/listings/<%= place.slug %>" class="ip-panel" style="padding:16px;text-decoration:none;display:flex;gap:14px;align-items:center;border-radius:14px;">
+          <img src="<%= place.image %>" alt="<%= place.title %>" loading="lazy" style="width:68px;height:68px;border-radius:12px;object-fit:cover;flex-shrink:0;">
+          <div style="min-width:0;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--saffron);"><%= place.faithIcon %> <%= place.religion %></div>
+            <strong style="display:block;color:var(--maroon);font-size:0.95rem;line-height:1.25;"><%= place.title %></strong>
+            <small style="color:var(--ink-muted);"><%= place.state %></small>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
 
 <!-- ================= AI & BUDGET SPOTLIGHT ================= -->
 <section class="ip-section ip-section-cream">

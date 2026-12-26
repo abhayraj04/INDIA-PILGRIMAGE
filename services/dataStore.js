@@ -210,6 +210,9 @@ async function filterListings(options = {}) {
         case "distance-asc":
             items = [...items].sort((a, b) => (Number(a.distance) || 9999) - (Number(b.distance) || 9999));
             break;
+        case "recent":
+            items = [...items].reverse();
+            break;
         case "featured":
         default:
             items = [...items].sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));

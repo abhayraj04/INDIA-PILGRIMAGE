@@ -138,6 +138,37 @@
     toast: showToast
   };
 
+  // Lightweight local Recently Viewed & Search History (works for guests & signed-in users)
+  const VIEWS_KEY = "ip_recently_viewed_v1";
+  const SEARCH_KEY = "ip_search_history_v1";
+  function readList(k) {
+    try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+  }
+  function writeList(k, arr) {
+    try { localStorage.setItem(k, JSON.stringify(arr)); } catch (_) {}
+  }
+  window.IPHistory = {
+    getViews: () => readList(VIEWS_KEY),
+    recordView: (item) => {
+      if (!item || !item.slug) return;
+      const list = readList(VIEWS_KEY).filter(x => x.slug !== item.slug);
+      list.unshift({ slug: item.slug, title: item.title, religion: item.religion, icon: item.icon, state: item.state, image: item.image });
+      writeList(VIEWS_KEY, list.slice(0, 10));
+    },
+    getSearches: () => readList(SEARCH_KEY),
+    recordSearch: (q) => {
+      const clean = String(q || "").trim();
+      if (clean.length < 2) return;
+      const list = readList(SEARCH_KEY).filter(x => x.toLowerCase() !== clean.toLowerCase());
+      list.unshift(clean);
+      writeList(SEARCH_KEY, list.slice(0, 8));
+    },
+    clearAll: () => {
+      writeList(VIEWS_KEY, []);
+      writeList(SEARCH_KEY, []);
+    }
+  };
+
   // Global scroll progress bar, back-to-top, and smooth reveal observer
   document.addEventListener("DOMContentLoaded", () => {
     updateBadges(readTrip().length);

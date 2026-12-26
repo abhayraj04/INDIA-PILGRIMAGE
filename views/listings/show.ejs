@@ -220,6 +220,18 @@
     }
   })();
 
+  // Track recently viewed destination cleanly in browser localStorage
+  if (window.IPHistory) {
+    window.IPHistory.recordView({
+      slug: <%- JSON.stringify(listing.slug) %>,
+      title: <%- JSON.stringify(listing.title) %>,
+      religion: <%- JSON.stringify(listing.religion) %>,
+      icon: <%- JSON.stringify(listing.faithIcon || "🕊️") %>,
+      state: <%- JSON.stringify(listing.state || "India") %>,
+      image: <%- JSON.stringify(listing.image || "") %>
+    });
+  }
+
   function ipAddCurrentToTrip() {
     if (!window.IPTrip) return;
     window.IPTrip.toggle({

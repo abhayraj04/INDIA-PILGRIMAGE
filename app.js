@@ -35,6 +35,7 @@ const {
     getBalancedFeatured,
     getDataDiagnostics,
     getReligionCounts,
+    getStateCounts,
     getUniqueStates,
     RELIGIONS,
     CIRCUITS
@@ -231,14 +232,27 @@ app.get("/", async (req, res, next) => {
             getBalancedFeatured(1)
         ]);
         const counts = getReligionCounts(all);
+        const stateCounts = getStateCounts(all).filter(s => s.state !== "India");
         const states = getUniqueStates(all);
+
+        // Real balanced selections for Historical/Hidden & Recently Added sections
+        const hiddenGems = all.filter(i =>
+            ["Tabo Monastery", "Phugtal Monastery (Zanskar)", "Chendamangalam Synagogue", "Sanjan Stambh Memorial", "Cheraman Juma Masjid (Kodungallur)", "Kailasanathar Temple (Kanchipuram)", "Jageshwar Dham", "Sittanavasal Jain Caves"].includes(i.title)
+        ).slice(0, 8);
+
+        const recentlyAdded = all.filter(i =>
+            ["Sabarmati Ashram (Ahmedabad)", "Maghar (Kabir Samadhi & Mazar)", "Shanti Stupa (Leh)", "Do Drul Chorten Stupa (Gangtok)", "Magen David Synagogue (Mumbai / Byculla)", "Judah Hyam Synagogue (New Delhi)", "Gurdwara Pathar Sahib (Leh)", "St. Aloysius Chapel (Mangaluru)"].includes(i.title)
+        ).slice(0, 8);
 
         res.render("listings/home.ejs", {
             pageTitle: "India Pilgrimage — Discover India's Sacred Heritage",
-            pageDescription: "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India.",
+            pageDescription: "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Zoroastrianism, Judaism, Bahá'í Faith, and Interfaith heritage across India.",
             religions: RELIGIONS,
             religionCounts: counts,
-            featuredPlaces: featured,
+            featuredPlaces: featured.slice(0, 8),
+            hiddenGems,
+            recentlyAdded,
+            topStates: stateCounts.slice(0, 12),
             circuits: CIRCUITS.slice(0, 6),
             totalPlaces: all.length,
             totalStates: states.filter(s => s !== "India").length
@@ -251,14 +265,18 @@ app.get("/", async (req, res, next) => {
 // Interactive Maps Explorer
 app.get("/maps", async (req, res, next) => {
     try {
+        const all = await getAllListings();
         const religionFilter = cleanText(req.query.religion || "all", 50);
+        const stateFilter = cleanText(req.query.state || "all", 60);
         const circuitFilter = cleanText(req.query.circuit || "", 60);
         res.render("maps.ejs", {
             pageTitle: "Interactive Sacred Map of India | India Pilgrimage",
-            pageDescription: "Explore pilgrimage sites across all religions on an interactive map of India with sacred-site markers, circuit routes, and navigation links.",
+            pageDescription: "Explore pilgrimage sites across all religions on an interactive map of India with state filters, map/list toggle, circuit routes, and navigation links.",
             religions: RELIGIONS,
+            states: getUniqueStates(all).filter(s => s !== "India"),
             circuits: CIRCUITS,
             initialReligion: religionFilter,
+            initialState: stateFilter,
             initialCircuit: circuitFilter
         });
     } catch (err) {

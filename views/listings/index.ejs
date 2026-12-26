@@ -70,6 +70,7 @@
           <label for="filterSort">Sort By</label>
           <select id="filterSort" name="sort" class="ip-select">
             <option value="featured" <%= filters.sort === 'featured' ? 'selected' : '' %>>Featured First</option>
+            <option value="recent" <%= filters.sort === 'recent' ? 'selected' : '' %>>Recently Added</option>
             <option value="name-asc" <%= filters.sort === 'name-asc' ? 'selected' : '' %>>Name (A–Z)</option>
             <option value="name-desc" <%= filters.sort === 'name-desc' ? 'selected' : '' %>>Name (Z–A)</option>
             <option value="state" <%= filters.sort === 'state' ? 'selected' : '' %>>State</option>
@@ -181,16 +182,35 @@
         <nav class="ip-pagination" aria-label="Destination pages">
           <% const baseQs = `q=${encodeURIComponent(filters.query)}&religion=${encodeURIComponent(filters.religion)}&category=${encodeURIComponent(filters.category)}&state=${encodeURIComponent(filters.state)}&city=${encodeURIComponent(filters.city)}&sort=${encodeURIComponent(filters.sort)}&limit=${encodeURIComponent(filters.limit)}`; %>
           <% if (page > 1) { %>
-            <a href="/listings?page=<%= page - 1 %>&<%= baseQs %>" class="ip-page-link">← Prev</a>
+            <a href="/listings?page=<%= page - 1 %>&<%= baseQs %>" class="ip-page-link" rel="prev">← Prev</a>
           <% } %>
-          <% for (let p = 1; p <= totalPages; p++) { %>
+          <%
+            const windowPages = [];
+            for (let p = 1; p <= totalPages; p++) {
+              if (p === 1 || p === totalPages || (p >= page - 2 && p <= page + 2)) {
+                windowPages.push(p);
+              }
+            }
+            let lastP = 0;
+          %>
+          <% windowPages.forEach(p => { %>
+            <% if (lastP && p - lastP > 1) { %>
+              <span class="ip-page-link" style="border:none;background:transparent;cursor:default;">…</span>
+            <% } %>
             <a href="/listings?page=<%= p %>&<%= baseQs %>" class="ip-page-link <%= p === page ? 'active' : '' %>" <%= p === page ? 'aria-current="page"' : '' %>><%= p %></a>
-          <% } %>
+            <% lastP = p; %>
+          <% }) %>
           <% if (page < totalPages) { %>
-            <a href="/listings?page=<%= page + 1 %>&<%= baseQs %>" class="ip-page-link">Next →</a>
+            <a href="/listings?page=<%= page + 1 %>&<%= baseQs %>" class="ip-page-link" rel="next">Next →</a>
           <% } %>
         </nav>
       <% } %>
+      <script>
+        (function () {
+          const q = <%- JSON.stringify(filters.query || "") %>;
+          if (q && window.IPHistory) window.IPHistory.recordSearch(q);
+        })();
+      </script>
     <% } %>
 
     <!-- Data Transparency Footer Note -->

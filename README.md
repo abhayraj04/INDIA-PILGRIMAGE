@@ -11,7 +11,8 @@ An inclusive, production-ready multi-religion pilgrimage discovery and travel pl
 - **Balanced Multi-Faith Discovery (`/religions`, `/religions/:slug`)**: Dedicated pages for all **10 named traditions** with history, significance, flagship sites, etiquette guidelines, festivals, and travel tips.
 - **Sacred Destination Explorer (`/listings`, `/listings/:slug`)**: **500** unique verified sacred destinations across 31 states/UTs and 17 heritage categories — combining all 155 unique records from your original database/dataset, 3 recovered sibling records, 12 flagship sites, 123 curated additions (`data/additions.js`), and 207 heritage expansion records (`data/expansion500.js`).
 - **7 Curated Pilgrimage Circuits (`/circuits`, `/circuits/:slug`)**: Himalayan Char Dham, Sacred Buddhist Circuit, Sikh Five Takhts, Sufi & Islamic Heritage, Jain Marble Tirthas, Christian Heritage Trail, and Parsi/Jewish/Bahá'í Harmony Trail — each with an interactive Leaflet route map.
-- **Interactive Sacred Map (`/maps`)**: Colour-coded OpenStreetMap/Leaflet explorer with religion filters, circuit route overlays, marker popups, and Google Maps direction links.
+- **Interactive Sacred Map (`/maps`)**: Colour-coded OpenStreetMap/Leaflet explorer across all **500** places with religion filters, **state filter**, **Map / List toggle**, circuit route overlays, marker popups, and Google Maps direction links.
+- **Custom Multi-Stop Trip Builder (`/planner`)**: Mix stops from any combination of religions on a live map with Haversine distance estimates, interfaith starter routes, Budget pre-fill, AI itinerary link, Print/PDF, and Save to Dashboard.
 - **Divya Yatra AI (`/ai-guide` + floating widget)**: Multi-faith conversational guide and structured Itinerary Builder powered server-side by **Google Gemini (`gemini-3.6-flash`)** or **OpenAI (`gpt-4o-mini`)**, with a truthful built-in multi-faith knowledge engine fallback.
 - **Smart Budget Planner (`/budget`)**: Fixed & upgraded calculator supporting origin city, single destination or multi-stop circuit, travellers, duration, transport, accommodation (including Dharamshala/Sarai/Ashram), food (including Langar/Annadanam), local travel, contingency, itemized INR breakdown, visual ratio bar, and Save to Dashboard.
 - **Accounts & Pilgrim Dashboard (`/signup`, `/login`, `/dashboard`)**: Passport.js authentication with password hashing, persistent MongoDB sessions via `connect-mongo`, CSRF protection, profile preferences, saved destinations, favourites, and saved itineraries/budgets.
@@ -64,6 +65,7 @@ An inclusive, production-ready multi-religion pilgrimage discovery and travel pl
 
 ## Documentation Index
 
+- [`DATA_INTEGRITY_REPORT.md`](./DATA_INTEGRITY_REPORT.md) — Forensic investigation of the ~1,800-place report, backups, and exact 500-place verification
 - [`PROJECT_AUDIT.md`](./PROJECT_AUDIT.md) — Initial codebase, data, security, and deployment audit
 - [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) — Phased execution blueprint
 - [`PROJECT_ARCHITECTURE.md`](./PROJECT_ARCHITECTURE.md) — System design, data layer, security, and routing map
