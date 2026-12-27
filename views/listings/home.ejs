@@ -111,6 +111,24 @@
       <div class="ip-divider-ornament" aria-hidden="true">✦</div>
     </div>
 
+    <!-- Live Proportional Distribution Bar Across All 10 Named Religions -->
+    <div class="ip-faith-dist-wrap" aria-label="Distribution of <%= totalPlaces %> sacred destinations across 10 religions">
+      <div class="ip-faith-dist-bar">
+        <% religions.forEach(rel => { const cnt = religionCounts[rel.name] || 0; const pct = totalPlaces > 0 ? ((cnt / totalPlaces) * 100).toFixed(2) : 10; %>
+          <a href="/religions/<%= rel.slug %>" class="ip-faith-dist-seg" style="width:<%= pct %>%;background:<%= rel.accent %>;" title="<%= rel.name %>: <%= cnt %> destinations (<%= Number(pct).toFixed(1) %>%)" aria-label="<%= rel.name %>: <%= cnt %> destinations"></a>
+        <% }) %>
+      </div>
+      <div class="ip-faith-dist-legend">
+        <% religions.forEach(rel => { %>
+          <a href="/religions/<%= rel.slug %>" class="ip-faith-dist-chip">
+            <span class="ip-faith-dot" style="background:<%= rel.accent %>;"></span>
+            <span><%= rel.shortName %></span>
+            <strong><%= religionCounts[rel.name] || 0 %></strong>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+
     <div class="ip-grid-religions">
       <% religions.forEach(rel => { %>
         <a href="/religions/<%= rel.slug %>" class="ip-religion-card">
@@ -303,7 +321,7 @@
 <% } %>
 
 <!-- ================= AI & BUDGET SPOTLIGHT ================= -->
-<section class="ip-section ip-section-cream">
+<section class="ip-section">
   <div class="ip-container">
     <div class="ip-feature-split">
       <div class="ip-spotlight-card ip-spotlight-dark">
@@ -338,7 +356,7 @@
 </section>
 
 <!-- ================= CULTURAL HERITAGE HIGHLIGHTS ================= -->
-<section class="ip-section">
+<section class="ip-section ip-section-cream">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Living Customs &amp; Mutual Respect</span>
@@ -377,6 +395,52 @@
     </div>
   </div>
 </section>
+
+<!-- ================= INTERFAITH REFLECTION BAND ================= -->
+<section class="ip-quote-band" aria-label="Reflections on India's pluralist heritage">
+  <div class="ip-container ip-quote-inner">
+    <span class="ip-eyebrow" style="color:var(--saffron);">✦ Timeless Wisdom</span>
+    <blockquote id="ipUnityQuote" class="ip-quote-text">
+      “Truth is one; the wise speak of it in many ways.”
+    </blockquote>
+    <div id="ipUnityAuthor" class="ip-quote-author">— Rigveda (Ekam Sat Vipra Bahudha Vadanti)</div>
+    <button type="button" id="ipNextQuoteBtn" class="btn-ip btn-ip-outline btn-ip-sm" style="margin-top:16px;">
+      <i class="bi bi-arrow-repeat"></i> Next Reflection
+    </button>
+  </div>
+</section>
+<script>
+  (function () {
+    const quotes = [
+      ["“Truth is one; the wise speak of it in many ways.”", "— Rigveda (Ekam Sat Vipra Bahudha Vadanti)"],
+      ["“Recognize the whole human race as one.”", "— Sri Guru Gobind Singh Ji"],
+      ["“Peace comes from within. Do not seek it without.”", "— Dhammapada Tradition"],
+      ["“Live and let live — Ahimsa (non-violence) is the highest virtue.”", "— Jain Agamic Heritage"],
+      ["“Love your neighbor as yourself.”", "— Christian Gospel Tradition"],
+      ["“All humanity is one family; the earth is but one country, and mankind its citizens.”", "— Bahá'í Writings"],
+      ["“The lamps are different, but the Light is the same.”", "— Sufi Mystic Tradition"],
+      ["“Good thoughts, good words, good deeds.”", "— Zoroastrian (Parsi) Heritage"],
+      ["“Justice, justice shall you pursue.”", "— Jewish Torah Tradition"]
+    ];
+    let idx = 0;
+    const qEl = document.getElementById("ipUnityQuote");
+    const aEl = document.getElementById("ipUnityAuthor");
+    const btn = document.getElementById("ipNextQuoteBtn");
+    if (btn && qEl && aEl) {
+      btn.addEventListener("click", () => {
+        idx = (idx + 1) % quotes.length;
+        qEl.style.opacity = "0";
+        aEl.style.opacity = "0";
+        setTimeout(() => {
+          qEl.textContent = quotes[idx][0];
+          aEl.textContent = quotes[idx][1];
+          qEl.style.opacity = "1";
+          aEl.style.opacity = "1";
+        }, 180);
+      });
+    }
+  })();
+</script>
 
 <!-- ================= WHY CHOOSE INDIA PILGRIMAGE ================= -->
 <section class="ip-section ip-section-maroon">

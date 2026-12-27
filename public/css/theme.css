@@ -1504,3 +1504,170 @@ a:hover {
   .ip-page-hero h1, .ip-page-hero p, .ip-breadcrumb a { color: #111 !important; }
   .ip-panel { box-shadow: none !important; border: 1px solid #CCC !important; break-inside: avoid; }
 }
+
+/* Symmetric 5x2 Religion Grid on Wide Desktop */
+@media (min-width: 1200px) {
+  .ip-grid-religions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .ip-religion-body { padding: 16px; }
+  .ip-religion-body h3 { font-size: 1.32rem; }
+  .ip-religion-thumb { height: 145px; }
+}
+
+/* Proportional Multi-Faith Distribution Bar */
+.ip-faith-dist-wrap {
+  margin: 0 auto 30px;
+  max-width: 1080px;
+}
+.ip-faith-dist-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+  margin-bottom: 12px;
+  gap: 2px;
+  background: var(--cream);
+}
+.ip-faith-dist-seg {
+  display: block;
+  height: 100%;
+  min-width: 10px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.ip-faith-dist-seg:hover {
+  opacity: 0.85;
+  transform: scaleY(1.25);
+}
+.ip-faith-dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.ip-faith-dist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ivory-soft);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, color 0.2s;
+}
+.ip-faith-dist-chip:hover {
+  border-color: var(--gold);
+  color: var(--maroon);
+}
+.ip-faith-dist-chip strong {
+  color: var(--maroon);
+  font-weight: 700;
+}
+.ip-faith-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Editorial Interfaith Reflection Band (Warm Illuminated Gold Parchment) */
+.ip-quote-band {
+  background: linear-gradient(135deg, #FCF7E8 0%, #F4E7C9 52%, #EFE0BC 100%);
+  color: var(--maroon);
+  padding: 64px 0;
+  text-align: center;
+  border-top: 1.5px solid rgba(201, 162, 39, 0.5);
+  border-bottom: 1.5px solid rgba(201, 162, 39, 0.5);
+}
+.ip-quote-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.ip-quote-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.3vw, 2.55rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.28;
+  margin: 10px 0 12px;
+  color: var(--maroon);
+  transition: opacity 0.2s ease;
+}
+.ip-quote-author {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--saffron);
+  transition: opacity 0.2s ease;
+}
+
+/* Luxury Split Auth Cards */
+.ip-auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.ip-auth-visual {
+  position: relative;
+  min-height: 440px;
+  background: var(--maroon-dark);
+}
+.ip-auth-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+.ip-auth-visual-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #FFF8E7;
+  background: linear-gradient(180deg, rgba(35, 9, 12, 0.25) 0%, rgba(35, 9, 12, 0.86) 100%);
+}
+.ip-auth-visual-overlay h2 {
+  color: #FFFDF7;
+  font-size: 1.95rem;
+  line-height: 1.15;
+  margin: 6px 0 10px;
+}
+.ip-auth-visual-overlay p {
+  font-size: 0.9rem;
+  color: rgba(255, 248, 231, 0.88);
+  margin: 0 0 16px;
+}
+.ip-auth-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.84rem;
+  color: var(--gold-bright);
+  font-weight: 500;
+}
+.ip-auth-form-wrap {
+  padding: 38px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  .ip-auth-split { grid-template-columns: 1fr; }
+  .ip-auth-visual { min-height: 210px; }
+  .ip-auth-visual-overlay { padding: 22px 20px; }
+  .ip-auth-form-wrap { padding: 26px 20px; }
+}
