@@ -101,7 +101,12 @@ app.disable("x-powered-by");
 app.use(
     express.static(publicDir, {
         maxAge: process.env.NODE_ENV === "production" ? "7d" : "0",
-        etag: true
+        etag: true,
+        setHeaders: (res, filePath) => {
+            if (/\.(css|js)$/i.test(filePath) || filePath.endsWith("sw.js")) {
+                res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+            }
+        }
     })
 );
 

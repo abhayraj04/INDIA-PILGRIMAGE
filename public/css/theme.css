@@ -554,6 +554,9 @@ a:hover {
   font-family: var(--font-sans);
   outline: none;
   border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
 }
 .ip-hero-search input:focus,
 .ip-hero-search select:focus {

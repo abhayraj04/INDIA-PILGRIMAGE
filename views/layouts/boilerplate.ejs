@@ -34,10 +34,10 @@
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-  <!-- Design System, Luxury Motion & Mobile App Polish -->
-  <link rel="stylesheet" href="/css/theme.css">
-  <link rel="stylesheet" href="/css/motion.css">
-  <link rel="stylesheet" href="/css/mobile.css">
+  <!-- Design System, Luxury Motion & Mobile App Polish (versioned for instant cache busting) -->
+  <link rel="stylesheet" href="/css/theme.css?v=20261227c">
+  <link rel="stylesheet" href="/css/motion.css?v=20261227c">
+  <link rel="stylesheet" href="/css/mobile.css?v=20261227c">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -82,10 +82,10 @@
   <%- include("../includes/mobile-nav.ejs") %>
   <%- include("../includes/location-modal.ejs") %>
   <%- include("../includes/ai-widget.ejs") %>
-  <script src="/js/location.js"></script>
-  <script src="/js/command-palette.js"></script>
-  <script src="/js/trip-builder.js"></script>
-  <script src="/js/motion.js"></script>
+  <script src="/js/location.js?v=20261227c"></script>
+  <script src="/js/command-palette.js?v=20261227c"></script>
+  <script src="/js/trip-builder.js?v=20261227c"></script>
+  <script src="/js/motion.js?v=20261227c"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       window.addEventListener("load", () => {

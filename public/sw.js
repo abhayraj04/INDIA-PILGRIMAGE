@@ -1,15 +1,8 @@
 // public/sw.js
 // Lightweight PWA Service Worker for India Pilgrimage.
 // Caches core shell assets for fast repeat loads and graceful offline fallback on mountain/highway networks.
-const CACHE_NAME = "india-pilgrimage-shell-v2";
+const CACHE_NAME = "india-pilgrimage-shell-v3";
 const SHELL_ASSETS = [
-  "/css/theme.css",
-  "/css/motion.css",
-  "/css/mobile.css",
-  "/js/location.js",
-  "/js/trip-builder.js",
-  "/js/motion.js",
-  "/js/command-palette.js",
   "/photo/hero-multifaith.jpg",
   "/manifest.json"
 ];
@@ -37,8 +30,22 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/dashboard") || url.pathname.startsWith("/login") || url.pathname.startsWith("/signup")) return;
 
-  // Stale-while-revalidate for static assets
-  if (/\.(css|js|jpg|jpeg|png|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
+  // Network-first for CSS/JS so deploys always show updated UI immediately
+  if (/\.(css|js)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for images/fonts
+  if (/\.(jpg|jpeg|png|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         const net = fetch(req).then((res) => {
