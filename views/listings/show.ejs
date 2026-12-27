@@ -18,6 +18,7 @@
         </div>
         <h1 style="margin:0 0 8px;"><%= listing.title %></h1>
         <p style="margin:0;"><i class="bi bi-geo-alt"></i> <%= listing.city && listing.city !== listing.state ? listing.city + ', ' : '' %><%= listing.state %>, India</p>
+        <div class="ip-dist-badge" data-dist-lat="<%= listing.coordinates.lat %>" data-dist-lng="<%= listing.coordinates.lng %>" data-dist-format="pill" style="display:none;margin-top:10px;background:rgba(228,195,92,0.2);color:#FFF8E7;border-color:rgba(228,195,92,0.55);"><i class="bi bi-signpost-2"></i> <span data-dist-text></span></div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn-ip btn-ip-gold btn-ip-sm <%= isSaved ? 'saved' : '' %>" data-label-save="Save Place" data-label-saved="Saved" onclick="ipToggleSave('<%= listing.slug %>', 'save', this)">

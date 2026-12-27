@@ -1,7 +1,7 @@
 # INDIA PILGRIMAGE — Data Integrity & Investigation Report
 
 **Audit Date:** 2026-12-26  
-**Live Website Checked:** `https://india-pilgrimage.vercel.app` (`HTTP 200`, `totalUniquePlaces: 500`)  
+**Live Website Checked:** `https://india-pilgrimage.vercel.app` (`HTTP 200`, updated catalog: **693** unique destinations)  
 **Status:** Verified — **0 records deleted, overwritten, or lost**
 
 ---
@@ -53,20 +53,20 @@ Zero records were deleted, reset, or overwritten in `init/data.js` or local Mong
 
 ---
 
-## 4. Verified Final Counts (Offline Catalog, Live Local MongoDB & Vercel)
+## 4. Verified Final Counts (Balanced Expansion — 693 Unique Destinations)
 
-| Religion / Tradition | Count |
-|----------------------|------:|
-| Hinduism | **135** |
-| Islam & Sufism | **77** |
-| Sikhism | **68** |
-| Buddhism | **59** |
-| Christianity | **57** |
-| Jainism | **56** |
-| Judaism | **16** |
-| Zoroastrianism (Parsi) | **13** |
-| Interfaith & Universal | **10** |
-| Bahá'í Faith | **9** |
-| **Total Unique Destinations** | **500** |
+| Religion / Tradition | Previous | Balanced Total |
+|----------------------|---------:|---------------:|
+| Hinduism | 135 | **135** |
+| Islam & Sufism | 77 | **101** |
+| Sikhism | 68 | **92** |
+| Christianity | 57 | **85** |
+| Buddhism | 59 | **85** |
+| Jainism | 56 | **84** |
+| Judaism | 16 | **30** |
+| Zoroastrianism (Parsi) | 13 | **28** |
+| Interfaith & Universal | 10 | **28** |
+| Bahá'í Faith | 9 | **25** |
+| **Total Unique Destinations** | 500 | **693** |
 
-*States & UTs:* **31** · *Categories:* **17** · *Broken images:* **0** · *Real local MongoDB `_id`s retained:* **155** · *`visit.users`:* **17 (untouched)**
+*States & UTs:* **33** · *Categories:* **17** · *Validation issues:* **0** · *Real local MongoDB `_id`s retained:* **155** · *`visit.users`:* **17 (untouched)** · *All 7 colliding/out-of-India draft items in `data/balanceExpansion.js` replaced prior to commit.*

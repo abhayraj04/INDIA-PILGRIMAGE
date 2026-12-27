@@ -8,6 +8,7 @@ const {
     filterListings,
     getListingByIdOrSlug,
     getRelatedListings,
+    getNearbyListings,
     getAllListings,
     getDataDiagnostics,
     getReligionCounts,
@@ -30,13 +31,15 @@ router.get("/listings", async (req, res, next) => {
         const city = cleanText(req.query.city || "", 60);
         const region = cleanText(req.query.region || "", 40);
         const sort = cleanText(req.query.sort || "featured", 30);
+        const lat = req.query.lat !== undefined && req.query.lat !== "" ? Number(req.query.lat) : null;
+        const lng = req.query.lng !== undefined && req.query.lng !== "" ? Number(req.query.lng) : null;
         const rawLimit = cleanText(String(req.query.limit || "24"), 10).toLowerCase();
         const limit = rawLimit === "all" ? "all" : Math.max(12, Math.min(200, Number(rawLimit) || 24));
         const page = Math.max(1, Number(req.query.page) || 1);
 
         const [all, filtered, diagnostics] = await Promise.all([
             getAllListings(),
-            filterListings({ query, religion, category, state, city, region, sort, page, limit }),
+            filterListings({ query, religion, category, state, city, region, sort, lat, lng, page, limit }),
             getDataDiagnostics()
         ]);
 
@@ -59,7 +62,7 @@ router.get("/listings", async (req, res, next) => {
             page: filtered.page,
             limit: filtered.limit,
             totalPages: filtered.totalPages,
-            filters: { query, religion, category, state, city, region, sort, limit: String(limit) },
+            filters: { query, religion, category, state, city, region, sort, lat: lat ?? "", lng: lng ?? "", limit: String(limit) },
             states,
             stateCounts,
             topStates: stateCounts.filter(s => s.state !== "India").slice(0, 8),
@@ -102,11 +105,13 @@ router.get("/api/listings", async (req, res, next) => {
         const state = cleanText(req.query.state || "", 60);
         const city = cleanText(req.query.city || "", 60);
         const sort = cleanText(req.query.sort || "featured", 30);
+        const lat = req.query.lat !== undefined && req.query.lat !== "" ? Number(req.query.lat) : null;
+        const lng = req.query.lng !== undefined && req.query.lng !== "" ? Number(req.query.lng) : null;
         const page = Math.max(1, Number(req.query.page) || 1);
         const rawLimit = cleanText(String(req.query.limit || "all"), 10).toLowerCase();
         const limit = rawLimit === "all" ? "all" : Math.max(1, Math.min(5000, Number(rawLimit) || 200));
 
-        const filtered = await filterListings({ query, religion, category, state, city, sort, page, limit });
+        const filtered = await filterListings({ query, religion, category, state, city, sort, lat, lng, page, limit });
         const payload = filtered.items.map(i => ({
             id: i._id,
             slug: i.slug,
@@ -121,6 +126,8 @@ router.get("/api/listings", async (req, res, next) => {
             description: i.description,
             image: i.image,
             coordinates: i.coordinates,
+            distanceFromUserKm: i.distanceFromUserKm ?? null,
+            roadEstimateKm: i.roadEstimateKm ?? null,
             visitingTime: i.visitingTime,
             location: i.location,
             featured: i.featured
@@ -133,6 +140,51 @@ router.get("/api/listings", async (req, res, next) => {
             startIndex: filtered.startIndex,
             endIndex: filtered.endIndex,
             items: payload
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// GET /api/nearby - Proximity search based on current GPS or preferred city coordinates
+router.get("/api/nearby", async (req, res, next) => {
+    try {
+        const lat = Number(req.query.lat);
+        const lng = Number(req.query.lng);
+        if (
+            req.query.lat === undefined || req.query.lng === undefined ||
+            Number.isNaN(lat) || Number.isNaN(lng) ||
+            Math.abs(lat) > 90 || Math.abs(lng) > 180
+        ) {
+            return res.status(400).json({ success: false, error: "Valid lat and lng query parameters are required." });
+        }
+        const religion = cleanText(req.query.religion || "", 60);
+        const limit = Math.max(1, Math.min(60, Number(req.query.limit) || 12));
+        const maxKm = req.query.maxKm ? Math.max(1, Number(req.query.maxKm)) : null;
+
+        const nearby = await getNearbyListings(lat, lng, { religion, limit, maxKm });
+        res.json({
+            success: true,
+            origin: { lat, lng },
+            count: nearby.length,
+            items: nearby.map(i => ({
+                id: i._id,
+                slug: i.slug,
+                title: i.title,
+                religion: i.religion,
+                category: i.category,
+                religionSlug: i.religionSlug,
+                icon: i.faithIcon,
+                accent: i.accent,
+                state: i.state,
+                city: i.city,
+                description: i.description,
+                image: i.image,
+                coordinates: i.coordinates,
+                distanceFromUserKm: i.distanceFromUserKm,
+                roadEstimateKm: i.roadEstimateKm,
+                location: i.location
+            }))
         });
     } catch (err) {
         next(err);

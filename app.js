@@ -30,6 +30,7 @@ const {
     cleanText
 } = require("./middleware/security");
 
+const { INDIAN_CITIES } = require("./data/cities");
 const {
     getAllListings,
     getBalancedFeatured,
@@ -163,6 +164,7 @@ app.use((req, res, next) => {
     res.locals.siteUrl = baseUrl;
     res.locals.canonicalUrl = `${baseUrl}${req.path === "/" ? "" : req.path}`;
     res.locals.navReligions = RELIGIONS;
+    res.locals.indianCities = INDIAN_CITIES;
     res.locals.flash = req.session && req.session.flash ? req.session.flash : null;
     if (req.session && req.session.flash) delete req.session.flash;
     res.locals.pageTitle = "India Pilgrimage — Discover India's Sacred Heritage";

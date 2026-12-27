@@ -28,6 +28,7 @@
       <aside class="ip-panel" style="padding:20px;">
         <h2 style="font-size:1.4rem;margin:0 0 12px;">Quick Multi-Faith Prompts</h2>
         <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" style="justify-content:flex-start;text-align:left;" onclick="askNearbyPrompt()">📍 Closest Shrines to My City</button>
           <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" style="justify-content:flex-start;text-align:left;" onclick="sendQuick('Plan a 3-day Varanasi and Sarnath interfaith heritage journey')">🛕 Varanasi &amp; Sarnath</button>
           <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" style="justify-content:flex-start;text-align:left;" onclick="sendQuick('Ajmer Sharif Dargah and Hazrat Nizamuddin Dargah guide')">☪️ Sufi Heritage Guide</button>
           <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" style="justify-content:flex-start;text-align:left;" onclick="sendQuick('Sikh Five Takhts circuit overview and etiquette')">☬ Sikh Five Takhts</button>
@@ -193,7 +194,7 @@
         const res = await fetch("/api/ai-chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-CSRF-Token": window.IP_CSRF_TOKEN || "" },
-          body: JSON.stringify({ message: text, history: history.slice(-6) })
+          body: JSON.stringify({ message: text, history: history.slice(-6), userLocation: window.IPLocation ? window.IPLocation.get() : null })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Request failed");
@@ -206,6 +207,14 @@
     }
 
     window.sendQuick = (q) => sendChat(q);
+    window.askNearbyPrompt = () => {
+      const loc = window.IPLocation ? window.IPLocation.get() : null;
+      if (!loc && window.IPLocation) {
+        window.IPLocation.openModal();
+        return;
+      }
+      sendChat(`Which sacred pilgrimage places are closest near me from ${loc.city}?`);
+    };
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -241,7 +250,8 @@
         travelers: Number(document.getElementById("itTravelers").value) || 2,
         budgetType: document.getElementById("itBudget").value,
         pace: document.getElementById("itPace").value,
-        specialNeeds: document.getElementById("itNeeds").value.trim() || "None"
+        specialNeeds: document.getElementById("itNeeds").value.trim() || "None",
+        userLocation: window.IPLocation ? window.IPLocation.get() : null
       };
       itOut.innerHTML = "Crafting your respectful itinerary...";
       saveAiBtn.disabled = true;

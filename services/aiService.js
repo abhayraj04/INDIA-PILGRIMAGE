@@ -5,6 +5,8 @@
 const { CATALOG } = require("../data/catalog");
 const { RELIGIONS, getReligionByName } = require("../data/religions");
 const { CIRCUITS } = require("../data/circuits");
+const { haversineKm } = require("../data/cities");
+const ROAD_FACTOR = 1.28;
 
 const SYSTEM_PROMPT = `
 You are 'Divya Yatra AI', an inclusive, respectful, well-informed spiritual heritage and travel planning assistant for INDIA PILGRIMAGE ("One Nation. Many Faiths. Countless Sacred Journeys.").
@@ -154,11 +156,16 @@ async function callOpenAI(apiKey, prompt, history = []) {
     throw new Error("OpenAI returned an empty response");
 }
 
-function formatSiteResponse(site) {
+function formatSiteResponse(site, userLocation = null) {
     const rel = getReligionByName(site.religion);
+    let distLine = "";
+    if (userLocation && site.coordinates && typeof site.coordinates.lat === "number") {
+        const km = Math.max(1, Math.round(haversineKm(userLocation.lat, userLocation.lng, site.coordinates.lat, site.coordinates.lng) * ROAD_FACTOR));
+        distLine = `\n- **Approx. Distance from ${userLocation.city}:** ~${km.toLocaleString("en-IN")} km by road *(indicative estimate)*`;
+    }
     return `### ${rel.icon} ${site.title} (${site.religion})
 
-- **Location:** ${site.city ? site.city + ", " : ""}${site.state}, India
+- **Location:** ${site.city ? site.city + ", " : ""}${site.state}, India${distLine}
 - **Overview:** ${site.description}
 - **Historical Context:** ${site.history}
 - **Significance:** ${site.significance}
@@ -198,9 +205,46 @@ ${highlightLines}
 **Helpful Links:** [Open Circuit Page](/circuits/${circuit.slug}) · [Estimate Budget](/budget?circuit=${encodeURIComponent(circuit.slug)}) · [Interactive Map](/maps?circuit=${encodeURIComponent(circuit.slug)})`;
 }
 
-// Balanced, truthful built-in knowledge engine covering ALL 7 traditions equally
-function getBuiltInResponse(query) {
+// Balanced, truthful built-in knowledge engine covering ALL 10 named traditions equally
+function getBuiltInResponse(query, userLocation = null) {
     const q = String(query || "").toLowerCase().trim();
+
+    // 0. Location-aware "near me" / "closest" / "nearby" recommendations using user's chosen city or GPS
+    if (userLocation && /(near\s*me|nearby|closest|around\s*me|near\s+my\s+(city|location)|from\s+here|local\s+shrines|local\s+temples)/.test(q)) {
+        const relFilter =
+            /dargah|sufi|mosque|masjid|islam|muslim/.test(q) ? "Islam" :
+            /sikh|gurdwara|gurudwara|takht/.test(q) ? "Sikhism" :
+            /christian|church|basilica|cathedral/.test(q) ? "Christianity" :
+            /buddh|stupa|monastery|gompa/.test(q) ? "Buddhism" :
+            /jain|tirth/.test(q) ? "Jainism" :
+            /parsi|zoroastrian|fire temple|agiary/.test(q) ? "Zoroastrianism (Parsi)" :
+            /jewish|judaism|synagogue/.test(q) ? "Judaism" :
+            /bahá|bahai|lotus/.test(q) ? "Bahá'í Faith" :
+            /interfaith|universal|ashram/.test(q) ? "Interfaith & Universal" :
+            /hindu|temple|jyotirlinga|dham/.test(q) ? "Hinduism" : null;
+
+        const pool = CATALOG
+            .filter(s => s.coordinates && typeof s.coordinates.lat === "number" && (!relFilter || s.religion === relFilter))
+            .map(s => ({
+                site: s,
+                km: Math.max(1, Math.round(haversineKm(userLocation.lat, userLocation.lng, s.coordinates.lat, s.coordinates.lng) * ROAD_FACTOR))
+            }))
+            .sort((a, b) => a.km - b.km)
+            .slice(0, 8);
+
+        if (pool.length > 0) {
+            const lines = pool.map(x => `- ${x.site.faithIcon} **[${x.site.title}](/listings/${x.site.slug})** — ~${x.km.toLocaleString("en-IN")} km from ${userLocation.city} (${x.site.religion} · ${x.site.state})`);
+            return `### 📍 Closest ${relFilter ? relFilter + " " : ""}Sacred Destinations to ${userLocation.city}
+
+Based on your selected location (**${userLocation.city}${userLocation.state ? ", " + userLocation.state : ""}**), here are the nearest verified destinations across our catalog:
+
+${lines.join("\n")}
+
+*Note: Distances are approximate highway estimates from your selected city/GPS position. Verify live routes on maps before departure.*
+
+**Explore Further:** [View on Interactive Map](/maps) · [Browse Nearest First](/listings?sort=nearest&lat=${userLocation.lat}&lng=${userLocation.lng}) · [Estimate Budget](/budget)`;
+        }
+    }
 
     // 1. Check direct circuit matches first
     const matchedCircuit = CIRCUITS.find(c =>
@@ -238,7 +282,7 @@ function getBuiltInResponse(query) {
         }
     }
     if (bestSite && bestScore >= 4) {
-        return formatSiteResponse(bestSite);
+        return formatSiteResponse(bestSite, userLocation);
     }
 
     // 2b. Natural-language state/city + religion/category catalog lookup (e.g. "churches in Kerala", "dargahs in Delhi", "monasteries in Ladakh")
@@ -389,14 +433,18 @@ I can help you plan respectful, practical journeys across **all seven traditions
 Try asking about **any destination, religion, etiquette rule, budget strategy, or pilgrimage circuit** — or use the **Itinerary Builder** to create a structured multi-day plan!`;
 }
 
-async function getAIResponse(message, history = []) {
+async function getAIResponse(message, history = [], userLocation = null) {
     const cleanMsg = String(message || "").trim().slice(0, 2000);
+    const locPrefix = userLocation
+        ? `[Traveller's preferred starting location: ${userLocation.city}${userLocation.state ? ", " + userLocation.state : ""} (lat ${userLocation.lat.toFixed(3)}, lng ${userLocation.lng.toFixed(3)}). Tailor distance/transit/origin suggestions to this city rather than assuming New Delhi.]\n\n`
+        : "";
+    const providerPrompt = locPrefix + cleanMsg;
     const geminiKey = process.env.GEMINI_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
 
     if (geminiKey && geminiKey.trim() !== "" && !geminiKey.includes("<") && !geminiKey.includes("your_")) {
         try {
-            return await callGemini(geminiKey.trim(), cleanMsg, history);
+            return await callGemini(geminiKey.trim(), providerPrompt, history);
         } catch (err) {
             console.warn("Gemini unavailable, trying next provider:", err.message);
         }
@@ -404,14 +452,14 @@ async function getAIResponse(message, history = []) {
 
     if (openaiKey && openaiKey.trim() !== "" && !openaiKey.includes("<") && !openaiKey.includes("your_")) {
         try {
-            return await callOpenAI(openaiKey.trim(), cleanMsg, history);
+            return await callOpenAI(openaiKey.trim(), providerPrompt, history);
         } catch (err) {
             console.warn("OpenAI unavailable, falling back to built-in knowledge engine:", err.message);
         }
     }
 
     return {
-        text: getBuiltInResponse(cleanMsg),
+        text: getBuiltInResponse(cleanMsg, userLocation),
         provider: "built-in",
         model: "multi-faith-knowledge-engine"
     };

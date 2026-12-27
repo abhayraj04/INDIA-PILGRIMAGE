@@ -25,17 +25,33 @@ router.get("/ai-guide", (req, res) => {
     });
 });
 
+function sanitizeUserLocation(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const lat = Number(raw.lat);
+    const lng = Number(raw.lng);
+    if (Number.isNaN(lat) || Number.isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        return null;
+    }
+    return {
+        city: cleanText(raw.city || raw.name || "Your Location", 60),
+        state: cleanText(raw.state || "", 60),
+        lat,
+        lng
+    };
+}
+
 // POST /api/ai-chat - Handles chat queries for full page & floating widget
 router.post("/api/ai-chat", aiLimiter, async (req, res) => {
     try {
         const message = cleanText(req.body && req.body.message, 1500);
         const history = Array.isArray(req.body && req.body.history) ? req.body.history.slice(-8) : [];
+        const userLocation = sanitizeUserLocation(req.body && req.body.userLocation);
 
         if (!message) {
             return res.status(400).json({ error: "Please enter a question about a destination, religion, circuit, or travel plan." });
         }
 
-        const result = await getAIResponse(message, history);
+        const result = await getAIResponse(message, history, userLocation);
         res.json({
             success: true,
             reply: result.text,
@@ -61,13 +77,15 @@ router.post("/api/ai-itinerary", aiLimiter, async (req, res) => {
         const budgetType = cleanText(req.body && req.body.budgetType, 40) || "Standard";
         const pace = cleanText(req.body && req.body.pace, 40) || "Peaceful";
         const specialNeeds = cleanText(req.body && req.body.specialNeeds, 80) || "None";
+        const userLocation = sanitizeUserLocation(req.body && req.body.userLocation);
 
         if (!destination) {
             return res.status(400).json({ error: "Please specify a destination or pilgrimage circuit." });
         }
 
+        const originLine = userLocation ? `- Starting Location / Origin: ${userLocation.city}${userLocation.state ? ", " + userLocation.state : ""}\n` : "";
         const customPrompt = `Build a clear, respectful, practical day-by-day pilgrimage itinerary for:
-- Destination / Circuit: ${destination}
+${originLine}- Destination / Circuit: ${destination}
 - Religious / Spiritual Tradition: ${tradition}
 - Duration: ${days} day(s)
 - Travellers: ${travelers}
@@ -78,12 +96,12 @@ router.post("/api/ai-itinerary", aiLimiter, async (req, res) => {
 Include:
 1. Day-by-day schedule tailored to the tradition's respectful visiting rhythms and any day-of-week closures.
 2. Dress code, head covering, footwear, photography, and entry-rule etiquette.
-3. Nearest rail, airport, and road connections (note clearly to verify live schedules).
+3. Nearest rail, airport, and road connections${userLocation ? ` starting from ${userLocation.city}` : ""} (note clearly to verify live schedules).
 4. Suitable accommodation types (dharamshala, sarai, ashram, retreat, budget/mid-range/premium hotel) and dining options (Langar, Annadanam, bhojanshala, local vegetarian/regional eateries).
 5. Specific comfort advice for: ${specialNeeds}.
 Do not invent live prices or unverified timings — clearly advise confirming with official local portals.`;
 
-        const result = await getAIResponse(customPrompt, []);
+        const result = await getAIResponse(customPrompt, [], userLocation);
         res.json({
             success: true,
             destination,

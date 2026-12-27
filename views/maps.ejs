@@ -7,7 +7,7 @@
       <a href="/">Home</a> <span>/</span> <span>Interactive Map</span>
     </nav>
     <h1>Interactive Sacred Map of India</h1>
-    <p>Explore all 500 verified destinations across ten named religions with state filtering, circuit route overlays, and an instant Map / List toggle.</p>
+    <p>Explore every verified destination across ten named religions with Near Me radius discovery, state filtering, circuit route overlays, and a Map / List toggle.</p>
   </div>
 </section>
 
@@ -26,6 +26,10 @@
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="nearMeMapBtn" class="btn-ip btn-ip-gold btn-ip-sm" title="Focus map on your current GPS or preferred city">
+            <i class="bi bi-crosshair"></i> Near Me
+          </button>
+
           <select id="mapStateSelect" class="ip-select" style="max-width:190px;" aria-label="Filter map by state">
             <option value="all">All States &amp; UTs</option>
             <% (states || []).forEach(st => { %>
@@ -84,6 +88,41 @@
 
     const markerLayer = map ? L.layerGroup().addTo(map) : null;
     const circuitLayer = map ? L.layerGroup().addTo(map) : null;
+    const userLayer = map ? L.layerGroup().addTo(map) : null;
+    let userLoc = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    function applyUserFocus(loc, zoomTo = true) {
+      userLoc = loc || null;
+      if (userLayer && map) {
+        userLayer.clearLayers();
+        if (userLoc) {
+          L.circle([userLoc.lat, userLoc.lng], {
+            radius: 150000,
+            color: "#C9A227",
+            weight: 1.5,
+            fillColor: "#C9A227",
+            fillOpacity: 0.08
+          }).addTo(userLayer);
+          L.circleMarker([userLoc.lat, userLoc.lng], {
+            radius: 8,
+            fillColor: "#C85A17",
+            color: "#FFF8E7",
+            weight: 2.5,
+            fillOpacity: 1
+          }).bindPopup(`<strong>📍 ${esc(userLoc.city)}</strong><br><small>150 km highlight radius</small>`).addTo(userLayer);
+          if (zoomTo) map.setView([userLoc.lat, userLoc.lng], 7);
+        }
+      }
+      render();
+    }
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -91,11 +130,19 @@
 
     function getFiltered() {
       const st = stateSel.value;
-      return allSites.filter(s => {
+      const out = allSites.filter(s => {
         const relOk = activeReligion === "all" || s.religionSlug === activeReligion;
         const stOk = st === "all" || s.state === st;
         return relOk && stOk;
+      }).map(s => {
+        if (userLoc && s.coordinates && typeof s.coordinates.lat === "number") {
+          const roadKm = Math.max(1, Math.round(haversineKm(userLoc.lat, userLoc.lng, s.coordinates.lat, s.coordinates.lng) * 1.28));
+          return { ...s, _roadKm: roadKm };
+        }
+        return s;
       });
+      if (userLoc) out.sort((a, b) => (a._roadKm ?? 99999) - (b._roadKm ?? 99999));
+      return out;
     }
 
     function render() {
@@ -140,7 +187,7 @@
               <div style="min-width:0;">
                 <div style="font-size:0.7rem;color:var(--saffron);font-weight:700;">${esc(s.icon)} ${esc(s.religion)}</div>
                 <a href="/listings/${encodeURIComponent(s.slug)}" style="font-weight:700;color:var(--maroon);text-decoration:none;display:block;font-size:0.9rem;">${esc(s.title)}</a>
-                <small style="color:var(--ink-muted);">${esc(s.city && s.city !== s.state ? s.city + ", " : "")}${esc(s.state)}</small>
+                <small style="color:var(--ink-muted);">${esc(s.city && s.city !== s.state ? s.city + ", " : "")}${esc(s.state)}${s._roadKm ? ` · ~${s._roadKm.toLocaleString("en-IN")} km` : ""}</small>
               </div>
             </div>
           `).join("") + `</div>`;
@@ -205,5 +252,27 @@
 
     stateSel.addEventListener("change", render);
     document.getElementById("mapCircuitSelect").addEventListener("change", (e) => renderCircuit(e.target.value));
+    const nearMeBtn = document.getElementById("nearMeMapBtn");
+    if (nearMeBtn) {
+      nearMeBtn.addEventListener("click", async () => {
+        const saved = window.IPLocation && window.IPLocation.get();
+        if (saved) {
+          applyUserFocus(saved, true);
+          return;
+        }
+        if (window.IPLocation) {
+          try {
+            const loc = await window.IPLocation.useGPS();
+            applyUserFocus(loc, true);
+          } catch (_) {
+            window.IPLocation.openModal();
+          }
+        }
+      });
+    }
+    window.addEventListener("ip:location-updated", (e) => applyUserFocus(e.detail, Boolean(e.detail)));
+    if (window.IPLocation && window.IPLocation.get()) {
+      userLoc = window.IPLocation.get();
+    }
   })();
 </script>

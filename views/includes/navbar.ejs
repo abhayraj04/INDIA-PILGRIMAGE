@@ -47,6 +47,10 @@
     </nav>
 
     <div class="ip-nav-actions">
+      <button type="button" class="ip-loc-trigger" data-loc-btn onclick="window.IPLocation && window.IPLocation.openModal()" aria-label="Set your preferred city or GPS location" title="Choose your city or use GPS location">
+        <i class="bi bi-geo-alt-fill" style="color:var(--gold-bright);"></i>
+        <span data-loc-label>Set City</span>
+      </button>
       <% if (currUser) { %>
         <a href="/dashboard" class="btn-ip btn-ip-gold btn-ip-sm">
           <i class="bi bi-person-circle"></i> Dashboard

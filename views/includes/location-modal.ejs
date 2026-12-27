@@ -1,0 +1,154 @@
+<!-- Global Preferred City & GPS Location Selector Modal -->
+<div id="ipLocationModal" class="ip-loc-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ipLocModalTitle">
+  <div class="ip-loc-dialog">
+    <div class="ip-loc-head">
+      <div>
+        <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold-bright);font-weight:700;">Personalize Your Journey</span>
+        <h2 id="ipLocModalTitle" style="margin:2px 0 0;font-size:1.55rem;color:#FFF8E7;font-family:var(--font-display);">Choose Your Starting Location</h2>
+      </div>
+      <button type="button" id="ipLocCloseBtn" class="ip-loc-close" aria-label="Close location picker">&times;</button>
+    </div>
+
+    <div class="ip-loc-body">
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--ink-muted);">
+        Pick any Indian city or detect your current GPS position. Distances, homepage suggestions, map focus, AI recommendations, and budget estimates update automatically.
+      </p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" id="ipLocGpsBtn" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;min-width:190px;">
+          <i class="bi bi-crosshair"></i> Use My Current GPS Location
+        </button>
+        <button type="button" id="ipLocClearBtn" class="btn-ip btn-ip-outline btn-ip-sm">
+          Clear
+        </button>
+      </div>
+
+      <div id="ipLocStatus" style="min-height:18px;font-size:0.8rem;color:var(--saffron);margin-bottom:10px;font-weight:600;" aria-live="polite"></div>
+
+      <div class="ip-field" style="margin-bottom:12px;">
+        <label for="ipLocSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Search Indian city</label>
+        <input type="search" id="ipLocSearch" class="ip-input" placeholder="Search city or state (e.g., Jaipur, Kochi, Kolkata, Nagpur)..." autocomplete="off">
+      </div>
+
+      <div id="ipLocCityGrid" class="ip-loc-city-grid" aria-label="Select preferred Indian city"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ip-loc-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 248, 231, 0.11);
+    color: #FFF8E7;
+    border: 1px solid rgba(228, 195, 92, 0.42);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 145px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .ip-loc-trigger:hover, .ip-loc-trigger.has-location {
+    background: rgba(228, 195, 92, 0.2);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+  .ip-loc-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ip-loc-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 8, 10, 0.65);
+    backdrop-filter: blur(5px);
+    z-index: 10500;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .ip-loc-modal.open { display: flex; }
+  .ip-loc-dialog {
+    width: 100%;
+    max-width: 580px;
+    max-height: calc(100vh - 36px);
+    background: var(--ivory-soft, #FCFBF7);
+    border: 1.5px solid var(--gold, #C9A227);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(24, 6, 8, 0.42);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ip-loc-head {
+    background: linear-gradient(135deg, #330C10, #681D24);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(228, 195, 92, 0.4);
+  }
+  .ip-loc-close {
+    background: none;
+    border: none;
+    color: #FFF8E7;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .ip-loc-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+  }
+  .ip-loc-city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .ip-loc-city {
+    text-align: left;
+    background: #FFFFFF;
+    border: 1px solid var(--border, #E2D5C2);
+    border-radius: 12px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  }
+  .ip-loc-city strong { display: block; font-size: 0.86rem; color: var(--maroon, #4A1419); }
+  .ip-loc-city small { display: block; font-size: 0.72rem; color: var(--ink-muted, #6B5D52); }
+  .ip-loc-city:hover { border-color: var(--saffron, #C85A17); background: var(--cream, #F2EAE0); transform: translateY(-1px); }
+  .ip-loc-city.active { border-color: var(--maroon, #4A1419); background: #4A1419; }
+  .ip-loc-city.active strong { color: #E4C35C; }
+  .ip-loc-city.active small { color: rgba(255,248,231,0.82); }
+  .ip-dist-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--maroon, #4A1419);
+    background: rgba(201, 162, 39, 0.18);
+    border: 1px solid rgba(201, 162, 39, 0.45);
+    border-radius: 999px;
+    padding: 2px 9px;
+    margin-bottom: 6px;
+  }
+  @media (max-width: 600px) {
+    .ip-loc-trigger { padding: 5px 9px; max-width: 108px; font-size: 0.73rem; }
+    .ip-loc-city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  window.IP_CITIES = <%- JSON.stringify(typeof indianCities !== "undefined" ? indianCities : []) %>;
+</script>

@@ -164,7 +164,7 @@
             "Content-Type": "application/json",
             "X-CSRF-Token": window.IP_CSRF_TOKEN || ""
           },
-          body: JSON.stringify({ message: text, history: history.slice(-6) })
+          body: JSON.stringify({ message: text, history: history.slice(-6), userLocation: window.IPLocation ? window.IPLocation.get() : null })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Request failed");

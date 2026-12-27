@@ -19,6 +19,8 @@ const {
 } = require("../data/catalog");
 const { RELIGIONS, getReligionBySlug, getReligionByName } = require("../data/religions");
 const { CIRCUITS, getCircuitBySlug } = require("../data/circuits");
+const { haversineKm } = require("../data/cities");
+const ROAD_FACTOR = 1.28;
 
 function isDbConnected() {
     return mongoose.connection.readyState === 1;
@@ -147,11 +149,29 @@ async function filterListings(options = {}) {
         region = "",
         sort = "featured",
         featuredOnly = false,
+        lat = null,
+        lng = null,
         page = 1,
         limit = 24
     } = options;
 
     let items = await getAllListings();
+
+    const userLat = lat !== null && lat !== "" && !Number.isNaN(Number(lat)) ? Number(lat) : null;
+    const userLng = lng !== null && lng !== "" && !Number.isNaN(Number(lng)) ? Number(lng) : null;
+    const hasCoords = userLat !== null && userLng !== null && Math.abs(userLat) <= 90 && Math.abs(userLng) <= 180;
+    if (hasCoords) {
+        items = items.map(i => {
+            const c = i.coordinates || {};
+            if (typeof c.lat !== "number" || typeof c.lng !== "number") return i;
+            const straight = haversineKm(userLat, userLng, c.lat, c.lng);
+            return {
+                ...i,
+                distanceFromUserKm: Math.round(straight),
+                roadEstimateKm: Math.max(1, Math.round(straight * ROAD_FACTOR))
+            };
+        });
+    }
 
     if (featuredOnly) {
         items = items.filter(i => i.featured);
@@ -207,8 +227,19 @@ async function filterListings(options = {}) {
         case "state":
             items = [...items].sort((a, b) => (a.state || "").localeCompare(b.state || "") || a.title.localeCompare(b.title));
             break;
+        case "nearest":
+            if (hasCoords) {
+                items = [...items].sort((a, b) => (a.distanceFromUserKm ?? 99999) - (b.distanceFromUserKm ?? 99999));
+            } else {
+                items = [...items].sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));
+            }
+            break;
         case "distance-asc":
-            items = [...items].sort((a, b) => (Number(a.distance) || 9999) - (Number(b.distance) || 9999));
+            if (hasCoords) {
+                items = [...items].sort((a, b) => (a.distanceFromUserKm ?? 99999) - (b.distanceFromUserKm ?? 99999));
+            } else {
+                items = [...items].sort((a, b) => (Number(a.distance) || 9999) - (Number(b.distance) || 9999));
+            }
             break;
         case "recent":
             items = [...items].reverse();
@@ -270,6 +301,27 @@ async function getRelatedListings(listing, limit = 4) {
     return sameRelOrState.slice(0, limit);
 }
 
+async function getNearbyListings(lat, lng, options = {}) {
+    const userLat = Number(lat);
+    const userLng = Number(lng);
+    if (Number.isNaN(userLat) || Number.isNaN(userLng) || Math.abs(userLat) > 90 || Math.abs(userLng) > 180) {
+        return [];
+    }
+    const { religion = "", limit = 12, maxKm = null } = options;
+    const result = await filterListings({
+        religion,
+        lat: userLat,
+        lng: userLng,
+        sort: "nearest",
+        limit: "all"
+    });
+    let list = result.allFiltered.filter(i => typeof i.distanceFromUserKm === "number");
+    if (maxKm && Number(maxKm) > 0) {
+        list = list.filter(i => i.distanceFromUserKm <= Number(maxKm));
+    }
+    return list.slice(0, Math.max(1, Math.min(100, Number(limit) || 12)));
+}
+
 async function getDataDiagnostics() {
     const all = await getAllListings();
     return {
@@ -289,6 +341,7 @@ module.exports = {
     filterListings,
     getBalancedFeatured,
     getRelatedListings,
+    getNearbyListings,
     getDataDiagnostics,
     getReligionCounts,
     getStateCounts,

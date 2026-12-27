@@ -18,8 +18,19 @@
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
           <div class="ip-field">
-            <label for="originCity">Starting Location</label>
-            <input type="text" id="originCity" class="ip-input" placeholder="e.g., Delhi, Mumbai, Bengaluru" value="New Delhi">
+            <label for="originCitySelect">Starting Location (42 Cities or GPS)</label>
+            <div style="display:flex;gap:8px;">
+              <select id="originCitySelect" class="ip-select" style="flex:1;">
+                <option value="">— Select Starting City —</option>
+                <% (typeof indianCities !== 'undefined' ? indianCities : []).forEach(c => { %>
+                  <option value="<%= c.name %>" data-lat="<%= c.lat %>" data-lng="<%= c.lng %>" data-state="<%= c.state %>"><%= c.name %> (<%= c.state %>)</option>
+                <% }) %>
+              </select>
+              <button type="button" id="budgetGpsBtn" class="btn-ip btn-ip-outline btn-ip-sm" title="Use my current GPS location" aria-label="Use my current GPS location">
+                <i class="bi bi-crosshair"></i>
+              </button>
+            </div>
+            <input type="hidden" id="originCity" value="">
           </div>
 
           <div class="ip-field">
@@ -45,9 +56,11 @@
                   data-title="<%= place.title %>"
                   data-religion="<%= place.religion %>"
                   data-slug="<%= place.slug %>"
+                  data-lat="<%= place.coordinates ? place.coordinates.lat : '' %>"
+                  data-lng="<%= place.coordinates ? place.coordinates.lng : '' %>"
                   <%= selectedPlace && (place.slug === selectedPlace || place.title.toLowerCase().includes(selectedPlace.toLowerCase())) ? 'selected' : '' %>
                 >
-                  <%= place.faithIcon %> <%= place.title %> — <%= place.state %> (~<%= place.distance || 500 %> km)
+                  <%= place.faithIcon %> <%= place.title %> — <%= place.state %>
                 </option>
               <% }) %>
             </select>
@@ -198,8 +211,78 @@
     const miscPercentEl = document.getElementById("miscPercent");
     const form = document.getElementById("budgetForm");
     const saveBtn = document.getElementById("saveBudgetBtn");
+    const originSel = document.getElementById("originCitySelect");
+    const originHidden = document.getElementById("originCity");
+    const budgetGpsBtn = document.getElementById("budgetGpsBtn");
 
     let lastEstimate = null;
+    let activeOriginCoords = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    function syncOriginFromGlobal(loc) {
+      if (!loc) return;
+      activeOriginCoords = { lat: loc.lat, lng: loc.lng };
+      originHidden.value = loc.city;
+      const match = Array.from(originSel.options).find(o => o.value === loc.city);
+      if (match) originSel.value = loc.city;
+      else {
+        let gpsOpt = originSel.querySelector('option[data-gps="1"]');
+        if (!gpsOpt) {
+          gpsOpt = document.createElement("option");
+          gpsOpt.dataset.gps = "1";
+          originSel.insertBefore(gpsOpt, originSel.options[1] || null);
+        }
+        gpsOpt.value = loc.city;
+        gpsOpt.dataset.lat = loc.lat;
+        gpsOpt.dataset.lng = loc.lng;
+        gpsOpt.textContent = `📍 ${loc.city}${loc.source === "gps" ? " (Current GPS)" : ""}`;
+        originSel.value = loc.city;
+      }
+      calculate();
+    }
+
+    originSel.addEventListener("change", () => {
+      const opt = originSel.selectedOptions[0];
+      if (!opt || !opt.value) {
+        activeOriginCoords = null;
+        originHidden.value = "";
+        calculate();
+        return;
+      }
+      const lat = Number(opt.dataset.lat);
+      const lng = Number(opt.dataset.lng);
+      originHidden.value = opt.value;
+      activeOriginCoords = !Number.isNaN(lat) && !Number.isNaN(lng) ? { lat, lng } : null;
+      if (activeOriginCoords && window.IPLocation && !opt.dataset.gps) {
+        window.IPLocation.set({ city: opt.value, state: opt.dataset.state || "", lat, lng, source: "manual" });
+      }
+      calculate();
+    });
+
+    if (budgetGpsBtn) {
+      budgetGpsBtn.addEventListener("click", async () => {
+        if (!window.IPLocation) return;
+        budgetGpsBtn.disabled = true;
+        try {
+          const loc = await window.IPLocation.useGPS();
+          syncOriginFromGlobal(loc);
+        } catch (err) {
+          alert(err.message || "Could not detect GPS location.");
+        } finally {
+          budgetGpsBtn.disabled = false;
+        }
+      });
+    }
+    window.addEventListener("ip:location-updated", (e) => {
+      if (e.detail) syncOriginFromGlobal(e.detail);
+    });
 
     function fmt(n) {
       return "₹" + Math.round(n).toLocaleString("en-IN");
@@ -232,11 +315,18 @@
       const activeOpt = isCircuit ? circuitSelect.selectedOptions[0] : placeSelect.selectedOptions[0];
       const title = activeOpt ? activeOpt.dataset.title : "India Pilgrimage";
       const religion = activeOpt ? activeOpt.dataset.religion : "Multi-Faith";
-      const baseDistance = Number(activeOpt ? activeOpt.value : 500) || 500;
+      let baseDistance = Number(activeOpt ? activeOpt.value : 500) || 500;
+      if (!isCircuit && activeOriginCoords && activeOpt && activeOpt.dataset.lat && activeOpt.dataset.lng) {
+        const dLat = Number(activeOpt.dataset.lat);
+        const dLng = Number(activeOpt.dataset.lng);
+        if (!Number.isNaN(dLat) && !Number.isNaN(dLng)) {
+          baseDistance = Math.max(10, Math.round(haversineKm(activeOriginCoords.lat, activeOriginCoords.lng, dLat, dLng) * 1.28));
+        }
+      }
       const distance = Math.max(10, Number(distanceOverride.value) || baseDistance);
       const days = Math.max(1, Math.min(30, Number(daysInput.value) || 3));
       const travelers = Math.max(1, Math.min(40, Number(travelersInput.value) || 2));
-      const origin = (document.getElementById("originCity").value || "Home").trim();
+      const origin = (originHidden.value || originSel.value || "Your City").trim();
       const mode = travelModeEl.value;
       const stayType = stayTypeEl.value;
       const foodType = foodTypeEl.value;
@@ -267,7 +357,7 @@
       const perPerson = total / travelers;
 
       document.getElementById("resTitle").textContent = title;
-      document.getElementById("resSubtitle").textContent = `${origin} → ${title} · ${days} day(s) · ${travelers} traveller(s) · ${mode}`;
+      document.getElementById("resSubtitle").textContent = `${origin} → ${title} (~${Math.round(distance).toLocaleString("en-IN")} km${isCircuit ? " circuit" : " one-way"}) · ${days} day(s) · ${travelers} traveller(s) · ${mode}`;
       document.getElementById("resTotal").textContent = fmt(total);
       document.getElementById("resPerPerson").textContent = `${fmt(perPerson)} per traveller`;
       document.getElementById("resTransport").textContent = fmt(transportCost);
@@ -330,6 +420,10 @@
 
     // Run initial calculation immediately so page is rich on load
     syncTripMode();
-    calculate();
+    if (window.IPLocation && window.IPLocation.get()) {
+      syncOriginFromGlobal(window.IPLocation.get());
+    } else {
+      calculate();
+    }
   })();
 </script>

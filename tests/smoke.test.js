@@ -255,7 +255,7 @@ async function runTests() {
             assert.strictEqual(allRes.status, 200);
             const allJson = JSON.parse(allRes.body);
             assert.strictEqual(allJson.items.length, stats.totalUnique);
-            assert.strictEqual(stats.totalUnique, 500, `Expected exactly 500 unique places, got ${stats.totalUnique}`);
+            assert.strictEqual(stats.totalUnique, 693, `Expected exactly 693 unique places, got ${stats.totalUnique}`);
 
             // Exhaustive pagination walk: verify zero skipped or duplicate records across all pages
             const seenSlugs = new Set();
@@ -268,7 +268,7 @@ async function runTests() {
                 pg.items.forEach(item => seenSlugs.add(item.slug));
                 p++;
             } while (p <= tp);
-            assert.strictEqual(seenSlugs.size, 500, `Pagination walk returned ${seenSlugs.size} unique slugs instead of 500`);
+            assert.strictEqual(seenSlugs.size, stats.totalUnique, `Pagination walk returned ${seenSlugs.size} unique slugs instead of ${stats.totalUnique}`);
 
             // Recently added sort works
             const recRes = await request(server, "/listings?sort=recent");
@@ -308,6 +308,62 @@ async function runTests() {
             // Recovered authentic photo loads
             const imgRes = await request(server, "/photo/legacy/gir-temples.png");
             assert.strictEqual(imgRes.status, 200);
+        });
+
+        await test("Location-aware API: /api/nearby, sort=nearest, and AI userLocation near-me", async () => {
+            // Invalid coords -> 400
+            const bad = await request(server, "/api/nearby?lat=abc&lng=72.8");
+            assert.strictEqual(bad.status, 400);
+
+            // Mumbai proximity -> should return Maharashtra sites within short distance, sorted ascending
+            const mumbaiRes = await request(server, "/api/nearby?lat=19.076&lng=72.8777&limit=6");
+            assert.strictEqual(mumbaiRes.status, 200);
+            const mumbai = JSON.parse(mumbaiRes.body);
+            assert.strictEqual(mumbai.success, true);
+            assert.strictEqual(mumbai.items.length, 6);
+            assert.ok(mumbai.items[0].state === "Maharashtra", `Closest to Mumbai should be in Maharashtra, got ${mumbai.items[0].state}`);
+            for (let i = 1; i < mumbai.items.length; i++) {
+                assert.ok(mumbai.items[i].distanceFromUserKm >= mumbai.items[i - 1].distanceFromUserKm, "Nearby items must be sorted ascending");
+            }
+
+            // Kochi Christian filter -> should return Kerala churches near Kochi
+            const kochiRes = await request(server, "/api/nearby?lat=9.9312&lng=76.2673&religion=christianity&limit=4");
+            assert.strictEqual(kochiRes.status, 200);
+            const kochi = JSON.parse(kochiRes.body);
+            assert.ok(kochi.items.every(x => x.religion === "Christianity" && x.state === "Kerala"));
+
+            // Explorer sort=nearest returns distanceFromUserKm
+            const sortRes = await request(server, "/api/listings?sort=nearest&lat=19.076&lng=72.8777&limit=5");
+            assert.strictEqual(sortRes.status, 200);
+            const sortJson = JSON.parse(sortRes.body);
+            assert.ok(typeof sortJson.items[0].roadEstimateKm === "number" && sortJson.items[0].roadEstimateKm < 60);
+
+            // AI near-me query adapts dynamically to Kochi
+            const aiPage = await request(server, "/ai-guide");
+            const { cookie, csrf } = extractCookieAndCsrf(aiPage);
+            const aiNear = await request(server, "/api/ai-chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Cookie": cookie, "X-CSRF-Token": csrf },
+                body: JSON.stringify({
+                    message: "Which sacred places are near me?",
+                    userLocation: { city: "Kochi", state: "Kerala", lat: 9.9312, lng: 76.2673 }
+                })
+            });
+            assert.strictEqual(aiNear.status, 200);
+            const aiData = JSON.parse(aiNear.body);
+            assert.ok(aiData.reply.includes("Kochi"), "AI reply should reference user's chosen city Kochi");
+            assert.ok(aiData.reply.includes("Kerala"), "AI reply should return Kerala destinations near Kochi");
+
+            // Location picker modal and Nearest sort present in HTML
+            const home = await request(server, "/");
+            assert.ok(home.body.includes("ipLocationModal"));
+            assert.ok(home.body.includes("nearYouSection"));
+            const budget = await request(server, "/budget");
+            assert.ok(budget.body.includes('id="originCity" value=""'), "Budget hidden origin should start empty (no New Delhi lock-in)");
+            assert.ok(budget.body.includes("originCitySelect"));
+            const listings = await request(server, "/listings");
+            assert.ok(listings.body.includes("Nearest to Me"));
+            assert.ok(listings.body.includes("ip-dist-badge"));
         });
 
         await test("404 handler returns branded 404 page and JSON 404 for API", async () => {

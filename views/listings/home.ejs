@@ -41,6 +41,7 @@
       <a href="/listings" class="btn-ip btn-ip-gold"><i class="bi bi-grid-3x3-gap"></i> Explore Destinations</a>
       <a href="/religions" class="btn-ip btn-ip-outline-light"><i class="bi bi-compass"></i> Explore Religions</a>
       <a href="/maps" class="btn-ip btn-ip-outline-light"><i class="bi bi-map"></i> Interactive Map</a>
+      <button type="button" class="btn-ip btn-ip-outline-light" onclick="window.IPLocation && window.IPLocation.openModal()"><i class="bi bi-crosshair"></i> Near <span data-loc-label>My City</span></button>
     </div>
 
     <div class="ip-hero-stats" aria-label="Platform highlights">
@@ -59,6 +60,40 @@
       <div class="ip-hero-stat">
         <strong data-ip-count="7">7</strong>
         <span>Curated Circuits</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEAR YOU (DYNAMIC LOCATION-AWARE DISCOVERY) ================= -->
+<section class="ip-section ip-section-cream" id="nearYouSection">
+  <div class="ip-container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+      <div>
+        <span class="ip-eyebrow"><i class="bi bi-geo-alt-fill"></i> Personalized to Your Location</span>
+        <h2 class="ip-section-title" style="margin-bottom:6px;text-align:left;" id="nearYouTitle">Sacred Places Near You</h2>
+        <p style="margin:0;color:var(--ink-muted);max-width:580px;" id="nearYouSub">
+          Choose any Indian city or enable GPS to discover the closest multi-faith destinations, real road distances, and tailored budgets — never locked to one city.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-ip btn-ip-maroon btn-ip-sm" onclick="window.IPLocation && window.IPLocation.useGPS().catch(function(){ window.IPLocation.openModal(); })">
+          <i class="bi bi-crosshair"></i> Use Current GPS
+        </button>
+        <button type="button" class="btn-ip btn-ip-outline btn-ip-sm" onclick="window.IPLocation && window.IPLocation.openModal()">
+          <i class="bi bi-geo-alt"></i> <span data-loc-label>Set City</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="nearYouGrid" class="ip-grid-places">
+      <div class="ip-panel" style="grid-column:1/-1;text-align:center;padding:34px 20px;">
+        <p style="margin:0 0 14px;color:var(--ink-muted);font-size:0.95rem;">
+          Pick your preferred city (Mumbai, Jaipur, Kochi, Kolkata, Bengaluru, Lucknow, Guwahati &amp; 35+ more) or tap <strong>Use Current GPS</strong> to see closest sacred sites across all ten religions.
+        </p>
+        <button type="button" class="btn-ip btn-ip-gold btn-ip-sm" onclick="window.IPLocation && window.IPLocation.openModal()">
+          <i class="bi bi-compass"></i> Choose My Preferred City
+        </button>
       </div>
     </div>
   </div>
@@ -486,5 +521,61 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".ip-search-wrap")) box.classList.remove("open");
     });
+
+    // Dynamic "Near You" loader synced with window.IPLocation
+    const nearTitle = document.getElementById("nearYouTitle");
+    const nearSub = document.getElementById("nearYouSub");
+    const nearGrid = document.getElementById("nearYouGrid");
+
+    async function loadNearby(loc) {
+      if (!nearGrid) return;
+      if (!loc) {
+        if (nearTitle) nearTitle.textContent = "Sacred Places Near You";
+        if (nearSub) nearSub.textContent = "Choose any Indian city or enable GPS to discover the closest multi-faith destinations, real road distances, and tailored budgets — never locked to one city.";
+        nearGrid.innerHTML = `<div class="ip-panel" style="grid-column:1/-1;text-align:center;padding:34px 20px;">
+          <p style="margin:0 0 14px;color:var(--ink-muted);font-size:0.95rem;">Pick your preferred city (Mumbai, Jaipur, Kochi, Kolkata, Bengaluru, Lucknow, Guwahati &amp; 35+ more) or tap <strong>Use Current GPS</strong> to see closest sacred sites across all ten religions.</p>
+          <button type="button" class="btn-ip btn-ip-gold btn-ip-sm" onclick="window.IPLocation && window.IPLocation.openModal()"><i class="bi bi-compass"></i> Choose My Preferred City</button>
+        </div>`;
+        return;
+      }
+      if (nearTitle) nearTitle.textContent = `Closest Sacred Places to ${loc.city}`;
+      if (nearSub) nearSub.textContent = `Showing nearest verified multi-religion sites by approximate highway distance from ${loc.city}${loc.source === "gps" ? " (current GPS)" : ""}.`;
+      nearGrid.innerHTML = `<div class="ip-panel" style="grid-column:1/-1;text-align:center;padding:24px;color:var(--ink-muted);">Finding closest sacred places to ${esc(loc.city)}...</div>`;
+      try {
+        const res = await fetch(`/api/nearby?lat=${encodeURIComponent(loc.lat)}&lng=${encodeURIComponent(loc.lng)}&limit=8`);
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) throw new Error("No nearby results");
+        nearGrid.innerHTML = items.map(p => `
+          <article class="ip-place-card">
+            <div class="ip-place-img-wrap" style="height:175px;">
+              <a href="/listings/${encodeURIComponent(p.slug)}"><img src="${esc(p.image)}" alt="${esc(p.title)} in ${esc(p.state)}" loading="lazy"></a>
+              <span class="ip-faith-pill">${esc(p.icon)} ${esc(p.religion)}</span>
+            </div>
+            <div class="ip-place-body">
+              <div class="ip-dist-badge"><i class="bi bi-geo-alt-fill"></i> ~${Number(p.roadEstimateKm).toLocaleString("en-IN")} km from ${esc(loc.city)}</div>
+              <div class="ip-place-meta">${esc(p.city && p.city !== p.state ? p.city + ", " : "")}${esc(p.state)}</div>
+              <h3 class="ip-place-title" style="font-size:1.25rem;"><a href="/listings/${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h3>
+              <p class="ip-place-desc">${esc(p.description)}</p>
+              <div class="ip-place-footer">
+                <a href="/listings/${encodeURIComponent(p.slug)}" class="btn-ip btn-ip-maroon btn-ip-sm" style="flex:1;">View Guide</a>
+                <a href="/budget?place=${encodeURIComponent(p.slug)}" class="btn-ip btn-ip-outline btn-ip-sm" title="Plan budget from ${esc(loc.city)}"><i class="bi bi-calculator"></i></a>
+              </div>
+            </div>
+          </article>
+        `).join("") + `<div style="grid-column:1/-1;text-align:center;margin-top:8px;">
+          <a href="/listings?sort=nearest&lat=${encodeURIComponent(loc.lat)}&lng=${encodeURIComponent(loc.lng)}" class="btn-ip btn-ip-outline btn-ip-sm">See All Destinations Sorted Nearest to ${esc(loc.city)} →</a>
+        </div>`;
+      } catch (_) {
+        nearGrid.innerHTML = `<div class="ip-panel" style="grid-column:1/-1;text-align:center;padding:24px;color:var(--ink-muted);">Could not load nearby sites right now. Try opening the <a href="/maps">Interactive Map</a>.</div>`;
+      }
+    }
+
+    window.addEventListener("ip:location-updated", (e) => loadNearby(e.detail));
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => { if (window.IPLocation && window.IPLocation.get()) loadNearby(window.IPLocation.get()); });
+    } else if (window.IPLocation && window.IPLocation.get()) {
+      loadNearby(window.IPLocation.get());
+    }
   })();
 </script>
