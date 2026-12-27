@@ -151,15 +151,15 @@
 <section class="ip-section ip-section-cream">
   <div class="ip-container">
     <div class="ip-section-header">
-      <span class="ip-eyebrow">Balanced Across Traditions</span>
+      <span class="ip-eyebrow">Balanced Across All Ten Traditions</span>
       <h2 class="ip-section-title">Featured Sacred Destinations</h2>
       <p class="ip-section-lead">
-        A representative selection showcasing landmark shrines, dargahs, gurdwaras, basilicas, stupas, marble tirthas, and interfaith sanctuaries.
+        One flagship destination from every single tradition — Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Zoroastrianism, Judaism, Bahá'í Faith, and Interfaith heritage.
       </p>
       <div class="ip-divider-ornament" aria-hidden="true">✦</div>
     </div>
 
-    <div class="ip-grid-places">
+    <div class="ip-grid-places ip-grid-featured-10">
       <% featuredPlaces.forEach(place => { %>
         <% const isSaved = currUser && (currUser.savedDestinations || []).includes(place.slug); %>
         <article class="ip-place-card">
@@ -191,8 +191,46 @@
   </div>
 </section>
 
-<!-- ================= POPULAR PILGRIMAGE CIRCUITS ================= -->
+<!-- ================= ONE CITY, MANY FAITHS SPOTLIGHT ================= -->
+<% if (typeof unityCities !== 'undefined' && unityCities.length > 0) { %>
 <section class="ip-section">
+  <div class="ip-container">
+    <div class="ip-section-header">
+      <span class="ip-eyebrow">AIKYA · Shared Sacred Geography</span>
+      <h2 class="ip-section-title">One City, Many Faiths</h2>
+      <p class="ip-section-lead">Indian cities where temples, mosques, gurdwaras, churches, monasteries, Jain tirthas, fire temples, synagogues, and Bahá'í centres stand side-by-side.</p>
+      <div class="ip-divider-ornament" aria-hidden="true">✦</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:18px;">
+      <% unityCities.forEach(c => { %>
+        <div class="ip-panel" style="padding:18px;display:flex;flex-direction:column;gap:10px;border-radius:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <strong style="font-family:var(--font-display);font-size:1.5rem;color:var(--maroon);"><%= c.city %></strong>
+            <span class="ip-chip" style="font-size:0.72rem;"><%= c.faithCount %> Faiths · <%= c.siteCount %> Sites</span>
+          </div>
+          <div style="display:flex;height:6px;border-radius:999px;overflow:hidden;gap:2px;" aria-hidden="true">
+            <% c.faiths.forEach(f => { %><span style="flex:1;background:<%= f.accent %>;"></span><% }) %>
+          </div>
+          <div style="font-size:0.8rem;color:var(--ink-muted);">
+            <%= c.faiths.map(f => f.name.split(' ')[0]).join(' · ') %>
+          </div>
+          <a href="/planner?stops=<%= encodeURIComponent(c.balancedStops.join(',')) %>" class="btn-ip btn-ip-outline btn-ip-sm" style="margin-top:auto;">
+            Build <%= c.city %> Interfaith Walk →
+          </a>
+        </div>
+      <% }) %>
+    </div>
+
+    <div style="text-align:center;margin-top:28px;">
+      <a href="/unity" class="btn-ip btn-ip-maroon btn-ip-sm">Explore All Shared Multi-Faith Cities <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ================= POPULAR PILGRIMAGE CIRCUITS ================= -->
+<section class="ip-section ip-section-cream">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Multi-Stop Sacred Routes</span>
@@ -234,7 +272,7 @@
 </section>
 
 <!-- ================= EXPLORE BY STATE (REAL DATABASE COUNTS) ================= -->
-<section class="ip-section ip-section-cream">
+<section class="ip-section">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Regional Sacred Geography</span>
@@ -263,7 +301,7 @@
 
 <!-- ================= HIDDEN SPIRITUAL & HISTORICAL GEMS ================= -->
 <% if (typeof hiddenGems !== 'undefined' && hiddenGems.length > 0) { %>
-<section class="ip-section">
+<section class="ip-section ip-section-cream">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Quiet Sanctuaries · Historic Craft</span>
@@ -296,7 +334,7 @@
 
 <!-- ================= RECENTLY ADDED DESTINATIONS ================= -->
 <% if (typeof recentlyAdded !== 'undefined' && recentlyAdded.length > 0) { %>
-<section class="ip-section ip-section-cream">
+<section class="ip-section">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Newly Curated</span>
@@ -321,7 +359,7 @@
 <% } %>
 
 <!-- ================= AI & BUDGET SPOTLIGHT ================= -->
-<section class="ip-section">
+<section class="ip-section ip-section-cream">
   <div class="ip-container">
     <div class="ip-feature-split">
       <div class="ip-spotlight-card ip-spotlight-dark">
@@ -356,7 +394,7 @@
 </section>
 
 <!-- ================= CULTURAL HERITAGE HIGHLIGHTS ================= -->
-<section class="ip-section ip-section-cream">
+<section class="ip-section">
   <div class="ip-container">
     <div class="ip-section-header">
       <span class="ip-eyebrow">Living Customs &amp; Mutual Respect</span>

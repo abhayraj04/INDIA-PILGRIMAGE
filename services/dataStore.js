@@ -330,8 +330,53 @@ async function getDataDiagnostics() {
         totalUnique: all.length,
         byReligion: getReligionCounts(all),
         byState: getStateCounts(all),
-        byCategory: getCategoryCounts(all)
+        byCategory: getCategoryCounts(all),
+        multiFaithCitiesCount: getMultiFaithCities(all, 3).length
     };
+}
+
+// Computes real Indian cities hosting sacred destinations across multiple distinct religions
+function getMultiFaithCities(items, minFaiths = 3) {
+    const map = new Map();
+    for (const item of items || []) {
+        let city = String(item.city || "").trim();
+        if (!city || city === "India" || city.toLowerCase() === String(item.state || "").toLowerCase()) continue;
+        city = city.split("/")[0].trim();
+        if (/^(new|old)\s+delhi$/i.test(city)) city = "Delhi";
+        if (!map.has(city)) {
+            map.set(city, { city, state: item.state, faithsMap: new Map(), items: [] });
+        }
+        const entry = map.get(city);
+        if (!entry.faithsMap.has(item.religion)) {
+            entry.faithsMap.set(item.religion, {
+                name: item.religion,
+                icon: item.faithIcon || "🕊️",
+                accent: item.accent || "#123528",
+                slug: item.religionSlug || "",
+                sampleSlug: item.slug,
+                sampleTitle: item.title
+            });
+        }
+        entry.items.push(item);
+    }
+    return [...map.values()]
+        .filter(e => e.faithsMap.size >= minFaiths)
+        .map(e => {
+            const faiths = [...e.faithsMap.values()];
+            // One representative destination per distinct religion for a balanced multi-faith day route
+            const balancedStops = faiths.slice(0, 6).map(f => f.sampleSlug).filter(Boolean);
+            return {
+                city: e.city,
+                state: e.state,
+                faithCount: faiths.length,
+                siteCount: e.items.length,
+                faiths,
+                balancedStops,
+                heroImage: (e.items.find(x => x.featured) || e.items[0]).image,
+                items: e.items
+            };
+        })
+        .sort((a, b) => b.faithCount - a.faithCount || b.siteCount - a.siteCount);
 }
 
 module.exports = {
@@ -342,6 +387,7 @@ module.exports = {
     getBalancedFeatured,
     getRelatedListings,
     getNearbyListings,
+    getMultiFaithCities,
     getDataDiagnostics,
     getReligionCounts,
     getStateCounts,

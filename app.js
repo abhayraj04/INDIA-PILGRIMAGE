@@ -34,6 +34,7 @@ const { INDIAN_CITIES } = require("./data/cities");
 const {
     getAllListings,
     getBalancedFeatured,
+    getMultiFaithCities,
     getDataDiagnostics,
     getReligionCounts,
     getStateCounts,
@@ -212,7 +213,7 @@ app.get("/sitemap.xml", async (req, res, next) => {
         const baseUrl = process.env.SITE_URL || `${req.protocol}://${req.get("host")}`;
         const listings = await getAllListings();
         const staticUrls = [
-            "/", "/listings", "/religions", "/circuits",
+            "/", "/listings", "/religions", "/circuits", "/unity",
             "/maps", "/planner", "/festivals", "/etiquette", "/ai-guide", "/budget"
         ];
         const urls = [
@@ -256,7 +257,8 @@ app.get("/", async (req, res, next) => {
             pageDescription: "One Land. Many Faiths. One Journey. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Zoroastrianism, Judaism, Bahá'í Faith, and Interfaith heritage across India.",
             religions: RELIGIONS,
             religionCounts: counts,
-            featuredPlaces: featured.slice(0, 8),
+            featuredPlaces: featured.slice(0, 10),
+            unityCities: getMultiFaithCities(all, 3).slice(0, 6),
             hiddenGems,
             recentlyAdded,
             topStates: stateCounts.slice(0, 12),
@@ -321,6 +323,22 @@ app.get("/etiquette", (req, res) => {
         pageDescription: "Practical, respectful visitor guidelines for temples, mosques, dargahs, gurdwaras, churches, monasteries, Jain tirthas, fire temples, synagogues, and the Lotus Temple.",
         religions: RELIGIONS
     });
+});
+
+// One City, Many Faiths — Real Multi-Faith Unity Hub
+app.get("/unity", async (req, res, next) => {
+    try {
+        const all = await getAllListings();
+        const cities = getMultiFaithCities(all, 3);
+        res.render("unity.ejs", {
+            pageTitle: "One City, Many Faiths — Shared Sacred Heritage | AIKYA",
+            pageDescription: "Explore Indian cities where temples, mosques, dargahs, gurdwaras, churches, monasteries, Jain tirthas, fire temples, synagogues, and Bahá'í centres stand side-by-side.",
+            cities,
+            totalPlaces: all.length
+        });
+    } catch (err) {
+        next(err);
+    }
 });
 
 // Mount Feature Routers

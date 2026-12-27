@@ -1507,13 +1507,17 @@ a:hover {
 
 /* Symmetric 5x2 Religion Grid on Wide Desktop */
 @media (min-width: 1200px) {
-  .ip-grid-religions {
+  .ip-grid-religions,
+  .ip-grid-featured-10 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
   }
   .ip-religion-body { padding: 16px; }
   .ip-religion-body h3 { font-size: 1.32rem; }
   .ip-religion-thumb { height: 145px; }
+  .ip-grid-featured-10 .ip-place-img-wrap { height: 155px; }
+  .ip-grid-featured-10 .ip-place-body { padding: 14px; }
+  .ip-grid-featured-10 .ip-place-title { font-size: 1.15rem; }
 }
 
 /* Proportional Multi-Faith Distribution Bar */

@@ -154,6 +154,7 @@ async function runTests() {
 
         await test("Maps, Festivals, Etiquette, Budget, AI Guide, Search, Auth pages return 200", async () => {
             const paths = [
+                "/unity",
                 "/maps",
                 "/planner",
                 "/festivals",
@@ -200,6 +201,7 @@ async function runTests() {
             assert.ok(sitemap.body.includes("/religions/judaism"));
             assert.ok(sitemap.body.includes("/religions/bahai"));
             assert.ok(sitemap.body.includes("/religions/interfaith"));
+            assert.ok(sitemap.body.includes("/unity"));
         });
 
         await test("Divya Yatra AI enforces CSRF when session exists and returns balanced answers", async () => {
@@ -373,6 +375,13 @@ async function runTests() {
             const home = await request(server, "/");
             assert.ok(home.body.includes("ipLocationModal"));
             assert.ok(home.body.includes("nearYouSection"));
+            assert.ok(home.body.includes("ip-grid-featured-10"), "Featured grid should include all 10 religions equally");
+            assert.ok(home.body.includes("One City, Many Faiths"));
+            const unity = await request(server, "/unity");
+            assert.strictEqual(unity.status, 200);
+            assert.ok(unity.body.includes("Mumbai") && unity.body.includes("Kolkata"));
+            const relIslam = await request(server, "/religions/islam");
+            assert.ok(relIslam.body.includes("Assalamu Alaikum"));
             const budget = await request(server, "/budget");
             assert.ok(budget.body.includes('id="originCity" value=""'), "Budget hidden origin should start empty (no New Delhi lock-in)");
             assert.ok(budget.body.includes("originCitySelect"));

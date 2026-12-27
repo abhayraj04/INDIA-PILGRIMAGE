@@ -25,7 +25,7 @@ for (const item of CATALOG) {
     }
 }
 
-console.log("=== INDIA PILGRIMAGE CATALOG VALIDATION ===");
+console.log("=== AIKYA CATALOG VALIDATION ===");
 console.log("Total unique destinations:", CATALOG.length);
 console.log("States / UTs:", getStateCounts().length);
 console.log("Categories:", getCategoryCounts().length);

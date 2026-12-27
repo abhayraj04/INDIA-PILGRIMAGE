@@ -1,7 +1,7 @@
 // public/sw.js
 // Lightweight PWA Service Worker for AIKYA.
 // Caches core shell assets for fast repeat loads and graceful offline fallback on mountain/highway networks.
-const CACHE_NAME = "aikya-shell-v5";
+const CACHE_NAME = "aikya-shell-v6";
 const SHELL_ASSETS = [
   "/assets/brand/aikya-wordmark-compact-light.svg",
   "/assets/brand/aikya-logo-primary-light.svg",
