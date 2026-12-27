@@ -1,5 +1,5 @@
 /* ==========================================================================
-   INDIA PILGRIMAGE — Premium Editorial Multi-Faith Design System
+   AIKYA — Premium Editorial Multi-Faith Design System
    Palette: Ivory, Cream, Deep Maroon, Saffron, Elegant Gold
    Typography: Cormorant Garamond (Display) + Plus Jakarta Sans (Body/UI)
    ========================================================================== */
@@ -7,23 +7,23 @@
 :root {
   --ivory: #FAF7F0;
   --ivory-soft: #FCFBF7;
-  --cream: #F2EAE0;
-  --cream-deep: #E7DAC8;
-  --maroon: #4A1419;
-  --maroon-mid: #681D24;
-  --maroon-dark: #330C10;
-  --saffron: #C85A17;
-  --saffron-light: #E88235;
-  --gold: #C9A227;
-  --gold-bright: #E4C35C;
-  --gold-soft: #F7EED1;
-  --ink: #221B17;
-  --ink-muted: #5F534A;
-  --border: #E2D5C2;
+  --cream: #F2ECE0;
+  --cream-deep: #E6DEC9;
+  --maroon: #123528;
+  --maroon-mid: #1B4A38;
+  --maroon-dark: #0B2219;
+  --saffron: #C46525;
+  --saffron-light: #DF8544;
+  --gold: #C59B27;
+  --gold-bright: #E2C15A;
+  --gold-soft: #F5ECD1;
+  --ink: #1E211E;
+  --ink-muted: #555D57;
+  --border: #DFD6C2;
   --white: #FFFFFF;
-  --shadow-sm: 0 4px 14px rgba(48, 18, 22, 0.06);
-  --shadow-md: 0 12px 30px rgba(48, 18, 22, 0.09);
-  --shadow-lg: 0 22px 48px rgba(48, 18, 22, 0.14);
+  --shadow-sm: 0 4px 14px rgba(14, 38, 28, 0.06);
+  --shadow-md: 0 12px 30px rgba(14, 38, 28, 0.09);
+  --shadow-lg: 0 22px 48px rgba(14, 38, 28, 0.14);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -99,10 +99,10 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 1200;
-  background: rgba(74, 20, 25, 0.97);
+  background: rgba(18, 53, 40, 0.97);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(201, 162, 39, 0.35);
-  box-shadow: 0 6px 24px rgba(26, 7, 9, 0.16);
+  border-bottom: 1px solid rgba(197, 155, 39, 0.35);
+  box-shadow: 0 6px 24px rgba(8, 24, 18, 0.16);
 }
 
 .ip-nav-inner {
@@ -140,7 +140,7 @@ a:hover {
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .ip-icon-action:hover {
-  background: rgba(228, 195, 92, 0.2);
+  background: rgba(226, 193, 90, 0.2);
   border-color: var(--gold-bright);
   color: var(--gold-bright);
 }
@@ -164,7 +164,7 @@ a:hover {
   justify-content: center;
   font-size: 1.15rem;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.35);
+  box-shadow: 0 4px 12px rgba(197, 155, 39, 0.35);
 }
 
 .ip-brand-text {
@@ -225,12 +225,12 @@ a:hover {
 
 .ip-nav-ai {
   color: var(--gold-bright) !important;
-  border: 1px solid rgba(228, 195, 92, 0.4) !important;
-  background: rgba(201, 162, 39, 0.12) !important;
+  border: 1px solid rgba(226, 193, 90, 0.4) !important;
+  background: rgba(197, 155, 39, 0.12) !important;
   font-weight: 600 !important;
 }
 .ip-nav-ai:hover {
-  background: rgba(201, 162, 39, 0.24) !important;
+  background: rgba(197, 155, 39, 0.24) !important;
 }
 
 /* Dropdown */
@@ -289,7 +289,7 @@ a:hover {
 .ip-mobile-toggle {
   display: none;
   background: rgba(255, 248, 231, 0.1);
-  border: 1px solid rgba(228, 195, 92, 0.4);
+  border: 1px solid rgba(226, 193, 90, 0.4);
   color: var(--gold-bright);
   border-radius: 9px;
   padding: 7px 11px;
@@ -321,16 +321,16 @@ a:hover {
 .btn-ip-gold {
   background: linear-gradient(135deg, var(--gold-bright), var(--gold));
   color: var(--maroon-dark);
-  box-shadow: 0 6px 18px rgba(201, 162, 39, 0.35);
+  box-shadow: 0 6px 18px rgba(197, 155, 39, 0.35);
 }
 .btn-ip-gold:hover {
   color: var(--maroon-dark);
-  box-shadow: 0 10px 24px rgba(201, 162, 39, 0.45);
+  box-shadow: 0 10px 24px rgba(197, 155, 39, 0.45);
 }
 .btn-ip-maroon {
   background: linear-gradient(135deg, var(--maroon-mid), var(--maroon));
   color: #FFF8E7;
-  box-shadow: 0 6px 18px rgba(74, 20, 25, 0.25);
+  box-shadow: 0 6px 18px rgba(18, 53, 40, 0.25);
 }
 .btn-ip-maroon:hover {
   color: var(--gold-bright);
@@ -488,9 +488,9 @@ a:hover {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(35, 9, 12, 0.62) 0%,
-    rgba(35, 9, 12, 0.45) 45%,
-    rgba(35, 9, 12, 0.84) 100%
+    rgba(11, 34, 25, 0.62) 0%,
+    rgba(11, 34, 25, 0.45) 45%,
+    rgba(11, 34, 25, 0.84) 100%
   );
 }
 .ip-hero-content {
@@ -504,8 +504,8 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: rgba(35, 9, 12, 0.58);
-  border: 1px solid rgba(228, 195, 92, 0.55);
+  background: rgba(11, 34, 25, 0.58);
+  border: 1px solid rgba(226, 193, 90, 0.55);
   backdrop-filter: blur(8px);
   color: var(--gold-bright);
   padding: 8px 20px;
@@ -534,7 +534,7 @@ a:hover {
 /* Universal Hero Search */
 .ip-hero-search {
   background: rgba(252, 251, 247, 0.97);
-  border: 1px solid rgba(228, 195, 92, 0.65);
+  border: 1px solid rgba(226, 193, 90, 0.65);
   border-radius: var(--radius-lg);
   padding: 10px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.32);
@@ -575,7 +575,7 @@ a:hover {
   gap: 28px;
   margin-top: 26px;
   padding-top: 22px;
-  border-top: 1px solid rgba(228, 195, 92, 0.28);
+  border-top: 1px solid rgba(226, 193, 90, 0.28);
 }
 .ip-hero-stat strong {
   display: block;
@@ -923,7 +923,7 @@ a:hover {
 }
 .ip-input:focus, .ip-select:focus, .ip-textarea:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+  box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.2);
   background: var(--white);
 }
 
@@ -984,7 +984,7 @@ a:hover {
 .ip-spotlight-dark {
   background: linear-gradient(145deg, var(--maroon-dark), var(--maroon-mid));
   color: #FFF8E7;
-  border-color: rgba(201, 162, 39, 0.45);
+  border-color: rgba(197, 155, 39, 0.45);
 }
 .ip-spotlight-dark h3 {
   color: #FFFDF7;
@@ -1105,7 +1105,7 @@ a:hover {
   color: var(--gold-bright);
 }
 .ip-footer-bottom {
-  border-top: 1px solid rgba(228, 195, 92, 0.22);
+  border-top: 1px solid rgba(226, 193, 90, 0.22);
   padding-top: 22px;
   display: flex;
   justify-content: space-between;
@@ -1148,7 +1148,7 @@ a:hover {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(20, 6, 8, 0.92);
+  background: rgba(8, 24, 18, 0.92);
   z-index: 25000;
   align-items: center;
   justify-content: center;
@@ -1203,7 +1203,7 @@ a:hover {
     display: block;
     margin-bottom: 10px;
     padding-bottom: 12px;
-    border-bottom: 1px solid rgba(228, 195, 92, 0.25);
+    border-bottom: 1px solid rgba(226, 193, 90, 0.25);
   }
   .ip-drawer-auth-grid {
     display: grid;
@@ -1216,7 +1216,7 @@ a:hover {
     gap: 8px;
     margin-top: 10px;
     padding-top: 12px;
-    border-top: 1px solid rgba(228, 195, 92, 0.25);
+    border-top: 1px solid rgba(226, 193, 90, 0.25);
   }
   .ip-drawer-tool-btn {
     width: 100%;
@@ -1227,7 +1227,7 @@ a:hover {
     padding: 10px 14px;
     border-radius: 10px;
     background: rgba(255, 248, 231, 0.08);
-    border: 1px solid rgba(228, 195, 92, 0.28);
+    border: 1px solid rgba(226, 193, 90, 0.28);
     color: #FFF8E7;
     font-size: 0.88rem;
     font-weight: 600;
@@ -1241,7 +1241,7 @@ a:hover {
   .ip-dropdown-menu {
     position: static;
     background: rgba(255, 248, 231, 0.06);
-    border-color: rgba(228, 195, 92, 0.25);
+    border-color: rgba(226, 193, 90, 0.25);
     box-shadow: none;
     margin-top: 4px;
   }
@@ -1500,7 +1500,7 @@ a:hover {
     display: none !important;
   }
   body { background: #FFFFFF !important; color: #111 !important; }
-  .ip-page-hero { background: #FFFFFF !important; color: #111 !important; border-bottom: 2px solid #4A1419 !important; padding: 16px 0 !important; }
+  .ip-page-hero { background: #FFFFFF !important; color: #111 !important; border-bottom: 2px solid #123528 !important; padding: 16px 0 !important; }
   .ip-page-hero h1, .ip-page-hero p, .ip-breadcrumb a { color: #111 !important; }
   .ip-panel { box-shadow: none !important; border: 1px solid #CCC !important; break-inside: avoid; }
 }
@@ -1581,8 +1581,8 @@ a:hover {
   color: var(--maroon);
   padding: 64px 0;
   text-align: center;
-  border-top: 1.5px solid rgba(201, 162, 39, 0.5);
-  border-bottom: 1.5px solid rgba(201, 162, 39, 0.5);
+  border-top: 1.5px solid rgba(197, 155, 39, 0.5);
+  border-bottom: 1.5px solid rgba(197, 155, 39, 0.5);
 }
 .ip-quote-inner {
   max-width: 780px;
@@ -1638,7 +1638,7 @@ a:hover {
   flex-direction: column;
   justify-content: flex-end;
   color: #FFF8E7;
-  background: linear-gradient(180deg, rgba(35, 9, 12, 0.25) 0%, rgba(35, 9, 12, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(11, 34, 25, 0.25) 0%, rgba(11, 34, 25, 0.86) 100%);
 }
 .ip-auth-visual-overlay h2 {
   color: #FFFDF7;

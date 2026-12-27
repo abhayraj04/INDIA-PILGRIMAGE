@@ -22,8 +22,8 @@ router.get("/signup", (req, res) => {
         return res.redirect("/dashboard");
     }
     res.render("users/signup.ejs", {
-        pageTitle: "Create Account | India Pilgrimage",
-        pageDescription: "Create your free India Pilgrimage account to save sacred destinations, favourite shrines, and pilgrimage itineraries.",
+        pageTitle: "Create Account | AIKYA",
+        pageDescription: "Create your free AIKYA account to save sacred destinations, favourite shrines, and pilgrimage itineraries.",
         dbReady: isDbReady()
     });
 });
@@ -68,7 +68,7 @@ router.post("/signup", authLimiter, async (req, res, next) => {
 
         req.login(registeredUser, (err) => {
             if (err) return next(err);
-            req.session.flash = { type: "success", message: `Welcome to India Pilgrimage, ${registeredUser.displayName || registeredUser.username}!` };
+            req.session.flash = { type: "success", message: `Welcome to AIKYA, ${registeredUser.displayName || registeredUser.username}!` };
             res.redirect("/dashboard");
         });
     } catch (err) {
@@ -89,7 +89,7 @@ router.get("/login", (req, res) => {
         return res.redirect("/dashboard");
     }
     res.render("users/login.ejs", {
-        pageTitle: "Sign In | India Pilgrimage",
+        pageTitle: "Sign In | AIKYA",
         pageDescription: "Sign in to manage your saved pilgrimage destinations, favourite shrines, and personalized itineraries.",
         dbReady: isDbReady()
     });

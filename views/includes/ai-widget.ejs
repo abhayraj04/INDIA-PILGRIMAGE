@@ -12,7 +12,7 @@
         <small>Multi-Faith Sacred Travel Companion</small>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <a href="/ai-guide" title="Open Fullscreen AI Planner" aria-label="Open Fullscreen AI Planner" style="color:#E4C35C;font-size:1rem;">
+        <a href="/ai-guide" title="Open Fullscreen AI Planner" aria-label="Open Fullscreen AI Planner" style="color:#E2C15A;font-size:1rem;">
           <i class="bi bi-arrows-fullscreen"></i>
         </a>
         <button id="aiWidgetClose" type="button" aria-label="Close AI assistant" style="background:none;border:none;color:#FFF8E7;font-size:1.35rem;cursor:pointer;">&times;</button>
@@ -42,9 +42,9 @@
 <style>
   .ip-ai-widget { position: fixed; bottom: 22px; right: 22px; z-index: 9500; }
   .ip-ai-trigger {
-    background: linear-gradient(135deg, #4A1419, #681D24);
-    color: #E4C35C;
-    border: 1.5px solid #C9A227;
+    background: linear-gradient(135deg, #123528, #1B4A38);
+    color: #E2C15A;
+    border: 1.5px solid #C59B27;
     border-radius: 999px;
     padding: 12px 20px;
     font-weight: 700;
@@ -53,10 +53,10 @@
     align-items: center;
     gap: 8px;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(48, 12, 16, 0.32);
+    box-shadow: 0 10px 28px rgba(11, 34, 25, 0.32);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .ip-ai-trigger:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(48, 12, 16, 0.42); }
+  .ip-ai-trigger:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(11, 34, 25, 0.42); }
   .ip-ai-panel {
     display: none;
     position: absolute;
@@ -67,36 +67,36 @@
     height: 460px;
     max-height: calc(100vh - 120px);
     background: #FCFBF7;
-    border: 1px solid #C9A227;
+    border: 1px solid #C59B27;
     border-radius: 18px;
-    box-shadow: 0 22px 54px rgba(34, 12, 15, 0.28);
+    box-shadow: 0 22px 54px rgba(11, 34, 25, 0.28);
     flex-direction: column;
     overflow: hidden;
   }
   .ip-ai-panel.open { display: flex; }
   .ip-ai-head {
-    background: linear-gradient(135deg, #330C10, #681D24);
+    background: linear-gradient(135deg, #0B2219, #1B4A38);
     color: #FFF8E7;
     padding: 13px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(228,195,92,0.4);
+    border-bottom: 1px solid rgba(226, 193, 90,0.4);
   }
-  .ip-ai-head strong { display: block; font-size: 0.98rem; color: #E4C35C; }
+  .ip-ai-head strong { display: block; font-size: 0.98rem; color: #E2C15A; }
   .ip-ai-head small { font-size: 0.72rem; color: rgba(255,248,231,0.82); }
   .ip-ai-chips {
     display: flex;
     gap: 6px;
     padding: 8px 12px;
     overflow-x: auto;
-    background: #F2EAE0;
-    border-bottom: 1px solid #E2D5C2;
+    background: #F2ECE0;
+    border-bottom: 1px solid #DFD6C2;
   }
   .ip-ai-chips button {
     border: 1px solid #D9C9B2;
     background: #fff;
-    color: #4A1419;
+    color: #123528;
     font-size: 0.72rem;
     font-weight: 600;
     border-radius: 999px;
@@ -104,16 +104,16 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .ip-ai-chips button:hover { background: #4A1419; color: #E4C35C; }
+  .ip-ai-chips button:hover { background: #123528; color: #E2C15A; }
   .ip-ai-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .ip-ai-msg { padding: 10px 13px; border-radius: 13px; font-size: 0.85rem; line-height: 1.5; max-width: 90%; word-wrap: break-word; }
-  .ip-ai-msg.bot { background: #fff; border: 1px solid #E2D5C2; color: #221B17; align-self: flex-start; }
-  .ip-ai-msg.user { background: #4A1419; color: #FFF8E7; align-self: flex-end; }
-  .ip-ai-msg a { color: #C85A17; font-weight: 600; }
-  .ip-ai-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #E2D5C2; background: #fff; }
-  .ip-ai-form input { flex: 1; border: 1px solid #E2D5C2; border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; outline: none; }
-  .ip-ai-form input:focus { border-color: #C9A227; }
-  .ip-ai-form button { width: 36px; height: 36px; border-radius: 50%; border: none; background: #4A1419; color: #E4C35C; cursor: pointer; }
+  .ip-ai-msg.bot { background: #fff; border: 1px solid #DFD6C2; color: #1E211E; align-self: flex-start; }
+  .ip-ai-msg.user { background: #123528; color: #FFF8E7; align-self: flex-end; }
+  .ip-ai-msg a { color: #C46525; font-weight: 600; }
+  .ip-ai-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #DFD6C2; background: #fff; }
+  .ip-ai-form input { flex: 1; border: 1px solid #DFD6C2; border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; outline: none; }
+  .ip-ai-form input:focus { border-color: #C59B27; }
+  .ip-ai-form button { width: 36px; height: 36px; border-radius: 50%; border: none; background: #123528; color: #E2C15A; cursor: pointer; }
   @media (max-width: 480px) {
     .ip-ai-widget { bottom: 16px; right: 16px; }
     .ip-ai-trigger span { display: none; }

@@ -14,7 +14,7 @@ router.get("/circuits", (req, res) => {
         : CIRCUITS;
 
     res.render("circuits/index.ejs", {
-        pageTitle: "Sacred Pilgrimage Circuits of India | India Pilgrimage",
+        pageTitle: "Sacred Pilgrimage Circuits of India | AIKYA",
         pageDescription: "Multi-stop pilgrimage journeys including Char Dham, Buddhist Circuit, Sikh Five Takhts, Sufi Heritage, Jain Tirthas, Christian Heritage, and Parsi/Jewish/Bahá'í Harmony Trail.",
         circuits,
         religions: RELIGIONS,
@@ -28,7 +28,7 @@ router.get("/circuits/:slug", async (req, res, next) => {
         const circuit = getCircuitBySlug(req.params.slug);
         if (!circuit) {
             return res.status(404).render("errors/404.ejs", {
-                pageTitle: "Circuit Not Found | India Pilgrimage",
+                pageTitle: "Circuit Not Found | AIKYA",
                 message: "That pilgrimage circuit was not found. Browse our seven curated multi-faith journeys."
             });
         }
@@ -49,7 +49,7 @@ router.get("/circuits/:slug", async (req, res, next) => {
         const otherCircuits = CIRCUITS.filter(c => c.slug !== circuit.slug).slice(0, 3);
 
         res.render("circuits/show.ejs", {
-            pageTitle: `${circuit.title} — Route & Planner | India Pilgrimage`,
+            pageTitle: `${circuit.title} — Route & Planner | AIKYA`,
             pageDescription: circuit.summary,
             ogImage: circuit.image,
             circuit,

@@ -1,5 +1,5 @@
 // public/js/location.js
-// Global preferred-city & current GPS location engine for India Pilgrimage.
+// Global preferred-city & current GPS location engine for AIKYA.
 // Zero API keys required — uses browser Geolocation API + localStorage + Haversine distance.
 (function () {
   const STORAGE_KEY = "ip_user_location_v1";

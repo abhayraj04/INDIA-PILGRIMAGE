@@ -51,8 +51,8 @@ router.get("/listings", async (req, res, next) => {
 
         res.render("listings/index.ejs", {
             pageTitle: query
-                ? `Search "${query}" — Sacred Destinations | India Pilgrimage`
-                : (religion ? `${religion} Pilgrimage Places | India Pilgrimage` : `Explore All ${all.length} Sacred Destinations | India Pilgrimage`),
+                ? `Search "${query}" — Sacred Destinations | AIKYA`
+                : (religion ? `${religion} Pilgrimage Places | AIKYA` : `Explore All ${all.length} Sacred Destinations | AIKYA`),
             pageDescription: `Search and filter all ${all.length} unique multi-religion pilgrimage destinations across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í heritage.`,
             allListings: filtered.items,
             totalDatasetCount: all.length,
@@ -84,7 +84,7 @@ router.get("/search", async (req, res, next) => {
         if (!q) return res.redirect("/listings");
         const filtered = await filterListings({ query: q, limit: "all" });
         res.render("listings/search.ejs", {
-            pageTitle: `Search "${q}" | India Pilgrimage`,
+            pageTitle: `Search "${q}" | AIKYA`,
             pageDescription: `Search results across India's multi-religion sacred destinations for ${q}.`,
             results: filtered.items,
             totalCount: filtered.total,
@@ -207,7 +207,7 @@ router.get("/listings/:id", async (req, res, next) => {
         const listing = await getListingByIdOrSlug(req.params.id);
         if (!listing) {
             return res.status(404).render("errors/404.ejs", {
-                pageTitle: "Destination Not Found | India Pilgrimage",
+                pageTitle: "Destination Not Found | AIKYA",
                 message: "We could not find that sacred destination. Try exploring by religion or searching our full catalog."
             });
         }
@@ -220,7 +220,7 @@ router.get("/listings/:id", async (req, res, next) => {
         );
 
         res.render("listings/show.ejs", {
-            pageTitle: `${listing.title} (${listing.religion}) | India Pilgrimage`,
+            pageTitle: `${listing.title} (${listing.religion}) | AIKYA`,
             pageDescription: `${listing.description} Plan your visit with timings, connectivity, etiquette, maps, and AI guidance.`,
             ogImage: listing.image,
             listing,

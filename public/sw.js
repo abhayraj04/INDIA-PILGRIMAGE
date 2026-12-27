@@ -1,8 +1,12 @@
 // public/sw.js
-// Lightweight PWA Service Worker for India Pilgrimage.
+// Lightweight PWA Service Worker for AIKYA.
 // Caches core shell assets for fast repeat loads and graceful offline fallback on mountain/highway networks.
-const CACHE_NAME = "india-pilgrimage-shell-v4";
+const CACHE_NAME = "aikya-shell-v5";
 const SHELL_ASSETS = [
+  "/assets/brand/aikya-wordmark-compact-light.svg",
+  "/assets/brand/aikya-logo-primary-light.svg",
+  "/assets/brand/aikya-emblem-light.svg",
+  "/assets/brand/aikya-favicon.svg",
   "/photo/hero-multifaith.jpg",
   "/manifest.json"
 ];

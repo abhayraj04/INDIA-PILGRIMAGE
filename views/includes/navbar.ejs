@@ -10,25 +10,24 @@
     cursor: pointer; flex-shrink: 0; padding: 0;
   }
   .ip-icon-action:hover {
-    background: rgba(228, 195, 92, 0.2); border-color: #E4C35C; color: #E4C35C;
+    background: rgba(226, 193, 90, 0.2); border-color: #E2C15A; color: #E2C15A;
   }
   .ip-nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .ip-auth-login, .ip-auth-signup, .ip-auth-btn { padding: 7px 14px; font-size: 0.83rem; flex-shrink: 0; }
+  .ip-brand-logo { height: 42px; width: auto; display: block; }
+  @media (max-width: 768px) { .ip-brand-logo { height: 34px; } }
+  @media (max-width: 480px) { .ip-brand-logo { height: 30px; } }
   @media (max-width: 1080px) {
-    .ip-nav-links.open .ip-drawer-auth { display: block; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(228, 195, 92, 0.25); }
+    .ip-nav-links.open .ip-drawer-auth { display: block; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(226, 193, 90, 0.25); }
     .ip-drawer-auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .ip-nav-links.open .ip-drawer-tools { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(228, 195, 92, 0.25); }
+    .ip-nav-links.open .ip-drawer-tools { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(226, 193, 90, 0.25); }
   }
 </style>
 
 <header class="ip-header" role="banner">
   <div class="ip-container ip-nav-inner">
-    <a href="/" class="ip-brand" aria-label="India Pilgrimage Home">
-      <span class="ip-brand-mark" aria-hidden="true">🕊️</span>
-      <span class="ip-brand-text">
-        <span class="ip-brand-title">INDIA PILGRIMAGE</span>
-        <span class="ip-brand-sub">One Nation · Many Faiths</span>
-      </span>
+    <a href="/" class="ip-brand" aria-label="AIKYA — One Land. Many Faiths. One Journey.">
+      <img src="/assets/brand/aikya-wordmark-compact-light.svg" alt="AIKYA" class="ip-brand-logo">
     </a>
 
     <nav aria-label="Primary navigation" class="ip-nav-wrap">

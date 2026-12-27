@@ -114,8 +114,8 @@
     background: rgba(252, 251, 247, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-top: 1.5px solid rgba(201, 162, 39, 0.55);
-    box-shadow: 0 -8px 26px rgba(48, 18, 22, 0.12);
+    border-top: 1.5px solid rgba(197, 155, 39, 0.55);
+    box-shadow: 0 -8px 26px rgba(14, 38, 28, 0.12);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   }
   .ip-mobile-bottom-nav a {
@@ -138,7 +138,7 @@
   }
   .ip-mobile-bottom-nav a.active {
     color: var(--maroon);
-    background: rgba(201, 162, 39, 0.16);
+    background: rgba(197, 155, 39, 0.16);
   }
   .ip-mbn-icon-wrap {
     position: relative;

@@ -162,19 +162,19 @@
 
         <!-- Visual Allocation Bar -->
         <div style="height:12px;border-radius:999px;overflow:hidden;display:flex;background:var(--cream-deep);margin-bottom:18px;" aria-hidden="true">
-          <div id="barTransport" style="background:#4A1419;width:25%;transition:width 0.3s;"></div>
-          <div id="barStay" style="background:#C85A17;width:25%;transition:width 0.3s;"></div>
-          <div id="barFood" style="background:#C9A227;width:20%;transition:width 0.3s;"></div>
+          <div id="barTransport" style="background:#123528;width:25%;transition:width 0.3s;"></div>
+          <div id="barStay" style="background:#C46525;width:25%;transition:width 0.3s;"></div>
+          <div id="barFood" style="background:#C59B27;width:20%;transition:width 0.3s;"></div>
           <div id="barLocal" style="background:#0E6245;width:15%;transition:width 0.3s;"></div>
-          <div id="barOther" style="background:#702C43;width:15%;transition:width 0.3s;"></div>
+          <div id="barOther" style="background:#2E5B4C;width:15%;transition:width 0.3s;"></div>
         </div>
 
         <dl style="display:grid;gap:10px;margin:0 0 20px;font-size:0.92rem;">
-          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#4A1419;">●</span> Transportation</dt><dd id="resTransport" style="margin:0;font-weight:700;">₹0</dd></div>
-          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#C85A17;">●</span> Accommodation</dt><dd id="resStay" style="margin:0;font-weight:700;">₹0</dd></div>
-          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#C9A227;">●</span> Food &amp; Dining</dt><dd id="resFood" style="margin:0;font-weight:700;">₹0</dd></div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#123528;">●</span> Transportation</dt><dd id="resTransport" style="margin:0;font-weight:700;">₹0</dd></div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#C46525;">●</span> Accommodation</dt><dd id="resStay" style="margin:0;font-weight:700;">₹0</dd></div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#C59B27;">●</span> Food &amp; Dining</dt><dd id="resFood" style="margin:0;font-weight:700;">₹0</dd></div>
           <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#0E6245;">●</span> Local Travel &amp; Autos</dt><dd id="resLocal" style="margin:0;font-weight:700;">₹0</dd></div>
-          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#702C43;">●</span> Other / Contingency</dt><dd id="resOther" style="margin:0;font-weight:700;">₹0</dd></div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);"><dt><span style="color:#2E5B4C;">●</span> Other / Contingency</dt><dd id="resOther" style="margin:0;font-weight:700;">₹0</dd></div>
         </dl>
 
         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -313,7 +313,7 @@
     function calculate() {
       const isCircuit = tripTypeEl.value === "circuit";
       const activeOpt = isCircuit ? circuitSelect.selectedOptions[0] : placeSelect.selectedOptions[0];
-      const title = activeOpt ? activeOpt.dataset.title : "India Pilgrimage";
+      const title = activeOpt ? activeOpt.dataset.title : "AIKYA";
       const religion = activeOpt ? activeOpt.dataset.religion : "Multi-Faith";
       let baseDistance = Number(activeOpt ? activeOpt.value : 500) || 500;
       if (!isCircuit && activeOriginCoords && activeOpt && activeOpt.dataset.lat && activeOpt.dataset.lng) {

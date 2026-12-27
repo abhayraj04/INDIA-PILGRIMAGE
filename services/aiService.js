@@ -9,7 +9,7 @@ const { haversineKm } = require("../data/cities");
 const ROAD_FACTOR = 1.28;
 
 const SYSTEM_PROMPT = `
-You are 'Divya Yatra AI', an inclusive, respectful, well-informed spiritual heritage and travel planning assistant for INDIA PILGRIMAGE ("One Nation. Many Faiths. Countless Sacred Journeys.").
+You are 'Divya Yatra AI', an inclusive, respectful, well-informed spiritual heritage and travel planning assistant for AIKYA ("One Land. Many Faiths. One Journey.").
 
 Equal Representation Principle:
 - Represent ALL religious and spiritual traditions of India equally and respectfully: Hinduism, Islam (including Sufi heritage), Sikhism, Christianity, Buddhism, Jainism, and Other Traditions (Parsi/Zoroastrian, Jewish, and Bahá'í heritage).
@@ -415,7 +415,7 @@ Read the complete [Universal Sacred Etiquette Guide](/etiquette) for detailed gu
 
     // Default welcoming multi-faith response
     return `### 🕊️ Welcome to Divya Yatra AI
-*One Nation. Many Faiths. Countless Sacred Journeys.*
+*One Land. Many Faiths. One Journey.*
 
 I can help you plan respectful, practical journeys across **all seven traditions** in our catalog:
 

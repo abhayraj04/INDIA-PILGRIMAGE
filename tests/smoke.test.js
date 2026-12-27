@@ -53,13 +53,28 @@ async function runTests() {
     }
 
     try {
-        await test("Homepage renders with tagline, headline, and multi-faith hero", async () => {
+        await test("Homepage renders with AIKYA brand identity, logo, tagline, and multi-faith hero", async () => {
             const res = await request(server, "/");
             assert.strictEqual(res.status, 200);
-            assert.ok(res.body.includes("One Nation. Many Faiths. Countless Sacred Journeys."));
+            assert.ok(res.body.includes("AIKYA"));
+            assert.ok(res.body.includes("One Land. Many Faiths. One Journey."));
+            assert.ok(res.body.includes("/assets/brand/aikya-wordmark-compact-light.svg"));
+            assert.ok(res.body.includes("/assets/brand/aikya-logo-primary-light.svg"));
+            assert.ok(res.body.includes("/assets/brand/aikya-favicon.svg"));
             assert.ok(res.body.includes("Discover India's Sacred Heritage"));
             assert.ok(res.body.includes("/photo/hero-multifaith.jpg"));
             assert.ok(res.headers["x-content-type-options"] === "nosniff");
+
+            for (const asset of [
+                "/assets/brand/aikya-favicon.svg",
+                "/assets/brand/aikya-favicon-32.png",
+                "/assets/brand/aikya-logo-horizontal-light.svg",
+                "/assets/brand/aikya-logo-primary-dark.png",
+                "/assets/brand/aikya-og-card.png"
+            ]) {
+                const aRes = await request(server, asset);
+                assert.strictEqual(aRes.status, 200, `Brand asset missing: ${asset}`);
+            }
         });
 
         await test("Religions index & all 10 named religion pages return 200 (and legacy redirect works)", async () => {

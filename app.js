@@ -172,8 +172,8 @@ app.use((req, res, next) => {
     res.locals.indianCities = INDIAN_CITIES;
     res.locals.flash = req.session && req.session.flash ? req.session.flash : null;
     if (req.session && req.session.flash) delete req.session.flash;
-    res.locals.pageTitle = "India Pilgrimage — Discover India's Sacred Heritage";
-    res.locals.pageDescription = "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India.";
+    res.locals.pageTitle = "AIKYA — Discover India's Sacred Heritage";
+    res.locals.pageDescription = "One Land. Many Faiths. One Journey. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India.";
     res.locals.ogImage = `${baseUrl}/photo/hero-multifaith.jpg`;
     next();
 });
@@ -187,7 +187,7 @@ app.get("/api/health", async (req, res) => {
     const diag = await getDataDiagnostics();
     res.json({
         status: "ok",
-        app: "INDIA PILGRIMAGE",
+        app: "AIKYA",
         dbConnected: diag.dbConnected,
         dataSource: diag.source,
         rawDbCount: diag.rawDbCount,
@@ -252,8 +252,8 @@ app.get("/", async (req, res, next) => {
         ).slice(0, 8);
 
         res.render("listings/home.ejs", {
-            pageTitle: "India Pilgrimage — Discover India's Sacred Heritage",
-            pageDescription: "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Zoroastrianism, Judaism, Bahá'í Faith, and Interfaith heritage across India.",
+            pageTitle: "AIKYA — Discover India's Sacred Heritage",
+            pageDescription: "One Land. Many Faiths. One Journey. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Zoroastrianism, Judaism, Bahá'í Faith, and Interfaith heritage across India.",
             religions: RELIGIONS,
             religionCounts: counts,
             featuredPlaces: featured.slice(0, 8),
@@ -277,7 +277,7 @@ app.get("/maps", async (req, res, next) => {
         const stateFilter = cleanText(req.query.state || "all", 60);
         const circuitFilter = cleanText(req.query.circuit || "", 60);
         res.render("maps.ejs", {
-            pageTitle: "Interactive Sacred Map of India | India Pilgrimage",
+            pageTitle: "Interactive Sacred Map of India | AIKYA",
             pageDescription: "Explore pilgrimage sites across all religions on an interactive map of India with state filters, map/list toggle, circuit routes, and navigation links.",
             religions: RELIGIONS,
             states: getUniqueStates(all).filter(s => s !== "India"),
@@ -296,7 +296,7 @@ app.get("/planner", async (req, res, next) => {
     try {
         const all = await getAllListings();
         res.render("planner.ejs", {
-            pageTitle: "Custom Multi-Stop Trip Planner | India Pilgrimage",
+            pageTitle: "Custom Multi-Stop Trip Planner | AIKYA",
             pageDescription: "Combine any sacred destinations across all religions into one custom route with live Leaflet mapping, approximate distances, AI itineraries, and budget estimates.",
             totalPlaces: all.length
         });
@@ -308,7 +308,7 @@ app.get("/planner", async (req, res, next) => {
 // Multi-Faith Festivals & Sacred Calendar
 app.get("/festivals", (req, res) => {
     res.render("festivals.ejs", {
-        pageTitle: "Multi-Faith Sacred Calendar & Festivals | India Pilgrimage",
+        pageTitle: "Multi-Faith Sacred Calendar & Festivals | AIKYA",
         pageDescription: "Explore major festivals and observances across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í traditions in India.",
         religions: RELIGIONS
     });
@@ -317,7 +317,7 @@ app.get("/festivals", (req, res) => {
 // Universal Sacred Etiquette Guide
 app.get("/etiquette", (req, res) => {
     res.render("etiquette.ejs", {
-        pageTitle: "Universal Sacred Etiquette & Respect Guide | India Pilgrimage",
+        pageTitle: "Universal Sacred Etiquette & Respect Guide | AIKYA",
         pageDescription: "Practical, respectful visitor guidelines for temples, mosques, dargahs, gurdwaras, churches, monasteries, Jain tirthas, fire temples, synagogues, and the Lotus Temple.",
         religions: RELIGIONS
     });
@@ -338,7 +338,7 @@ app.use((req, res) => {
         return res.status(404).json({ error: "API endpoint not found." });
     }
     res.status(404).render("errors/404.ejs", {
-        pageTitle: "Page Not Found | India Pilgrimage",
+        pageTitle: "Page Not Found | AIKYA",
         message: "The page you are looking for could not be found."
     });
 });
@@ -350,7 +350,7 @@ app.use((err, req, res, next) => {
         return res.status(500).json({ error: "An unexpected server error occurred." });
     }
     res.status(500).render("errors/500.ejs", {
-        pageTitle: "Something Went Wrong | India Pilgrimage",
+        pageTitle: "Something Went Wrong | AIKYA",
         message: isProd
             ? "We encountered a temporary issue while loading this page. Please try again in a moment."
             : (err.message || "Unexpected server error")
@@ -361,7 +361,7 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 8080;
 if (require.main === module && !process.env.VERCEL) {
     app.listen(PORT, () => {
-        console.log(`India Pilgrimage server running on http://localhost:${PORT}`);
+        console.log(`AIKYA server running on http://localhost:${PORT}`);
     });
 }
 

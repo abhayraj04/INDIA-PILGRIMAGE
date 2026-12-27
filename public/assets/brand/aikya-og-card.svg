@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AIKYA — One Land. Many Faiths. One Journey.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B2219"/>
+      <stop offset="55%" stop-color="#123528"/>
+      <stop offset="100%" stop-color="#1B4A38"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="18" fill="none" stroke="#E2C15A" stroke-width="1.5" opacity="0.45"/>
+  <g transform="translate(492, 92) scale(1.8)">
+    <circle cx="60" cy="60" r="54.5" fill="none" stroke="#E2C15A" stroke-width="1.8"/>
+       <circle cx="60" cy="60" r="48.5" fill="none" stroke="#E2C15A" stroke-width="0.9" opacity="0.55"/>
+       <circle cx="60" cy="60" r="15" fill="none" stroke="#E2C15A" stroke-width="1.2" opacity="0.72"/>
+  <path d="M 60 46 C 48.8 37, 49.92 29, 60 17 C 70.08 29, 71.2 37, 60 46 Z" fill="none" stroke="#FAF7F0" stroke-width="2.1" stroke-linejoin="round" transform="rotate(0 60 60)"/>
+  <path d="M 60 47 Q 57.4 38 60 29 Q 62.6 38 60 47" fill="none" stroke="#E2C15A" stroke-width="1.1" opacity="0.82" transform="rotate(0 60 60)"/>
+  <circle cx="60" cy="11.5" r="1.8" fill="#C46525" transform="rotate(0 60 60)"/>
+  <path d="M 60 46 C 50.6 37, 51.54 33, 60 21 C 68.46000000000001 33, 69.4 37, 60 46 Z" fill="none" stroke="#E2C15A" stroke-width="1.7" stroke-linejoin="round" transform="rotate(45 60 60)"/>
+  <path d="M 60 47 Q 57.4 40 60 33 Q 62.6 40 60 47" fill="none" stroke="#FAF7F0" stroke-width="1.1" opacity="0.82" transform="rotate(45 60 60)"/>
+  <path d="M 60 46 C 48.8 37, 49.92 29, 60 17 C 70.08 29, 71.2 37, 60 46 Z" fill="none" stroke="#FAF7F0" stroke-width="2.1" stroke-linejoin="round" transform="rotate(90 60 60)"/>
+  <path d="M 60 47 Q 57.4 38 60 29 Q 62.6 38 60 47" fill="none" stroke="#E2C15A" stroke-width="1.1" opacity="0.82" transform="rotate(90 60 60)"/>
+  <circle cx="60" cy="11.5" r="1.8" fill="#C46525" transform="rotate(90 60 60)"/>
+  <path d="M 60 46 C 50.6 37, 51.54 33, 60 21 C 68.46000000000001 33, 69.4 37, 60 46 Z" fill="none" stroke="#E2C15A" stroke-width="1.7" stroke-linejoin="round" transform="rotate(135 60 60)"/>
+  <path d="M 60 47 Q 57.4 40 60 33 Q 62.6 40 60 47" fill="none" stroke="#FAF7F0" stroke-width="1.1" opacity="0.82" transform="rotate(135 60 60)"/>
+  <path d="M 60 46 C 48.8 37, 49.92 29, 60 17 C 70.08 29, 71.2 37, 60 46 Z" fill="none" stroke="#FAF7F0" stroke-width="2.1" stroke-linejoin="round" transform="rotate(180 60 60)"/>
+  <path d="M 60 47 Q 57.4 38 60 29 Q 62.6 38 60 47" fill="none" stroke="#E2C15A" stroke-width="1.1" opacity="0.82" transform="rotate(180 60 60)"/>
+  <circle cx="60" cy="11.5" r="1.8" fill="#C46525" transform="rotate(180 60 60)"/>
+  <path d="M 60 46 C 50.6 37, 51.54 33, 60 21 C 68.46000000000001 33, 69.4 37, 60 46 Z" fill="none" stroke="#E2C15A" stroke-width="1.7" stroke-linejoin="round" transform="rotate(225 60 60)"/>
+  <path d="M 60 47 Q 57.4 40 60 33 Q 62.6 40 60 47" fill="none" stroke="#FAF7F0" stroke-width="1.1" opacity="0.82" transform="rotate(225 60 60)"/>
+  <path d="M 60 46 C 48.8 37, 49.92 29, 60 17 C 70.08 29, 71.2 37, 60 46 Z" fill="none" stroke="#FAF7F0" stroke-width="2.1" stroke-linejoin="round" transform="rotate(270 60 60)"/>
+  <path d="M 60 47 Q 57.4 38 60 29 Q 62.6 38 60 47" fill="none" stroke="#E2C15A" stroke-width="1.1" opacity="0.82" transform="rotate(270 60 60)"/>
+  <circle cx="60" cy="11.5" r="1.8" fill="#C46525" transform="rotate(270 60 60)"/>
+  <path d="M 60 46 C 50.6 37, 51.54 33, 60 21 C 68.46000000000001 33, 69.4 37, 60 46 Z" fill="none" stroke="#E2C15A" stroke-width="1.7" stroke-linejoin="round" transform="rotate(315 60 60)"/>
+  <path d="M 60 47 Q 57.4 40 60 33 Q 62.6 40 60 47" fill="none" stroke="#FAF7F0" stroke-width="1.1" opacity="0.82" transform="rotate(315 60 60)"/>
+  <circle cx="60" cy="60" r="9.5" fill="none" stroke="#E2C15A" stroke-width="1.4" opacity="0.65"/>
+       <circle cx="60" cy="60" r="5.6" fill="#E2C15A"/>
+  </g>
+  <text x="600" y="392" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif" font-size="94" font-weight="700" letter-spacing="22" fill="#FAF7F0">AIKYA</text>
+  <line x1="390" y1="422" x2="810" y2="422" stroke="#E2C15A" stroke-width="1.5" opacity="0.72"/>
+  <text x="600" y="466" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="5" fill="#E2C15A">ONE LAND · MANY FAITHS · ONE JOURNEY</text>
+  <text x="600" y="520" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="18" fill="#FAF7F0" opacity="0.78">693 Sacred Destinations Across Ten Traditions of India</text>
+</svg>

@@ -17,7 +17,7 @@ router.get("/religions", async (req, res, next) => {
         const all = await getAllListings();
         const counts = getReligionCounts(all);
         res.render("religions/index.ejs", {
-            pageTitle: "Explore by Religion — Seven Sacred Traditions | India Pilgrimage",
+            pageTitle: "Explore by Religion — Seven Sacred Traditions | AIKYA",
             pageDescription: "Discover India's spiritual diversity across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi/Zoroastrian, Jewish, and Bahá'í heritage.",
             religions: RELIGIONS,
             religionCounts: counts,
@@ -37,8 +37,8 @@ router.get("/religions/:slug", async (req, res, next) => {
         const religion = getReligionBySlug(req.params.slug);
         if (!religion) {
             return res.status(404).render("errors/404.ejs", {
-                pageTitle: "Tradition Not Found | India Pilgrimage",
-                message: "Explore all seven religious and spiritual traditions represented on India Pilgrimage."
+                pageTitle: "Tradition Not Found | AIKYA",
+                message: "Explore all seven religious and spiritual traditions represented on AIKYA."
             });
         }
 
@@ -59,7 +59,7 @@ router.get("/religions/:slug", async (req, res, next) => {
         const otherReligions = RELIGIONS.filter(r => r.slug !== religion.slug);
 
         res.render("religions/show.ejs", {
-            pageTitle: `${religion.name} Pilgrimage Destinations in India | India Pilgrimage`,
+            pageTitle: `${religion.name} Pilgrimage Destinations in India | AIKYA`,
             pageDescription: religion.tagline,
             ogImage: religion.heroImage,
             religion,

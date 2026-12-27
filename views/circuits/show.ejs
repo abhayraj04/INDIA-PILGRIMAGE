@@ -118,7 +118,7 @@
       coords.push([s.lat, s.lng]);
       const icon = L.divIcon({
         className: "ip-stop-marker",
-        html: `<div style="width:28px;height:28px;border-radius:50%;background:#4A1419;color:#E4C35C;border:2px solid #E4C35C;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${i + 1}</div>`,
+        html: `<div style="width:28px;height:28px;border-radius:50%;background:#123528;color:#E2C15A;border:2px solid #E2C15A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${i + 1}</div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14]
       });
@@ -127,7 +127,7 @@
       marker.bindPopup(`<strong>${i + 1}. ${s.title}</strong><br>${s.day} · ${s.state}${link}`);
     });
     if (coords.length > 1) {
-      L.polyline(coords, { color: "#C85A17", weight: 3, dashArray: "8, 6", opacity: 0.9 }).addTo(map);
+      L.polyline(coords, { color: "#C46525", weight: 3, dashArray: "8, 6", opacity: 0.9 }).addTo(map);
       map.fitBounds(coords, { padding: [36, 36] });
     }
   })();

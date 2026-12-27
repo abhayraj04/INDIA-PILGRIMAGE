@@ -106,14 +106,14 @@
         if (userLoc) {
           L.circle([userLoc.lat, userLoc.lng], {
             radius: 150000,
-            color: "#C9A227",
+            color: "#C59B27",
             weight: 1.5,
-            fillColor: "#C9A227",
+            fillColor: "#C59B27",
             fillOpacity: 0.08
           }).addTo(userLayer);
           L.circleMarker([userLoc.lat, userLoc.lng], {
             radius: 8,
-            fillColor: "#C85A17",
+            fillColor: "#C46525",
             color: "#FFF8E7",
             weight: 2.5,
             fillOpacity: 1
@@ -155,7 +155,7 @@
           bounds.push([site.coordinates.lat, site.coordinates.lng]);
           const m = L.circleMarker([site.coordinates.lat, site.coordinates.lng], {
             radius: site.featured ? 8 : 5.5,
-            fillColor: site.accent || "#4A1419",
+            fillColor: site.accent || "#123528",
             color: "#FFFFFF",
             weight: 1.5,
             opacity: 1,
@@ -163,12 +163,12 @@
           });
           m.bindPopup(`
             <div style="min-width:190px;font-family:inherit;">
-              <strong style="color:#4A1419;">${esc(site.title)}</strong><br>
-              <span style="font-size:12px;color:#5F534A;">${esc(site.icon)} ${esc(site.religion)} · ${esc(site.state)}</span>
+              <strong style="color:#123528;">${esc(site.title)}</strong><br>
+              <span style="font-size:12px;color:#555D57;">${esc(site.icon)} ${esc(site.religion)} · ${esc(site.state)}</span>
               <p style="font-size:12px;margin:6px 0 8px;">${esc((site.description || "").slice(0, 110))}</p>
-              <a href="/listings/${encodeURIComponent(site.slug)}" style="font-weight:700;color:#C85A17;">Open Guide →</a>
+              <a href="/listings/${encodeURIComponent(site.slug)}" style="font-weight:700;color:#C46525;">Open Guide →</a>
               &nbsp;·&nbsp;
-              <a href="${esc(site.location)}" target="_blank" rel="noopener noreferrer" style="color:#4A1419;">Directions</a>
+              <a href="${esc(site.location)}" target="_blank" rel="noopener noreferrer" style="color:#123528;">Directions</a>
             </div>
           `);
           markerLayer.addLayer(m);
@@ -202,11 +202,11 @@
       const c = circuits.find(x => x.slug === slug);
       if (!c || !c.stops.length) return;
       const pts = c.stops.map(s => [s.lat, s.lng]);
-      L.polyline(pts, { color: "#4A1419", weight: 3.5, dashArray: "8, 6" }).addTo(circuitLayer);
+      L.polyline(pts, { color: "#123528", weight: 3.5, dashArray: "8, 6" }).addTo(circuitLayer);
       c.stops.forEach((s, i) => {
         const icon = L.divIcon({
           className: "ip-circuit-pin",
-          html: `<div style="width:24px;height:24px;border-radius:50%;background:#C9A227;color:#330C10;border:2px solid #4A1419;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">${i + 1}</div>`,
+          html: `<div style="width:24px;height:24px;border-radius:50%;background:#C59B27;color:#0B2219;border:2px solid #123528;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">${i + 1}</div>`,
           iconSize: [24, 24],
           iconAnchor: [12, 12]
         });

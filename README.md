@@ -1,8 +1,12 @@
-# 🕊️ INDIA PILGRIMAGE
+# AIKYA
 
-> **“One Nation. Many Faiths. Countless Sacred Journeys.”**
+<p align="center">
+  <img src="./public/assets/brand/aikya-logo-primary-dark.svg" alt="AIKYA — One Land. Many Faiths. One Journey." width="260" />
+</p>
 
-An inclusive, production-ready multi-religion pilgrimage discovery and travel planning platform for India covering **Hinduism**, **Islam & Sufism**, **Sikhism**, **Christianity**, **Buddhism**, **Jainism**, **Zoroastrianism (Parsi)**, **Judaism**, **Bahá'í Faith**, and **Interfaith & Universal** sanctuaries — every religion named equally with zero generic “Others” labels.
+> **“One Land. Many Faiths. One Journey.”**
+
+**AIKYA** celebrates unity, togetherness, and oneness — a production-ready multi-religion pilgrimage and sacred heritage platform for India covering **Hinduism**, **Islam & Sufism**, **Sikhism**, **Christianity**, **Buddhism**, **Jainism**, **Zoroastrianism (Parsi)**, **Judaism**, **Bahá'í Faith**, and **Interfaith & Universal** sanctuaries — every religion named equally with zero generic “Others” labels.
 
 ---
 

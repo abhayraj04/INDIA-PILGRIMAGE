@@ -5,26 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="India Pilgrimage">
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/photo/hero-multifaith.jpg">
-  <title><%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage — Discover India's Sacred Heritage" %></title>
-  <meta name="description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India." %>">
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/aikya-favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/aikya-favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/aikya-favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/brand/aikya-favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/aikya-apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="AIKYA">
+  <title><%= typeof pageTitle !== "undefined" ? pageTitle : "AIKYA — One Land. Many Faiths. One Journey." %></title>
+  <meta name="description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Land. Many Faiths. One Journey. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India." %>">
   <link rel="canonical" href="<%= typeof canonicalUrl !== "undefined" ? canonicalUrl : "https://india-pilgrimage.vercel.app" %>">
   <meta name="csrf-token" content="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="India Pilgrimage">
-  <meta property="og:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage — Discover India's Sacred Heritage" %>">
-  <meta property="og:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys." %>">
-  <meta property="og:image" content="<%= typeof ogImage !== "undefined" ? ogImage : "/photo/hero-multifaith.jpg" %>">
+  <meta property="og:site_name" content="AIKYA">
+  <meta property="og:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "AIKYA — Discover India's Sacred Heritage" %>">
+  <meta property="og:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Land. Many Faiths. One Journey." %>">
+  <meta property="og:image" content="<%= typeof ogImage !== "undefined" ? ogImage : ((typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app") + "/assets/brand/aikya-og-card.png") %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="<%= typeof canonicalUrl !== "undefined" ? canonicalUrl : "https://india-pilgrimage.vercel.app" %>">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage" %>">
-  <meta name="twitter:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys." %>">
+  <meta name="twitter:image" content="<%= typeof ogImage !== "undefined" ? ogImage : ((typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app") + "/assets/brand/aikya-og-card.png") %>">
+  <meta name="twitter:title" content="<%= typeof pageTitle !== "undefined" ? pageTitle : "AIKYA" %>">
+  <meta name="twitter:description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Land. Many Faiths. One Journey." %>">
 
-  <meta name="theme-color" content="#4A1419">
+  <meta name="theme-color" content="#123528">
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,18 +42,18 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   <!-- Design System, Luxury Motion & Mobile App Polish (versioned for instant cache busting) -->
-  <link rel="stylesheet" href="/css/theme.css?v=20261227d">
-  <link rel="stylesheet" href="/css/motion.css?v=20261227d">
-  <link rel="stylesheet" href="/css/mobile.css?v=20261227d">
+  <link rel="stylesheet" href="/css/theme.css?v=20261227e">
+  <link rel="stylesheet" href="/css/motion.css?v=20261227e">
+  <link rel="stylesheet" href="/css/mobile.css?v=20261227e">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "India Pilgrimage",
+    "name": "AIKYA",
     "url": "<%= typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app" %>",
-    "description": "One Nation. Many Faiths. Countless Sacred Journeys. Multi-religion pilgrimage discovery and travel planning platform for India.",
+    "description": "One Land. Many Faiths. One Journey. Multi-religion pilgrimage discovery and travel planning platform for India.",
     "potentialAction": {
       "@type": "SearchAction",
       "target": "<%= typeof siteUrl !== "undefined" ? siteUrl : "https://india-pilgrimage.vercel.app" %>/listings?q={search_term_string}",
@@ -82,10 +89,10 @@
   <%- include("../includes/mobile-nav.ejs") %>
   <%- include("../includes/location-modal.ejs") %>
   <%- include("../includes/ai-widget.ejs") %>
-  <script src="/js/location.js?v=20261227c"></script>
-  <script src="/js/command-palette.js?v=20261227c"></script>
-  <script src="/js/trip-builder.js?v=20261227c"></script>
-  <script src="/js/motion.js?v=20261227c"></script>
+  <script src="/js/location.js?v=20261227e"></script>
+  <script src="/js/command-palette.js?v=20261227e"></script>
+  <script src="/js/trip-builder.js?v=20261227e"></script>
+  <script src="/js/motion.js?v=20261227e"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       window.addEventListener("load", () => {

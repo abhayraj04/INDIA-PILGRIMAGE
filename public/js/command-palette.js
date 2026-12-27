@@ -29,46 +29,46 @@
     style.textContent = `
       .ip-cmd-backdrop {
         display: none; position: fixed; inset: 0; z-index: 10800;
-        background: rgba(25, 8, 10, 0.62); backdrop-filter: blur(6px);
+        background: rgba(8, 24, 18, 0.62); backdrop-filter: blur(6px);
         align-items: flex-start; justify-content: center; padding: 10vh 16px 24px;
       }
       .ip-cmd-backdrop.open { display: flex; }
       .ip-cmd-box {
         width: 100%; max-width: 640px; max-height: 76vh;
-        background: #FCFBF7; border: 1.5px solid #C9A227; border-radius: 18px;
+        background: #FCFBF7; border: 1.5px solid #C59B27; border-radius: 18px;
         box-shadow: 0 28px 70px rgba(20, 5, 8, 0.48); overflow: hidden;
         display: flex; flex-direction: column;
       }
       .ip-cmd-input-wrap {
         display: flex; align-items: center; gap: 10px;
-        padding: 14px 18px; background: #FFFFFF; border-bottom: 1px solid #E2D5C2;
+        padding: 14px 18px; background: #FFFFFF; border-bottom: 1px solid #DFD6C2;
       }
       .ip-cmd-input {
         flex: 1; border: none; outline: none; font-size: 1rem;
-        background: transparent; color: #221B17; font-family: inherit;
+        background: transparent; color: #1E211E; font-family: inherit;
       }
       .ip-cmd-kbd {
         font-size: 0.7rem; font-weight: 700; color: #6B5D52;
-        background: #F2EAE0; border: 1px solid #D9C9B2; border-radius: 6px; padding: 2px 7px;
+        background: #F2ECE0; border: 1px solid #D9C9B2; border-radius: 6px; padding: 2px 7px;
       }
       .ip-cmd-results { overflow-y: auto; padding: 8px; flex: 1; }
       .ip-cmd-item {
         display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-        border-radius: 12px; text-decoration: none; color: #221B17;
+        border-radius: 12px; text-decoration: none; color: #1E211E;
         transition: background 0.14s ease;
       }
-      .ip-cmd-item:hover, .ip-cmd-item.active { background: #F2EAE0; }
+      .ip-cmd-item:hover, .ip-cmd-item.active { background: #F2ECE0; }
       .ip-cmd-icon {
         width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-        background: rgba(74, 20, 25, 0.08); display: flex; align-items: center;
+        background: rgba(18, 53, 40, 0.08); display: flex; align-items: center;
         justify-content: center; font-size: 1.15rem; overflow: hidden;
       }
       .ip-cmd-icon img { width: 100%; height: 100%; object-fit: cover; }
-      .ip-cmd-item strong { display: block; font-size: 0.92rem; color: #4A1419; }
+      .ip-cmd-item strong { display: block; font-size: 0.92rem; color: #123528; }
       .ip-cmd-item small { display: block; font-size: 0.76rem; color: #6B5D52; }
       .ip-cmd-foot {
         display: flex; justify-content: space-between; align-items: center;
-        padding: 8px 16px; background: #F2EAE0; border-top: 1px solid #E2D5C2;
+        padding: 8px 16px; background: #F2ECE0; border-top: 1px solid #DFD6C2;
         font-size: 0.73rem; color: #6B5D52;
       }
       .ip-cmd-trigger {
@@ -78,7 +78,7 @@
         padding: 6px 10px; font-size: 0.78rem; cursor: pointer;
         transition: background 0.2s, border-color 0.2s;
       }
-      .ip-cmd-trigger:hover { background: rgba(228, 195, 92, 0.18); border-color: #E4C35C; color: #E4C35C; }
+      .ip-cmd-trigger:hover { background: rgba(226, 193, 90, 0.18); border-color: #E2C15A; color: #E2C15A; }
       @media (max-width: 900px) { .ip-cmd-trigger .ip-cmd-hint { display: none; } }
     `;
     document.head.appendChild(style);
@@ -96,7 +96,7 @@
     wrap.innerHTML = `
       <div class="ip-cmd-box">
         <div class="ip-cmd-input-wrap">
-          <i class="bi bi-search" style="color:#C85A17;font-size:1.05rem;"></i>
+          <i class="bi bi-search" style="color:#C46525;font-size:1.05rem;"></i>
           <input type="text" id="ipCmdInput" class="ip-cmd-input" placeholder="Search 693 destinations, religions, circuits, or tools..." autocomplete="off">
           <span class="ip-cmd-kbd">ESC</span>
         </div>

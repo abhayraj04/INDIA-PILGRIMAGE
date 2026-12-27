@@ -23,7 +23,7 @@ router.get("/dashboard", requireAuth, async (req, res, next) => {
         const favoritePlaces = allListings.filter(l => favSlugs.has(l.slug) || favSlugs.has(String(l._id)));
 
         res.render("users/dashboard.ejs", {
-            pageTitle: "My Pilgrimage Dashboard | India Pilgrimage",
+            pageTitle: "My Pilgrimage Dashboard | AIKYA",
             pageDescription: "Manage your profile, saved sacred destinations, favourites, and pilgrimage itineraries.",
             profile: userDoc,
             savedPlaces,

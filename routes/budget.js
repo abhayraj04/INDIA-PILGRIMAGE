@@ -15,7 +15,7 @@ router.get("/", async (req, res, next) => {
         const sorted = [...listings].sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));
 
         res.render("budget.ejs", {
-            pageTitle: "Smart Pilgrimage Budget Planner | India Pilgrimage",
+            pageTitle: "Smart Pilgrimage Budget Planner | AIKYA",
             pageDescription: "Calculate itemized INR pilgrimage budgets including transport, accommodation, food, local travel, and per-person estimates.",
             listings: sorted,
             circuits: CIRCUITS,

@@ -13,7 +13,7 @@ router.get("/ai-guide", (req, res) => {
     const status = getAIStatus();
 
     res.render("ai-guide", {
-        pageTitle: "Divya Yatra AI — Multi-Faith Pilgrimage Planner | India Pilgrimage",
+        pageTitle: "Divya Yatra AI — Multi-Faith Pilgrimage Planner | AIKYA",
         pageDescription: "Plan inclusive pilgrimage itineraries across Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í heritage sites in India.",
         initialPrompt,
         initialDestination: dest,

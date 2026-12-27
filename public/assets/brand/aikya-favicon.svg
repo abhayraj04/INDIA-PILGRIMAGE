@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" role="img" aria-label="AIKYA Favicon">
+  <title>AIKYA Favicon</title>
+  <rect width="120" height="120" rx="26" fill="#123528"/>
+  <circle cx="60" cy="60" r="53" fill="none" stroke="#E2C15A" stroke-width="4.2"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#FAF7F0" stroke-width="3.2" stroke-linejoin="round" transform="rotate(0 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#E2C15A" stroke-width="3.2" stroke-linejoin="round" transform="rotate(45 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#FAF7F0" stroke-width="3.2" stroke-linejoin="round" transform="rotate(90 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#E2C15A" stroke-width="3.2" stroke-linejoin="round" transform="rotate(135 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#FAF7F0" stroke-width="3.2" stroke-linejoin="round" transform="rotate(180 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#E2C15A" stroke-width="3.2" stroke-linejoin="round" transform="rotate(225 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#FAF7F0" stroke-width="3.2" stroke-linejoin="round" transform="rotate(270 60 60)"/>
+  <path d="M 60 45 C 47.5 36, 48.75 28, 60 16 C 71.25 28, 72.5 36, 60 45 Z" fill="none" stroke="#E2C15A" stroke-width="3.2" stroke-linejoin="round" transform="rotate(315 60 60)"/>
+  <circle cx="60" cy="60" r="8.5" fill="#C46525"/>
+</svg>

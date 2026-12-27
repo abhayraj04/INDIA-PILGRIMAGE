@@ -181,14 +181,14 @@
           pts.push([s.lat, s.lng]);
           const icon = L.divIcon({
             className: "ip-stop-marker",
-            html: `<div style="width:28px;height:28px;border-radius:50%;background:#4A1419;color:#E4C35C;border:2px solid #E4C35C;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${idx + 1}</div>`,
+            html: `<div style="width:28px;height:28px;border-radius:50%;background:#123528;color:#E2C15A;border:2px solid #E2C15A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${idx + 1}</div>`,
             iconSize: [28, 28],
             iconAnchor: [14, 14]
           });
           L.marker([s.lat, s.lng], { icon }).bindPopup(`<strong>${idx + 1}. ${esc(s.title)}</strong><br>${esc(s.religion)} · ${esc(s.state)}`).addTo(routeLayer);
         });
         if (pts.length > 1) {
-          L.polyline(pts, { color: "#C85A17", weight: 3.5, dashArray: "8, 6" }).addTo(routeLayer);
+          L.polyline(pts, { color: "#C46525", weight: 3.5, dashArray: "8, 6" }).addTo(routeLayer);
           map.fitBounds(pts, { padding: [42, 42] });
         } else if (pts.length === 1) {
           map.setView(pts[0], 9);
