@@ -8,13 +8,27 @@
       </span>
     </a>
 
-    <nav aria-label="Primary navigation">
+    <nav aria-label="Primary navigation" class="ip-nav-wrap">
       <ul class="ip-nav-links" id="ipNavLinks">
-        <li><a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+        <!-- Mobile Drawer Account CTA (always visible at top when drawer opens) -->
+        <li class="ip-drawer-auth">
+          <% if (currUser) { %>
+            <a href="/dashboard" class="btn-ip btn-ip-gold btn-ip-sm" style="width:100%;">
+              <i class="bi bi-person-circle"></i> My Dashboard
+            </a>
+          <% } else { %>
+            <div class="ip-drawer-auth-grid">
+              <a href="/login" class="btn-ip btn-ip-outline-light btn-ip-sm">Sign In</a>
+              <a href="/signup" class="btn-ip btn-ip-gold btn-ip-sm">Sign Up</a>
+            </div>
+          <% } %>
+        </li>
+
+        <li><a href="/listings" class="<%= currentPath.startsWith('/listings') ? 'active' : '' %>">Explore</a></li>
 
         <li class="ip-dropdown">
           <button type="button" class="ip-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-            Religions <i class="bi bi-chevron-down" style="font-size:0.72rem;"></i>
+            Religions <i class="bi bi-chevron-down" style="font-size:0.7rem;"></i>
           </button>
           <div class="ip-dropdown-menu" role="menu">
             <a href="/religions" role="menuitem"><span aria-hidden="true">✦</span> All Ten Traditions</a>
@@ -26,43 +40,54 @@
           </div>
         </li>
 
-        <li><a href="/listings" class="<%= currentPath.startsWith('/listings') ? 'active' : '' %>">Explore</a></li>
         <li><a href="/circuits" class="<%= currentPath.startsWith('/circuits') ? 'active' : '' %>">Circuits</a></li>
-        <li><a href="/planner" class="<%= currentPath === '/planner' ? 'active' : '' %>">My Trip <span class="ip-trip-badge" data-trip-badge></span></a></li>
-        <li><a href="/maps" class="<%= currentPath === '/maps' ? 'active' : '' %>">Maps</a></li>
 
         <li class="ip-dropdown">
           <button type="button" class="ip-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-            Heritage <i class="bi bi-chevron-down" style="font-size:0.72rem;"></i>
+            Plan <i class="bi bi-chevron-down" style="font-size:0.7rem;"></i>
           </button>
           <div class="ip-dropdown-menu" role="menu">
-            <a href="/festivals" role="menuitem"><i class="bi bi-calendar-event"></i> Sacred Calendar & Festivals</a>
-            <a href="/etiquette" role="menuitem"><i class="bi bi-shield-check"></i> Etiquette & Respect Guide</a>
+            <a href="/planner" role="menuitem"><i class="bi bi-signpost-split"></i> My Trip Builder <span class="ip-trip-badge" data-trip-badge></span></a>
+            <a href="/maps" role="menuitem"><i class="bi bi-map"></i> Interactive Sacred Map</a>
+            <a href="/budget" role="menuitem"><i class="bi bi-calculator"></i> Smart Budget Planner</a>
+            <a href="/festivals" role="menuitem"><i class="bi bi-calendar-event"></i> Sacred Calendar &amp; Festivals</a>
+            <a href="/etiquette" role="menuitem"><i class="bi bi-shield-check"></i> Etiquette &amp; Respect Guide</a>
           </div>
         </li>
 
-        <li><a href="/budget" class="<%= currentPath === '/budget' ? 'active' : '' %>">Budget</a></li>
-        <li><a href="/ai-guide" class="ip-nav-ai <%= currentPath === '/ai-guide' ? 'active' : '' %>"><i class="bi bi-stars"></i> Divya Yatra AI</a></li>
+        <li><a href="/ai-guide" class="ip-nav-ai <%= currentPath === '/ai-guide' ? 'active' : '' %>"><i class="bi bi-stars"></i> AI Guide</a></li>
+
+        <!-- Mobile Drawer Quick Tools -->
+        <li class="ip-drawer-tools">
+          <button type="button" class="ip-drawer-tool-btn" onclick="window.IPLocation && window.IPLocation.openModal()">
+            <i class="bi bi-geo-alt-fill" style="color:var(--gold-bright);"></i> Location: <span data-loc-label>Set City</span>
+          </button>
+          <button type="button" class="ip-drawer-tool-btn" onclick="window.IPCommand && window.IPCommand.open()">
+            <i class="bi bi-search" style="color:var(--gold-bright);"></i> Quick Search
+          </button>
+        </li>
       </ul>
     </nav>
 
     <div class="ip-nav-actions">
-      <button type="button" class="ip-cmd-trigger" onclick="window.IPCommand && window.IPCommand.open()" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
+      <button type="button" class="ip-icon-action" onclick="window.IPCommand && window.IPCommand.open()" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)">
         <i class="bi bi-search"></i>
-        <span class="ip-cmd-hint">Ctrl+K</span>
       </button>
+
       <button type="button" class="ip-loc-trigger" data-loc-btn onclick="window.IPLocation && window.IPLocation.openModal()" aria-label="Set your preferred city or GPS location" title="Choose your city or use GPS location">
         <i class="bi bi-geo-alt-fill" style="color:var(--gold-bright);"></i>
-        <span data-loc-label>Set City</span>
+        <span data-loc-label class="ip-loc-text">Set City</span>
       </button>
+
       <% if (currUser) { %>
-        <a href="/dashboard" class="btn-ip btn-ip-gold btn-ip-sm">
-          <i class="bi bi-person-circle"></i> Dashboard
+        <a href="/dashboard" class="btn-ip btn-ip-gold btn-ip-sm ip-auth-btn">
+          <i class="bi bi-person-circle"></i> <span>Dashboard</span>
         </a>
       <% } else { %>
-        <a href="/login" class="btn-ip btn-ip-outline-light btn-ip-sm btn-ip-desktop-only">Sign In</a>
-        <a href="/signup" class="btn-ip btn-ip-gold btn-ip-sm">Join Free</a>
+        <a href="/login" class="btn-ip btn-ip-outline-light btn-ip-sm ip-auth-login">Sign In</a>
+        <a href="/signup" class="btn-ip btn-ip-gold btn-ip-sm ip-auth-signup">Sign Up</a>
       <% } %>
+
       <button type="button" class="ip-mobile-toggle" id="ipMobileToggle" aria-label="Toggle navigation menu" aria-controls="ipNavLinks" aria-expanded="false">
         <i class="bi bi-list"></i>
       </button>
@@ -75,7 +100,8 @@
     const toggle = document.getElementById("ipMobileToggle");
     const links = document.getElementById("ipNavLinks");
     if (toggle && links) {
-      toggle.addEventListener("click", () => {
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
         const isOpen = links.classList.toggle("open");
         toggle.setAttribute("aria-expanded", String(isOpen));
         toggle.innerHTML = isOpen ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>';
@@ -91,8 +117,15 @@
         btn.setAttribute("aria-expanded", String(!wasOpen));
       });
     });
-    document.addEventListener("click", () => {
+    document.addEventListener("click", (e) => {
       document.querySelectorAll(".ip-dropdown.open").forEach(el => el.classList.remove("open"));
+      if (links && links.classList.contains("open") && !e.target.closest(".ip-header")) {
+        links.classList.remove("open");
+        if (toggle) {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.innerHTML = '<i class="bi bi-list"></i>';
+        }
+      }
     });
   })();
 </script>

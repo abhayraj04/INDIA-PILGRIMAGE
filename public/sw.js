@@ -1,7 +1,7 @@
 // public/sw.js
 // Lightweight PWA Service Worker for India Pilgrimage.
 // Caches core shell assets for fast repeat loads and graceful offline fallback on mountain/highway networks.
-const CACHE_NAME = "india-pilgrimage-shell-v1";
+const CACHE_NAME = "india-pilgrimage-shell-v2";
 const SHELL_ASSETS = [
   "/css/theme.css",
   "/css/motion.css",

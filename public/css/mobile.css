@@ -274,11 +274,11 @@
     min-height: 64px !important;
   }
   .ip-brand-title {
-    font-size: 1.18rem !important;
+    font-size: 1.05rem;
   }
   .ip-brand-mark {
-    width: 34px !important;
-    height: 34px !important;
+    width: 32px;
+    height: 32px;
   }
 }
 

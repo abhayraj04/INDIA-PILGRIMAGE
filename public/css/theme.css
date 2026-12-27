@@ -110,7 +110,39 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   min-height: var(--nav-height);
-  gap: 16px;
+  gap: 14px;
+}
+
+.ip-nav-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ip-drawer-auth,
+.ip-drawer-tools {
+  display: none;
+}
+
+.ip-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 248, 231, 0.09);
+  color: #FFF8E7;
+  border: 1px solid rgba(255, 248, 231, 0.25);
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ip-icon-action:hover {
+  background: rgba(228, 195, 92, 0.2);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
 }
 
 .ip-brand {
@@ -242,7 +274,15 @@ a:hover {
 .ip-nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ip-auth-login,
+.ip-auth-signup,
+.ip-auth-btn {
+  padding: 7px 14px;
+  font-size: 0.83rem;
   flex-shrink: 0;
 }
 
@@ -1135,7 +1175,8 @@ a:hover {
 /* ===========================
    RESPONSIVE BREAKPOINTS
    =========================== */
-@media (max-width: 1120px) {
+@media (max-width: 1080px) {
+  .ip-nav-wrap { position: static; }
   .ip-nav-links {
     display: none;
     position: absolute;
@@ -1145,12 +1186,49 @@ a:hover {
     background: var(--maroon-dark);
     flex-direction: column;
     align-items: stretch;
-    padding: 16px 24px 22px;
+    padding: 16px 20px 22px;
     border-bottom: 2px solid var(--gold);
     box-shadow: var(--shadow-lg);
+    max-height: calc(100vh - var(--nav-height));
+    overflow-y: auto;
+    z-index: 1400;
   }
   .ip-nav-links.open {
     display: flex;
+  }
+  .ip-drawer-auth {
+    display: block;
+    margin-bottom: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(228, 195, 92, 0.25);
+  }
+  .ip-drawer-auth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ip-drawer-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(228, 195, 92, 0.25);
+  }
+  .ip-drawer-tool-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 248, 231, 0.08);
+    border: 1px solid rgba(228, 195, 92, 0.28);
+    color: #FFF8E7;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
   }
   .ip-nav-links > li > a,
   .ip-dropdown-toggle {
@@ -1182,7 +1260,7 @@ a:hover {
 }
 
 @media (max-width: 768px) {
-  .ip-container { padding: 0 16px; }
+  .ip-container { padding: 0 14px; }
   .ip-section { padding: 52px 0; }
   .ip-hero { min-height: auto; padding: 48px 0 56px; }
   .ip-hero-search {
@@ -1199,12 +1277,22 @@ a:hover {
   .ip-footer-grid { grid-template-columns: 1fr; gap: 26px; }
   .ip-grid-circuits { grid-template-columns: 1fr; }
   .ip-brand-sub { display: none; }
-  .ip-nav-actions .btn-ip-desktop-only { display: none; }
+  .ip-loc-text { display: none; }
+  .ip-loc-trigger { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+  .ip-icon-action { width: 34px; height: 34px; }
+  .ip-auth-login, .ip-auth-signup, .ip-auth-btn { padding: 6px 11px; font-size: 0.78rem; }
 }
 
 @media (max-width: 480px) {
   .ip-hero-stats { gap: 18px; }
   .ip-spotlight-card { padding: 26px 20px; }
+  .ip-auth-login { display: none; }
+  .ip-brand-title { font-size: 0.96rem !important; letter-spacing: 0.02em; }
+  .ip-brand { gap: 7px; }
+  .ip-brand-mark { width: 30px !important; height: 30px !important; font-size: 0.95rem; }
+  .ip-nav-actions { gap: 6px; }
+  .ip-mobile-toggle { padding: 5px 8px; font-size: 1.1rem; }
+  .ip-auth-signup { padding: 6px 11px; font-size: 0.76rem; }
 }
 
 /* ===========================
