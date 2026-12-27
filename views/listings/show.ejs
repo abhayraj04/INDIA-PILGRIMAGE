@@ -37,7 +37,7 @@
   <div class="ip-container">
     <!-- Hero Image / Gallery Trigger -->
     <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);margin-bottom:32px;max-height:460px;background:var(--maroon-dark);cursor:pointer;" id="openGalleryBtn" role="button" tabindex="0" aria-label="View enlarged photograph of <%= listing.title %>">
-      <img src="<%= listing.image %>" alt="<%= listing.title %> photograph" style="width:100%;height:440px;object-fit:cover;display:block;">
+      <img src="<%= listing.image %>" alt="<%= listing.title %> photograph" class="ip-show-hero-img">
       <span style="position:absolute;bottom:16px;right:18px;background:rgba(34,12,15,0.78);color:#FFF8E7;padding:7px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;backdrop-filter:blur(6px);">
         <i class="bi bi-arrows-fullscreen"></i> Click to enlarge
       </span>

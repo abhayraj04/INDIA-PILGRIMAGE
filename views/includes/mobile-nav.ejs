@@ -1,0 +1,26 @@
+<!-- Thumb-Zone Mobile App Bottom Navigation (visible only <= 768px) -->
+<nav class="ip-mobile-bottom-nav" aria-label="Mobile quick navigation">
+  <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">
+    <i class="bi <%= currentPath === '/' ? 'bi-house-fill' : 'bi-house' %>"></i>
+    <span>Home</span>
+  </a>
+  <a href="/listings" class="<%= currentPath.startsWith('/listings') ? 'active' : '' %>">
+    <i class="bi <%= currentPath.startsWith('/listings') ? 'bi-compass-fill' : 'bi-compass' %>"></i>
+    <span>Explore</span>
+  </a>
+  <a href="/planner" class="<%= currentPath === '/planner' ? 'active' : '' %>">
+    <span class="ip-mbn-icon-wrap">
+      <i class="bi <%= currentPath === '/planner' ? 'bi-signpost-split-fill' : 'bi-signpost-split' %>"></i>
+      <span class="ip-mbn-badge" data-trip-badge></span>
+    </span>
+    <span>My Trip</span>
+  </a>
+  <a href="/maps" class="<%= currentPath === '/maps' ? 'active' : '' %>">
+    <i class="bi <%= currentPath === '/maps' ? 'bi-map-fill' : 'bi-map' %>"></i>
+    <span>Maps</span>
+  </a>
+  <a href="/ai-guide" class="<%= currentPath === '/ai-guide' ? 'active' : '' %>">
+    <i class="bi bi-stars"></i>
+    <span>AI Guide</span>
+  </a>
+</nav>

@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="India Pilgrimage">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/photo/hero-multifaith.jpg">
   <title><%= typeof pageTitle !== "undefined" ? pageTitle : "India Pilgrimage — Discover India's Sacred Heritage" %></title>
   <meta name="description" content="<%= typeof pageDescription !== "undefined" ? pageDescription : "One Nation. Many Faiths. Countless Sacred Journeys. Explore Hinduism, Islam, Sikhism, Christianity, Buddhism, Jainism, Parsi, Jewish, and Bahá'í pilgrimage sites across India." %>">
   <link rel="canonical" href="<%= typeof canonicalUrl !== "undefined" ? canonicalUrl : "https://india-pilgrimage.vercel.app" %>">
@@ -29,9 +34,10 @@
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-  <!-- Design System & Luxury Motion Layer -->
+  <!-- Design System, Luxury Motion & Mobile App Polish -->
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/mobile.css">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -49,7 +55,7 @@
   }
   </script>
 </head>
-<body>
+<body data-path="<%= typeof currentPath !== 'undefined' ? currentPath : '/' %>">
   <div id="ipScrollProgress" class="ip-scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -73,6 +79,7 @@
   </button>
 
   <%- include("../includes/footer.ejs") %>
+  <%- include("../includes/mobile-nav.ejs") %>
   <%- include("../includes/ai-widget.ejs") %>
   <script src="/js/trip-builder.js"></script>
   <script src="/js/motion.js"></script>

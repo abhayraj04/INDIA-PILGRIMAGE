@@ -24,7 +24,7 @@
 <section class="ip-section" style="padding-top:30px;">
   <div class="ip-container">
     <!-- TAB 1: CONVERSATIONAL AI CHAT -->
-    <div id="chatTab" class="ip-detail-grid" style="grid-template-columns: 300px 1fr;">
+    <div id="chatTab" class="ip-detail-grid ip-split-ai-chat">
       <aside class="ip-panel" style="padding:20px;">
         <h2 style="font-size:1.4rem;margin:0 0 12px;">Quick Multi-Faith Prompts</h2>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -43,7 +43,7 @@
         </p>
       </aside>
 
-      <div class="ip-panel" style="display:flex;flex-direction:column;height:620px;padding:0;overflow:hidden;">
+      <div class="ip-panel ip-ai-chat-card">
         <div id="aiChatMessages" style="flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;background:var(--ivory-soft);">
           <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px 18px;max-width:88%;box-shadow:var(--shadow-sm);">
             <strong style="color:var(--maroon);">🕊️ Welcome to Divya Yatra AI</strong>
@@ -65,7 +65,7 @@
 
     <!-- TAB 2: STRUCTURED ITINERARY BUILDER -->
     <div id="builderTab" style="display:none;">
-      <div class="ip-detail-grid" style="grid-template-columns: 1fr 1.2fr;">
+      <div class="ip-detail-grid ip-split-ai-builder">
         <form id="itineraryForm" class="ip-panel">
           <h2 style="font-size:1.7rem;margin:0 0 16px;">Custom Itinerary Builder</h2>
           <div class="ip-field" style="margin-bottom:14px;">
@@ -81,7 +81,7 @@
               <% }) %>
             </select>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div class="ip-two-col-compact" style="margin-bottom:14px;">
             <div class="ip-field">
               <label for="itDays">Days</label>
               <input type="number" id="itDays" class="ip-input" min="1" max="21" value="3">
@@ -91,7 +91,7 @@
               <input type="number" id="itTravelers" class="ip-input" min="1" max="30" value="2">
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div class="ip-two-col-compact" style="margin-bottom:14px;">
             <div class="ip-field">
               <label for="itBudget">Budget Style</label>
               <select id="itBudget" class="ip-select">

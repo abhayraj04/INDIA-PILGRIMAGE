@@ -1,0 +1,308 @@
+/* ==========================================================================
+   public/css/mobile.css
+   World-Class Mobile-First Responsive, Touch & Thumb-Zone App Polish
+   ========================================================================== */
+
+/* Responsive Helper Grid Classes (replace inline styles that broke mobile!) */
+.ip-planner-add-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.ip-split-planner { grid-template-columns: 1fr 1.15fr; }
+.ip-split-budget { grid-template-columns: 1.15fr 0.85fr; }
+.ip-split-ai-chat { grid-template-columns: 300px 1fr; }
+.ip-split-ai-builder { grid-template-columns: 1fr 1.2fr; }
+.ip-split-dashboard { grid-template-columns: 1.25fr 0.75fr; }
+.ip-two-col-compact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.ip-show-hero-img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  display: block;
+}
+.ip-ai-chat-card {
+  display: flex;
+  flex-direction: column;
+  height: 620px;
+  padding: 0;
+  overflow: hidden;
+}
+.ip-map-main { height: 560px; }
+.ip-map-planner { height: 490px; }
+.ip-list-main { max-height: 560px; overflow-y: auto; padding-top: 6px; }
+.ip-planner-stop-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background: var(--ivory-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Mobile Bottom Nav hidden on desktop */
+.ip-mobile-bottom-nav {
+  display: none;
+}
+
+/* Tablet & Below (<= 1024px) */
+@media (max-width: 1024px) {
+  .ip-split-planner,
+  .ip-split-budget,
+  .ip-split-ai-chat,
+  .ip-split-ai-builder,
+  .ip-split-dashboard {
+    grid-template-columns: 1fr !important;
+  }
+  .ip-planner-add-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ip-planner-add-grid > button {
+    grid-column: span 2;
+    width: 100%;
+  }
+  .ip-ai-chat-card {
+    height: 540px;
+  }
+  .ip-show-hero-img {
+    height: 360px;
+  }
+}
+
+/* Phone & Small Tablet (<= 768px) */
+@media (max-width: 768px) {
+  /* Leave comfortable breathing room above fixed thumb-zone bottom bar */
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Prevent iOS Safari unwanted auto-zoom on form focus */
+  .ip-input,
+  .ip-select,
+  .ip-textarea,
+  .ip-hero-search input,
+  .ip-hero-search select,
+  .ip-ai-form input {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+
+  /* Comfortable 44px minimum touch targets */
+  .btn-ip {
+    min-height: 42px;
+  }
+  .btn-ip-sm {
+    min-height: 38px;
+  }
+
+  /* Frosted Ivory Thumb-Zone Bottom App Bar */
+  .ip-mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9400;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(252, 251, 247, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1.5px solid rgba(201, 162, 39, 0.55);
+    box-shadow: 0 -8px 26px rgba(48, 18, 22, 0.12);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .ip-mobile-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 4px 2px;
+    border-radius: 10px;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+  .ip-mobile-bottom-nav a i {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .ip-mobile-bottom-nav a.active {
+    color: var(--maroon);
+    background: rgba(201, 162, 39, 0.16);
+  }
+  .ip-mbn-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .ip-mbn-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--maroon);
+    color: var(--gold-bright);
+    font-size: 0.62rem;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Lift Back-to-Top & AI floating widget above bottom nav with zero overlap */
+  .ip-back-to-top {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 14px !important;
+    width: 38px;
+    height: 38px;
+  }
+  .ip-ai-widget {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+  }
+  .ip-ai-panel {
+    width: calc(100vw - 24px) !important;
+    height: 62vh !important;
+    bottom: 58px !important;
+  }
+  .ip-toast {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Hide redundant floating AI trigger when user is already on /ai-guide */
+  body[data-path="/ai-guide"] .ip-ai-widget {
+    display: none !important;
+  }
+
+  /* Smooth horizontal swipeable pill tabs instead of multi-row wrapping */
+  .ip-pill-tabs {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+    margin-left: -4px;
+    margin-right: -4px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .ip-pill-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .ip-pill-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Crisp Mobile Grids & Heights */
+  .ip-planner-add-grid,
+  .ip-two-col-compact {
+    grid-template-columns: 1fr !important;
+  }
+  .ip-planner-add-grid > button {
+    grid-column: span 1 !important;
+  }
+  .ip-show-hero-img {
+    height: 250px !important;
+  }
+  .ip-map-main,
+  .ip-map-planner {
+    height: 360px !important;
+  }
+  .ip-list-main {
+    max-height: 420px !important;
+  }
+  .ip-ai-chat-card {
+    height: 68vh !important;
+    min-height: 420px;
+  }
+
+  /* Compact hero & panels on phones */
+  .ip-page-hero {
+    padding: 30px 0 28px !important;
+  }
+  .ip-panel {
+    padding: 18px 16px !important;
+  }
+  .ip-grid-places {
+    grid-template-columns: 1fr !important;
+    gap: 18px;
+  }
+  .ip-grid-religions {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+  .ip-grid-themes {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px;
+  }
+  .ip-theme-card {
+    padding: 16px 14px !important;
+  }
+  .ip-theme-card h3 {
+    font-size: 1.12rem !important;
+  }
+  .ip-hero-content .btn-ip {
+    padding: 10px 18px;
+    font-size: 0.87rem;
+  }
+  .ip-planner-stop-row {
+    grid-template-columns: 28px 1fr;
+    gap: 8px;
+  }
+  .ip-planner-stop-row > div:last-child {
+    grid-column: span 2;
+    justify-content: flex-end;
+  }
+  .ip-footer {
+    padding: 44px 0 24px !important;
+  }
+  .ip-nav-inner {
+    min-height: 64px !important;
+  }
+  .ip-brand-title {
+    font-size: 1.18rem !important;
+  }
+  .ip-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* Very Small Phones (<= 390px) */
+@media (max-width: 390px) {
+  .ip-grid-themes {
+    grid-template-columns: 1fr !important;
+  }
+  .ip-hero h1 {
+    font-size: 2.25rem !important;
+  }
+  .ip-hero-tagline {
+    font-size: 0.7rem !important;
+    padding: 6px 12px !important;
+  }
+  .ip-hero-stats {
+    gap: 14px !important;
+  }
+  .ip-hero-stat strong {
+    font-size: 1.55rem !important;
+  }
+}
+
+@media print {
+  .ip-mobile-bottom-nav { display: none !important; }
+  body { padding-bottom: 0 !important; }
+}
