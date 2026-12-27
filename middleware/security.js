@@ -52,6 +52,7 @@ function securityHeaders() {
                     connectSrc: [
                         "'self'",
                         "https://*.tile.openstreetmap.org",
+                        "https://api.open-meteo.com",
                         "https://cdn.jsdelivr.net",
                         "https://unpkg.com"
                     ],
@@ -71,7 +72,7 @@ function securityHeaders() {
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "SAMEORIGIN");
         res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-        res.setHeader("Permissions-Policy", "camera=(), geolocation=()");
+        res.setHeader("Permissions-Policy", "camera=(), geolocation=(self)");
         next();
     };
 }

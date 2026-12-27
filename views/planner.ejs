@@ -54,6 +54,14 @@
         </div>
 
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="plannerOptimizeBtn" class="btn-ip btn-ip-outline btn-ip-sm" style="flex:1;" title="Auto-reorder stops for the shortest total route">
+              <i class="bi bi-magic"></i> Optimize Route Order
+            </button>
+            <button type="button" id="plannerShareBtn" class="btn-ip btn-ip-outline btn-ip-sm" style="flex:1;" title="Copy shareable link with these exact stops">
+              <i class="bi bi-link-45deg"></i> Share Route
+            </button>
+          </div>
           <a href="/budget" id="plannerBudgetBtn" class="btn-ip btn-ip-saffron btn-ip-sm"><i class="bi bi-calculator"></i> Estimate Budget for This Route</a>
           <a href="/ai-guide" id="plannerAiBtn" class="btn-ip btn-ip-gold btn-ip-sm"><i class="bi bi-stars"></i> Generate Day-by-Day AI Itinerary</a>
           <div style="display:flex;gap:10px;">
@@ -71,6 +79,18 @@
           <em>Distances shown are straight-line estimates between stops; actual road/rail distances will be higher.</em>
         </p>
       </div>
+    </div>
+
+    <!-- Smart Multi-Faith Packing & Respect Checklist -->
+    <div class="ip-panel" style="margin-top:26px;" id="packingPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="ip-eyebrow"><i class="bi bi-bag-check"></i> Tailored to Your Stops</span>
+          <h2 style="font-size:1.6rem;margin:2px 0 0;">Smart Sacred Packing &amp; Etiquette Checklist</h2>
+        </div>
+        <span id="packProgress" style="font-size:0.84rem;font-weight:700;color:var(--saffron);">0 / 0 packed</span>
+      </div>
+      <div id="packingGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:10px;"></div>
     </div>
   </div>
 </section>
@@ -239,15 +259,138 @@
       }
     });
 
-    window.addEventListener("ip:trip-updated", renderTrip);
+    window.addEventListener("ip:trip-updated", () => { renderTrip(); renderChecklist(); });
+
+    // Route Optimizer (Nearest-Neighbor TSP starting from user's chosen city or Stop 1)
+    const optBtn = document.getElementById("plannerOptimizeBtn");
+    if (optBtn) {
+      optBtn.addEventListener("click", () => {
+        const stops = window.IPTrip.getAll();
+        if (stops.length < 3) {
+          window.IPTrip.toast("Add at least 3 stops to optimize route order.");
+          return;
+        }
+        const loc = window.IPLocation && window.IPLocation.get();
+        const remaining = [...stops];
+        const ordered = [];
+        let curLat = loc ? loc.lat : remaining[0].lat;
+        let curLng = loc ? loc.lng : remaining[0].lng;
+        if (!loc) ordered.push(remaining.shift());
+        while (remaining.length) {
+          let bestIdx = 0;
+          let bestD = Infinity;
+          remaining.forEach((s, i) => {
+            const d = window.IPLocation
+              ? window.IPLocation.haversineKm(curLat, curLng, Number(s.lat), Number(s.lng))
+              : Math.hypot((s.lat || 0) - curLat, (s.lng || 0) - curLng);
+            if (d < bestD) { bestD = d; bestIdx = i; }
+          });
+          const next = remaining.splice(bestIdx, 1)[0];
+          ordered.push(next);
+          curLat = Number(next.lat);
+          curLng = Number(next.lng);
+        }
+        window.IPTrip.clear();
+        ordered.forEach(s => window.IPTrip.add(s));
+        window.IPTrip.toast(loc ? `Optimized shortest route starting from ${loc.city}!` : "Optimized shortest stop order!");
+      });
+    }
+
+    // Shareable Route Link (?stops=slug1,slug2,...)
+    const shareBtn = document.getElementById("plannerShareBtn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", () => {
+        const stops = window.IPTrip.getAll();
+        if (!stops.length) { window.IPTrip.toast("Add stops first to share your route."); return; }
+        const url = `${window.location.origin}/planner?stops=${encodeURIComponent(stops.map(s => s.slug).join(","))}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(() => window.IPTrip.toast("Shareable route link copied!"));
+        } else {
+          prompt("Copy your shareable route link:", url);
+        }
+      });
+    }
+
+    // Tailored Packing & Respect Checklist (persisted in localStorage)
+    const PACK_KEY = "ip_pack_checked_v1";
+    function getChecked() {
+      try { return JSON.parse(localStorage.getItem(PACK_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function renderChecklist() {
+      const grid = document.getElementById("packingGrid");
+      const prog = document.getElementById("packProgress");
+      if (!grid) return;
+      const stops = window.IPTrip ? window.IPTrip.getAll() : [];
+      const faiths = new Set(stops.map(s => s.religion));
+      const states = new Set(stops.map(s => s.state));
+
+      const items = [
+        { id: "modest", text: "Modest clothing covering shoulders & knees", tag: "All Faiths" },
+        { id: "socks", text: "Cotton socks (for hot marble/stone courtyards)", tag: "Footwear" },
+        { id: "bag", text: "Small cloth bag for carrying shoes / essentials", tag: "Convenience" },
+        { id: "id", text: "Govt. Photo ID & offline copies of bookings", tag: "Essential" },
+        { id: "water", text: "Reusable water bottle & basic first-aid", tag: "Comfort" },
+        { id: "cash", text: "Small-denomination INR cash for lockers/autos", tag: "Practical" }
+      ];
+      if (faiths.has("Sikhism") || faiths.has("Islam") || stops.length === 0) {
+        items.push({ id: "scarf", text: "Head covering / scarf (scarves also lent at Gurdwaras)", tag: "Sikhism / Islam" });
+      }
+      if (faiths.has("Jainism")) {
+        items.push({ id: "noleather", text: "Non-leather belt/wallet (leather prohibited inside Jain tirthas)", tag: "Jainism" });
+      }
+      if (faiths.has("Judaism")) {
+        items.push({ id: "sabbath", text: "Confirm non-Sabbath visiting days (Fri–Sat closed at many sites)", tag: "Judaism" });
+      }
+      if (faiths.has("Bahá'í Faith")) {
+        items.push({ id: "monday", text: "Confirm Lotus Temple non-Monday schedule", tag: "Bahá'í" });
+      }
+      if (["Uttarakhand", "Himachal Pradesh", "Ladakh", "Jammu & Kashmir", "Sikkim", "Arunachal Pradesh"].some(st => states.has(st))) {
+        items.push({ id: "layers", text: "Warm woollen layers, rain jacket & sturdy walking shoes", tag: "Himalayan Weather" });
+      }
+
+      const checked = getChecked();
+      let done = 0;
+      grid.innerHTML = items.map(it => {
+        const isOn = Boolean(checked[it.id]);
+        if (isOn) done++;
+        return `<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:${isOn ? "rgba(14,98,69,0.08)" : "var(--ivory)"};cursor:pointer;">
+          <input type="checkbox" data-pack-id="${it.id}" ${isOn ? "checked" : ""} style="margin-top:3px;accent-color:var(--maroon);width:16px;height:16px;">
+          <span>
+            <strong style="display:block;font-size:0.86rem;color:${isOn ? "#0E6245" : "var(--ink)"};${isOn ? "text-decoration:line-through;" : ""}">${esc(it.text)}</strong>
+            <small style="color:var(--ink-muted);font-size:0.72rem;">${esc(it.tag)}</small>
+          </span>
+        </label>`;
+      }).join("");
+      if (prog) prog.textContent = `${done} / ${items.length} packed`;
+      grid.querySelectorAll("[data-pack-id]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const map = getChecked();
+          map[cb.dataset.packId] = cb.checked;
+          try { localStorage.setItem(PACK_KEY, JSON.stringify(map)); } catch (_) {}
+          renderChecklist();
+        });
+      });
+    }
 
     fetch("/api/listings?limit=all")
       .then(r => r.json())
       .then(data => {
         catalog = data.items || [];
         populateSelect("");
+        // Load shared route from ?stops=slug1,slug2,... if present
+        const params = new URLSearchParams(window.location.search);
+        const shared = params.get("stops");
+        if (shared) {
+          const slugs = shared.split(",").map(s => s.trim()).filter(Boolean);
+          if (slugs.length) {
+            window.IPTrip.clear();
+            slugs.forEach(addBySlug);
+            window.IPTrip.toast(`Loaded shared route (${slugs.length} stops)!`);
+          }
+        }
         renderTrip();
+        renderChecklist();
       })
-      .catch(() => renderTrip());
+      .catch(() => { renderTrip(); renderChecklist(); });
   })();
 </script>

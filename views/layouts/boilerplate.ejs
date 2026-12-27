@@ -83,8 +83,16 @@
   <%- include("../includes/location-modal.ejs") %>
   <%- include("../includes/ai-widget.ejs") %>
   <script src="/js/location.js"></script>
+  <script src="/js/command-palette.js"></script>
   <script src="/js/trip-builder.js"></script>
   <script src="/js/motion.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  </script>
 
   <script>
     // Global helper: CSRF token + save/favorite toggle

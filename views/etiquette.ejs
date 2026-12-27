@@ -12,8 +12,13 @@
 
 <section class="ip-section">
   <div class="ip-container" style="display:flex;flex-direction:column;gap:24px;">
+    <div class="ip-pill-tabs" style="margin-bottom:4px;justify-content:flex-start;">
+      <% religions.forEach(r => { %>
+        <a href="#etq-<%= r.slug %>" class="ip-pill-tab"><%= r.icon %> <%= r.shortName %></a>
+      <% }) %>
+    </div>
     <% religions.forEach(r => { %>
-      <article class="ip-panel" style="border-left:5px solid <%= r.accent %>;">
+      <article id="etq-<%= r.slug %>" class="ip-panel" style="border-left:5px solid <%= r.accent %>;scroll-margin-top:96px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
           <h2 style="font-size:1.85rem;margin:0;"><%= r.icon %> <%= r.name %></h2>
           <a href="/religions/<%= r.slug %>" class="btn-ip btn-ip-outline btn-ip-sm">Explore <%= r.shortName %> Sites →</a>

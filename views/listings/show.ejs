@@ -124,6 +124,18 @@
               <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" style="flex:1;" onclick="ipSharePlace()"><i class="bi bi-share"></i> Share</button>
               <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" style="flex:1;" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
             </div>
+            <button type="button" class="btn-ip btn-ip-outline-light btn-ip-sm" onclick="ipCopyCoords()"><i class="bi bi-clipboard-check"></i> Copy GPS Coordinates</button>
+          </div>
+        </div>
+
+        <!-- Live Current Weather (Free Zero-Key Open-Meteo with graceful fallback) -->
+        <div class="ip-panel" id="liveWeatherCard" style="background:linear-gradient(160deg, var(--ivory-soft), var(--cream));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <h3 style="font-size:1.35rem;margin:0;"><i class="bi bi-cloud-sun" style="color:var(--saffron);"></i> Live Weather</h3>
+            <small style="font-size:0.7rem;color:var(--ink-muted);">Open-Meteo</small>
+          </div>
+          <div id="liveWeatherBody" style="font-size:0.88rem;color:var(--ink-muted);">
+            Fetching current conditions for <%= listing.city && listing.city !== listing.state ? listing.city : listing.state %>...
           </div>
         </div>
 
@@ -151,6 +163,18 @@
           </div>
         <% } %>
       </aside>
+    </div>
+
+    <!-- Nearby Multi-Faith Shrines (Real Proximity from /api/nearby) -->
+    <div id="nearbyShrinesWrap" style="margin-top:46px;display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <div>
+          <span class="ip-eyebrow"><i class="bi bi-compass"></i> Around <%= listing.title %></span>
+          <h2 style="font-size:1.95rem;margin:4px 0 0;">Nearby Sacred Sites (All Faiths)</h2>
+        </div>
+        <a href="/maps" class="btn-ip btn-ip-outline btn-ip-sm">Explore on Map →</a>
+      </div>
+      <div id="nearbyShrinesGrid" class="ip-grid-places"></div>
     </div>
 
     <!-- Related Places -->
@@ -284,4 +308,89 @@
       navigator.clipboard.writeText(window.location.href).then(() => alert("Link copied to clipboard!"));
     }
   }
+
+  function ipCopyCoords() {
+    const txt = `<%= listing.title.replace(/"/g, '\\"') %> (${<%= listing.coordinates.lat %>.toFixed(5)}, ${<%= listing.coordinates.lng %>.toFixed(5)})`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => alert("Copied GPS coordinates: " + txt));
+    } else {
+      prompt("Copy GPS coordinates:", txt);
+    }
+  }
+
+  // Live Weather via free Open-Meteo API (zero API key required, graceful fallback)
+  (function () {
+    const box = document.getElementById("liveWeatherBody");
+    const lat = <%= listing.coordinates.lat %>;
+    const lng = <%= listing.coordinates.lng %>;
+    if (!box || Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+    const WMO = {
+      0: ["☀️", "Clear sky"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"], 3: ["☁️", "Overcast"],
+      45: ["🌫️", "Foggy"], 48: ["🌫️", "Rime fog"], 51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"],
+      61: ["🌧️", "Light rain"], 63: ["🌧️", "Moderate rain"], 65: ["🌧️", "Heavy rain"],
+      71: ["❄️", "Light snow"], 73: ["❄️", "Snowfall"], 80: ["🌦️", "Rain showers"], 95: ["⛈️", "Thunderstorm"]
+    };
+
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code`)
+      .then(r => r.json())
+      .then(data => {
+        const cur = data && data.current;
+        if (!cur) throw new Error("No data");
+        const meta = WMO[cur.weather_code] || ["🌤️", "Mild conditions"];
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <span style="font-size:2.1rem;line-height:1;">${meta[0]}</span>
+            <div>
+              <strong style="font-size:1.65rem;font-family:var(--font-display);color:var(--maroon);line-height:1;">${Math.round(cur.temperature_2m)}°C</strong>
+              <div style="font-size:0.84rem;font-weight:600;color:var(--ink);">${meta[1]}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.78rem;color:var(--ink-muted);">
+            <span>Feels ${Math.round(cur.apparent_temperature)}°C</span>
+            <span>· Humidity ${cur.relative_humidity_2m}%</span>
+            <span>· Wind ${Math.round(cur.wind_speed_10m)} km/h</span>
+          </div>`;
+      })
+      .catch(() => {
+        box.innerHTML = `Live weather unavailable right now. Best season: <strong>${<%- JSON.stringify(listing.bestTimeToVisit || "October to March") %>}</strong>.`;
+      });
+  })();
+
+  // Load real nearby multi-faith sacred sites via /api/nearby
+  (function () {
+    const wrap = document.getElementById("nearbyShrinesWrap");
+    const grid = document.getElementById("nearbyShrinesGrid");
+    const currentSlug = <%- JSON.stringify(listing.slug) %>;
+    const lat = <%= listing.coordinates.lat %>;
+    const lng = <%= listing.coordinates.lng %>;
+    if (!wrap || !grid || Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    fetch(`/api/nearby?lat=${lat}&lng=${lng}&limit=6`)
+      .then(r => r.json())
+      .then(data => {
+        const items = (data.items || []).filter(i => i.slug !== currentSlug).slice(0, 4);
+        if (!items.length) return;
+        grid.innerHTML = items.map(p => `
+          <article class="ip-place-card">
+            <div class="ip-place-img-wrap" style="height:160px;">
+              <a href="/listings/${encodeURIComponent(p.slug)}"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></a>
+              <span class="ip-faith-pill">${esc(p.icon)} ${esc(p.religion)}</span>
+            </div>
+            <div class="ip-place-body">
+              <div class="ip-dist-badge"><i class="bi bi-signpost-2"></i> ~${Number(p.roadEstimateKm).toLocaleString("en-IN")} km away</div>
+              <div class="ip-place-meta">${esc(p.state)}</div>
+              <h3 class="ip-place-title" style="font-size:1.2rem;"><a href="/listings/${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h3>
+              <a href="/listings/${encodeURIComponent(p.slug)}" class="btn-ip btn-ip-outline btn-ip-sm" style="margin-top:auto;">View Details</a>
+            </div>
+          </article>
+        `).join("");
+        wrap.style.display = "block";
+      })
+      .catch(() => {});
+  })();
 </script>

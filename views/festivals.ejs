@@ -12,6 +12,26 @@
 
 <section class="ip-section">
   <div class="ip-container">
+    <div class="ip-panel" style="padding:14px 16px;margin-bottom:18px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;align-items:end;">
+        <div class="ip-field">
+          <label for="festSearch">Search Festival or Tradition</label>
+          <input type="search" id="festSearch" class="ip-input" placeholder="e.g., Diwali, Eid, Gurpurab, Christmas, Vesak, Navroz...">
+        </div>
+        <div class="ip-field">
+          <label for="festSeason">Filter by Season</label>
+          <select id="festSeason" class="ip-select">
+            <option value="all">All Year</option>
+            <option value="winter">Winter (Dec – Feb)</option>
+            <option value="spring">Spring (Mar – May)</option>
+            <option value="monsoon">Monsoon (Jun – Sep)</option>
+            <option value="autumn">Autumn (Oct – Nov)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:0.8rem;color:var(--ink-muted);" id="festCountStatus">Showing all observances</div>
+    </div>
+
     <div class="ip-pill-tabs" id="festFilterTabs">
       <button type="button" class="ip-pill-tab active" data-rel="all">🕊️ All Traditions</button>
       <% religions.forEach(r => { %>
@@ -22,7 +42,7 @@
     <div class="ip-grid-places" id="festGrid" style="grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));">
       <% religions.forEach(r => { %>
         <% r.festivals.forEach(f => { %>
-          <article class="ip-panel fest-card" data-rel="<%= r.slug %>" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+          <article class="ip-panel fest-card" data-rel="<%= r.slug %>" data-search="<%= (f.name + ' ' + f.note + ' ' + r.name + ' ' + f.period).toLowerCase() %>" data-period="<%= (f.period || '').toLowerCase() %>" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                 <span class="ip-chip" style="background:<%= r.accentSoft %>;color:<%= r.accent %>;"><%= r.icon %> <%= r.name %></span>
@@ -43,14 +63,47 @@
 </section>
 
 <script>
-  document.querySelectorAll("#festFilterTabs button").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#festFilterTabs button").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const rel = btn.dataset.rel;
-      document.querySelectorAll(".fest-card").forEach(card => {
-        card.style.display = (rel === "all" || card.dataset.rel === rel) ? "flex" : "none";
+  (function () {
+    let activeRel = "all";
+    const searchEl = document.getElementById("festSearch");
+    const seasonEl = document.getElementById("festSeason");
+    const statusEl = document.getElementById("festCountStatus");
+    const cards = Array.from(document.querySelectorAll(".fest-card"));
+
+    function matchSeason(period, season) {
+      if (season === "all") return true;
+      if (season === "winter") return /dec|jan|feb|winter/.test(period);
+      if (season === "spring") return /mar|apr|may|spring/.test(period);
+      if (season === "monsoon") return /jun|jul|aug|sep|monsoon/.test(period);
+      if (season === "autumn") return /oct|nov|autumn/.test(period);
+      return true;
+    }
+
+    function apply() {
+      const q = (searchEl.value || "").trim().toLowerCase();
+      const season = seasonEl.value;
+      let count = 0;
+      cards.forEach(card => {
+        const relOk = activeRel === "all" || card.dataset.rel === activeRel;
+        const qOk = !q || (card.dataset.search || "").includes(q);
+        const sOk = matchSeason(card.dataset.period || "", season);
+        const show = relOk && qOk && sOk;
+        card.style.display = show ? "flex" : "none";
+        if (show) count++;
+      });
+      if (statusEl) statusEl.textContent = `Showing ${count} of ${cards.length} sacred observances`;
+    }
+
+    document.querySelectorAll("#festFilterTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#festFilterTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeRel = btn.dataset.rel;
+        apply();
       });
     });
-  });
+    searchEl.addEventListener("input", apply);
+    seasonEl.addEventListener("change", apply);
+    apply();
+  })();
 </script>
